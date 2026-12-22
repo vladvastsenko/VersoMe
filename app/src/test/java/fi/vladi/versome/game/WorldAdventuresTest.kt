@@ -30,7 +30,7 @@ class WorldAdventuresTest {
             val world=checkNotNull(q.worldId)
             val r=result(world)
             val empty=AdventureProgress.forResult(r,emptyList())
-            assertEquals(18,empty.possibleEndingCount)
+            assertEquals(27,empty.possibleEndingCount)
             assertTrue(AdventureProgress.canStart(q.id,empty,world))
             assertFalse(AdventureProgress.canStart(q.id,empty))
             assertFalse(AdventureProgress.canStart(q.id,empty,catalog.universes.first{it.id!=world}.id))

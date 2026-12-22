@@ -40,12 +40,12 @@ object QuestIllustration {
         try {
             val canvas = Canvas(result)
             canvas.scale(width/960f,h/540f)
-            val art = load(context,"worlds/${QuestEngine.setting(world,node.alternate)}.webp")
+            val art = load(context,"worlds/${QuestEngine.sceneSetting(world,node)}.webp")
             try { fillImage(canvas,art,RectF(0f,0f,960f,540f)) } finally { art.recycle() }
             canvas.drawRect(0f,0f,960f,540f,Paint().apply {
                 shader=LinearGradient(0f,0f,960f,540f,intArrayOf(Color.argb(10,12,10,26),Color.argb(110,12,10,26)),null,Shader.TileMode.CLAMP)
             })
-            val portrait = avatar?.let { AvatarRenderer.render(context,it.copy(settingId=QuestEngine.setting(world,node.alternate)),640) }
+            val portrait = avatar?.let { AvatarRenderer.render(context,it.copy(settingId=QuestEngine.sceneSetting(world,node)),640) }
                 ?: load(context,"portraits/${character.id}.webp")
             try {
                 // Inset portrait frames keep the existing opaque stock illustrations intact.

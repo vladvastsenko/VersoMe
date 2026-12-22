@@ -33,7 +33,7 @@ class QuestEngineTest {
                 }
             }
             walk("")
-            assertEquals(if(quest.worldId==null)8 else 12,paths.size)
+            assertEquals(if(CampaignAdventures.contains(quest.id))16 else if(quest.worldId==null)8 else 12,paths.size)
             assertEquals(3,endings.size)
             assertEquals(quest.nodes.map{it.id}.toSet(),visited)
         }

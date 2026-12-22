@@ -10,6 +10,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import fi.vladi.versome.quest.QuestEngine
 import fi.vladi.versome.quest.QuestSeries
+import fi.vladi.versome.quest.CampaignAdventures
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
@@ -81,6 +82,11 @@ data class BookDraft(
         fun completed(result:ResultRow,runs:List<QuestRun>):List<QuestRun> =
             runs.filter { it.belongsTo(result) && QuestEngine.complete(checkNotNull(QuestEngine.definition(it.questId)),it.path) }
                 .sortedWith(compareByDescending<QuestRun>{it.createdAt}.thenBy{it.id})
+        fun campaignInitial(result:ResultRow,runs:List<QuestRun>,title:String):BookDraft {
+            require(validTitle(title))
+            val selection=CampaignAdventures.quests.mapNotNull{CampaignAdventures.latest(result,runs,it,true)?.id}
+            return BookDraft(result.id,title=title,chapterIds=selection.joinToString(","),coverRunId=selection.firstOrNull())
+        }
         fun initial(result:ResultRow,runs:List<QuestRun>):BookDraft {
             val main=QuestSeries.chapters(result,runs)
             val local=completed(result,runs).firstOrNull{QuestEngine.definition(it.questId)?.worldId!=null}

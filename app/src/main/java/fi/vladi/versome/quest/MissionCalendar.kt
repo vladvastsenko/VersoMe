@@ -98,6 +98,7 @@ object MissionCalendar {
             badge("story_artifact",TextKey.MEDAL_STORY_ARTIFACT,TextKey.MEDAL_STORY_ARTIFACT_INFO,all.any{it.usedReward}),
             badge("story_three_worlds",TextKey.MEDAL_STORY_THREE_WORLDS,TextKey.MEDAL_STORY_THREE_WORLDS_INFO,worlds.size>=3),
             badge("story_all_worlds",TextKey.MEDAL_STORY_ALL_WORLDS,TextKey.MEDAL_STORY_ALL_WORLDS_INFO,worlds.size>=8),
+            badge("story_tomorrow_files",TextKey.MEDAL_CAMPAIGN,TextKey.MEDAL_CAMPAIGN_INFO,byResult.values.any{list->list.map{it.quest.id}.containsAll(CampaignAdventures.ids)}),
             badge("story_trophies",TextKey.MEDAL_STORY_TROPHIES,TextKey.MEDAL_STORY_TROPHIES_INFO,byResult.values.any { list -> list.mapNotNull{it.reward}.distinct().size>=6 })
         )
         val calendar=listOf(

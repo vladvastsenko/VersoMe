@@ -326,7 +326,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 }
                             }
                             Page.ADVENTURES -> AdventureHub(vm.catalog,results,runs,state.questResultId,lang,state.busy,mission,
-                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,vm::openBookLibrary,books,{vm.navigate(Page.UNIVERSES)})
+                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,vm::openBookLibrary,vm::newCampaignBook,books,{vm.navigate(Page.UNIVERSES)})
                             Page.BOOK_LIBRARY -> {
                                 BookLibrary(vm.catalog,results,books,state.bookLibraryFilter,lang,state.busy,vm::showAllBooks,vm::newBook,
                                     vm::readBook,vm::editBook,vm::copyBook,vm::deleteBook,{vm.navigate(Page.UNIVERSES)})

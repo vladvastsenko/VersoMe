@@ -40,7 +40,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List<QuestRun>, selectedId: String?,
                           lang: String, busy: Boolean,mission:MissionSummary, select: (String)->Unit, start: (String,String)->Unit,
-                          resume: (String)->Unit, delete: (String)->Unit, openBooks:(String)->Unit, books:List<BookDraft>, discover: ()->Unit) {
+                          resume: (String)->Unit, delete: (String)->Unit, openBooks:(String)->Unit, campaignBook:(String)->Unit, books:List<BookDraft>, discover: ()->Unit) {
     Text(tr(lang,TextKey.ADVENTURES), style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     val available = results.filter { catalog.character(it.characterId)!=null }
     val selected = available.firstOrNull { it.id==selectedId } ?: available.firstOrNull()
@@ -96,6 +96,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
             }
         }
         StoryInventory(progress,lang)
+        CampaignBoard(selected,selectedCharacter,runs,progress,lang,busy,start,resume,campaignBook)
         WorldAdventures.forWorld(selected.universeId)?.let { quest ->
             val ownRuns=remember(selected,runs,quest.id){runs.filter{it.questId==quest.id && it.belongsTo(selected)}}
             val latest=ownRuns.filter{QuestEngine.complete(quest,it.path)}
@@ -192,7 +193,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                     Text(tr(lang,quest.title),fontWeight=FontWeight.Bold)
                     Text(catalog.character(run.characterId)?.name.orEmpty())
-                    Text(if(completed)tr(lang,TextKey.QUEST_FINISHED) else tr(lang,TextKey.QUEST_IN_PROGRESS)+" · "+(if(quest.worldId!=null)tr(lang,TextKey.WORLD_FRAME,QuestEngine.trace(quest,run.path).size) else tr(lang,TextKey.QUEST_SCENE_OF,QuestEngine.trace(quest,run.path).size,4)),
+                    Text(if(completed)tr(lang,TextKey.QUEST_FINISHED) else tr(lang,TextKey.QUEST_IN_PROGRESS)+" · "+(if(quest.maxDecisions>3)tr(lang,TextKey.WORLD_FRAME,QuestEngine.trace(quest,run.path).size) else tr(lang,TextKey.QUEST_SCENE_OF,QuestEngine.trace(quest,run.path).size,quest.maxDecisions+1)),
                         style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.primary)
                     if(run.id in protected)Text(tr(lang,TextKey.BOOK_RUN_PROTECTED),style=MaterialTheme.typography.labelSmall)
                 }
@@ -241,7 +242,7 @@ private fun StoryInventory(progress:StoryProgress,lang:String) {
 @Composable
 internal fun QuestImage(world: String, character: Character, avatar: AvatarScene?, node: QuestNode, lang: String) {
     val context=LocalContext.current.applicationContext
-    val art by produceState<ImageBitmap?>(null,world,character.id,avatar,node.id,node.shot,node.alternate) {
+    val art by produceState<ImageBitmap?>(null,world,character.id,avatar,node.id,node.shot,node.alternate,node.sceneSetting) {
         value=null
         value=withContext(Dispatchers.Default) {
             try { QuestIllustration.render(context,world,character,avatar,node,800).asImageBitmap() }
@@ -264,7 +265,7 @@ internal fun AdventureScene(run: QuestRun, result: ResultRow, character: Charact
     Text(tr(lang,quest.title),style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     Text(character.name,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
     val progress=remember(result,runs){AdventureProgress.forResult(result,runs)}
-    Text(if(quest.worldId!=null)tr(lang,TextKey.WORLD_FRAME,panels.size) else tr(lang,TextKey.QUEST_SCENE_OF,panels.size,4))
+    Text(if(quest.maxDecisions>3)tr(lang,TextKey.WORLD_FRAME,panels.size) else tr(lang,TextKey.QUEST_SCENE_OF,panels.size,quest.maxDecisions+1))
     LinearProgressIndicator(progress={if(node.choices.isEmpty())1f else panels.size.toFloat()/(quest.maxDecisions+1)},modifier=Modifier.fillMaxWidth())
     QuestImage(result.universeId,character,result.avatarScene(),node,lang)
     Card {

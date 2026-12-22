@@ -21,7 +21,7 @@ class AdventureProgressTest {
     private fun run(r:ResultRow,episode:Int,path:String,time:Long=1700000000000L):QuestRun =
         QuestRun(UUID.randomUUID().toString(),r.id,r.characterId,QuestSeries.episodeIds[episode],path,time)
 
-    @Test fun all136PathsAwardExactlyOneOf39UniqueEndingTrophies() {
+    @Test fun all184PathsAwardExactlyOneOf48UniqueEndingTrophies() {
         val all=mutableSetOf<StoryReward>()
         var count=0
         for(quest in QuestEngine.quests) {
@@ -42,7 +42,7 @@ class AdventureProgressTest {
             assertTrue(rewards.none { it in all })
             all+=rewards
         }
-        assertEquals(136,count)
+        assertEquals(184,count)
         assertEquals(StoryReward.entries.toSet(),all)
         assertEquals(3,all.count{it.companion})
     }

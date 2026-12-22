@@ -46,10 +46,19 @@ enum class StoryReward(val title: TextKey, val detail: TextKey, val companion: B
     WIZ_RIDDLE(TextKey.REWARD_WIZ_RIDDLE,TextKey.REWARD_WIZ_RIDDLE_INFO),
     TRA_TICKET(TextKey.REWARD_TRA_TICKET,TextKey.REWARD_TRA_TICKET_INFO),
     TRA_TOKEN(TextKey.REWARD_TRA_TOKEN,TextKey.REWARD_TRA_TOKEN_INFO),
-    TRA_ADDRESS(TextKey.REWARD_TRA_ADDRESS,TextKey.REWARD_TRA_ADDRESS_INFO)
+    TRA_ADDRESS(TextKey.REWARD_TRA_ADDRESS,TextKey.REWARD_TRA_ADDRESS_INFO),
+    RETURN_STAMP(TextKey.REWARD_RETURN_STAMP,TextKey.REWARD_RETURN_STAMP_INFO),
+    SHARED_MAILBOX(TextKey.REWARD_SHARED_MAILBOX,TextKey.REWARD_SHARED_MAILBOX_INFO),
+    FOLDED_ROUTE(TextKey.REWARD_FOLDED_ROUTE,TextKey.REWARD_FOLDED_ROUTE_INFO),
+    MONDAY_TOKEN(TextKey.REWARD_MONDAY_TOKEN,TextKey.REWARD_MONDAY_TOKEN_INFO),
+    TEA_CALENDAR(TextKey.REWARD_TEA_CALENDAR,TextKey.REWARD_TEA_CALENDAR_INFO),
+    EXTRA_DAY_MAP(TextKey.REWARD_EXTRA_DAY_MAP,TextKey.REWARD_EXTRA_DAY_MAP_INFO),
+    CHOICE_TICKET(TextKey.REWARD_CHOICE_TICKET,TextKey.REWARD_CHOICE_TICKET_INFO),
+    FRIENDSHIP_CLOCK(TextKey.REWARD_FRIENDSHIP_CLOCK,TextKey.REWARD_FRIENDSHIP_CLOCK_INFO),
+    IMPOSSIBLE_PASSPORT(TextKey.REWARD_IMPOSSIBLE_PASSPORT,TextKey.REWARD_IMPOSSIBLE_PASSPORT_INFO)
 }
 
-data class StoryProgress(val rewards: Set<StoryReward>, val completedEpisodes: Set<String>,val possibleEndingCount: Int = 15) {
+data class StoryProgress(val rewards: Set<StoryReward>, val completedEpisodes: Set<String>,val possibleEndingCount: Int = 24) {
     val items get() = rewards.filterNot { it.companion }
     val companions get() = rewards.filter { it.companion }
     val endingCount get() = rewards.size
@@ -68,7 +77,7 @@ object AdventureProgress {
     )
 
     fun rewardForNode(quest: QuestDefinition,node: QuestNode): StoryReward? =
-        if(node.choices.isEmpty()) byEnding[quest.id]?.get(node.id) ?: WorldAdventures.reward(quest.id,node.id) else null
+        if(node.choices.isEmpty()) byEnding[quest.id]?.get(node.id) ?: WorldAdventures.reward(quest.id,node.id) ?: CampaignAdventures.reward(quest.id,node.id) else null
 
     fun reward(quest: QuestDefinition,path: String): StoryReward? =
         rewardForNode(quest,QuestEngine.trace(quest,path).last().node)
@@ -91,10 +100,10 @@ object AdventureProgress {
         }
         // Canonical order, independent of DB order or backup import order.
         return StoryProgress(StoryReward.entries.filter { it in rewards }.toSet(),completed.toSet(),
-            byEnding.values.sumOf { it.size }+WorldAdventures.rewardsForWorld(result.universeId).size)
+            byEnding.values.sumOf { it.size }+WorldAdventures.rewardsForWorld(result.universeId).size+CampaignAdventures.rewardCount)
     }
 
     fun canStart(questId: String,progress: StoryProgress,worldId: String? = null): Boolean =
         questId in QuestSeries.mainEpisodeIds || (questId==QuestSeries.secretId && progress.secretUnlocked) ||
-            (worldId!=null && WorldAdventures.forWorld(worldId)?.id==questId)
+            (worldId!=null && WorldAdventures.forWorld(worldId)?.id==questId) || CampaignAdventures.canStart(questId,progress)
 }

@@ -6,7 +6,7 @@ import fi.vladi.versome.i18n.TextKey
 enum class Shot { ESTABLISHING, EXPLORATION, CLOSE_UP }
 data class QuestChoice(val id: String, val text: TextKey, val next: String, val requiredReward: StoryReward? = null)
 data class QuestNode(val id: String, val narration: TextKey, val shot: Shot, val alternate: Boolean,
-                     val choices: List<QuestChoice> = emptyList())
+                     val choices: List<QuestChoice> = emptyList(),val sceneSetting:String? = null)
 data class QuestDefinition(val id: String, val title: TextKey, val intro: TextKey, val nodes: List<QuestNode>,
                            val worldId: String? = null, val maxDecisions: Int = 3) {
     fun supportsWorld(world: String) = worldId==null || worldId==world
@@ -95,8 +95,8 @@ object QuestEngine {
             n("end-story",TextKey.QH_END_STORY,Shot.EXPLORATION,false)
         ))
     )
-    val quests: List<QuestDefinition> get() = sharedQuests + WorldAdventures.quests
-    fun definition(id: String) = sharedQuests.firstOrNull { it.id == id } ?: WorldAdventures.quests.firstOrNull { it.id == id }
+    val quests: List<QuestDefinition> get() = sharedQuests + WorldAdventures.quests + CampaignAdventures.quests
+    fun definition(id: String) = sharedQuests.firstOrNull { it.id == id } ?: WorldAdventures.quests.firstOrNull { it.id == id } ?: CampaignAdventures.quests.firstOrNull { it.id==id }
     /** The path is persisted as stable choice identifiers. Presentation language, appearance
      * and random numbers never enter the branching logic. */
     fun trace(quest: QuestDefinition, path: String): List<QuestPanel> {
@@ -134,6 +134,8 @@ object QuestEngine {
     fun valid(questId: String, path: String) = definition(questId)?.let {
         runCatching { trace(it,path); true }.getOrDefault(false)
     } ?: false
+
+    fun sceneSetting(world:String,node:QuestNode):String = node.sceneSetting ?: setting(world,node.alternate)
 
     /** Assets already bundled in 0.5.3. No new art or runtime AI is needed. */
     fun setting(world: String, alternate: Boolean): String = if(!alternate) world else when(world) {

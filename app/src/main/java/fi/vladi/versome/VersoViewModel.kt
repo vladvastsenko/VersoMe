@@ -11,6 +11,8 @@ import fi.vladi.versome.game.*
 import fi.vladi.versome.quest.QuestEngine
 import fi.vladi.versome.quest.AdventureProgress
 import fi.vladi.versome.quest.MissionCalendar
+import fi.vladi.versome.i18n.TextKey
+import fi.vladi.versome.i18n.tr
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
@@ -214,6 +216,14 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         val result=dao.byId(resultId) ?: return@runOperation
         val draft=BookDraft.initial(result,questDao.snapshot()).asNewEdition()
         _state.update{it.copy(page=Page.BOOK_EDITOR,bookDraft=draft,bookSaved=false,error=null)}
+    }
+    fun newCampaignBook(resultId:String) = runOperation {
+        if(_state.value.page!=Page.ADVENTURES)return@runOperation
+        val result=dao.byId(resultId) ?: return@runOperation
+        val draft=BookDraft.campaignInitial(result,questDao.snapshot(),tr(settings.value.language,TextKey.CAMPAIGN_TITLE)).asNewEdition()
+        if(draft.ids().isEmpty())return@runOperation
+        _state.update{it.copy(page=Page.BOOK_EDITOR,bookLibraryFilter=resultId,bookLibraryOrigin=Page.ADVENTURES,
+            bookDraft=draft,bookSaved=false,error=null)}
     }
     fun editBook(bookId:String) = openSavedBook(bookId,Page.BOOK_EDITOR)
     fun readBook(bookId:String) = openSavedBook(bookId,Page.BOOK_READER)

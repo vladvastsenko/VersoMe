@@ -39,3 +39,5 @@ Optional on-device selfie or gallery analysis is now part of the product scope; 
 0.10.0 adds the personal comic book editor, three cover palettes, a cover preview from the PDF renderer, local draft storage and backup schema 6. No new artwork.
 
 0.11.0 adds My Books, independent saved volumes, native frame-by-frame reading, searchable library, copy/edit/delete, protected archived adventures, migration 5→6 and backup schema 7.
+
+0.12.0 adds the three-chapter Tomorrow Files campaign, reward-specific branches, reused cross-world scene locations, nine rewards, campaign medal and a one-tap editable campaign book. No database or backup format change.
