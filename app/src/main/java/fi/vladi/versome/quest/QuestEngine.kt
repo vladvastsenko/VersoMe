@@ -46,6 +46,21 @@ object QuestEngine {
             n("end-sky",TextKey.QS_END_SKY,Shot.ESTABLISHING,true),
             n("end-lantern",TextKey.QS_END_LANTERN,Shot.CLOSE_UP,true),
             n("end-show",TextKey.QS_END_SHOW,Shot.EXPLORATION,true)
+        )),
+        QuestDefinition("map-of-tomorrow-v1",TextKey.QUEST_MAP_TITLE,TextKey.QUEST_MAP_INTRO,listOf(
+            n("start",TextKey.QM_START,Shot.ESTABLISHING,false,
+                c("unfold",TextKey.QM_UNFOLD,"compass"),c("deliver",TextKey.QM_DELIVER,"post")),
+            n("compass",TextKey.QM_COMPASS,Shot.CLOSE_UP,true,
+                c("align",TextKey.QM_ALIGN,"crossroads"),c("ask",TextKey.QM_ASK,"festival")),
+            n("post",TextKey.QM_POST,Shot.EXPLORATION,true,
+                c("follow",TextKey.QM_FOLLOW,"festival"),c("chart",TextKey.QM_CHART,"crossroads")),
+            n("crossroads",TextKey.QM_CROSSROADS,Shot.EXPLORATION,false,
+                c("connect",TextKey.QM_CONNECT,"end-bridge"),c("surprise",TextKey.QM_SURPRISE,"end-surprise")),
+            n("festival",TextKey.QM_FESTIVAL,Shot.CLOSE_UP,false,
+                c("share",TextKey.QM_SHARE,"end-friends"),c("guide",TextKey.QM_GUIDE,"end-bridge")),
+            n("end-bridge",TextKey.QM_END_BRIDGE,Shot.ESTABLISHING,true),
+            n("end-surprise",TextKey.QM_END_SURPRISE,Shot.EXPLORATION,true),
+            n("end-friends",TextKey.QM_END_FRIENDS,Shot.CLOSE_UP,true)
         ))
     )
     fun definition(id: String) = quests.firstOrNull { it.id == id }

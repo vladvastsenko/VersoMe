@@ -24,7 +24,7 @@ Each full character contains a stable ID, translated type/origin/biography/power
 
 ## Adventures and comics
 
-0.6.0 adds two playable original branching stories with three decisions, four illustrated scenes and three endings per quest. Every unlocked character is eligible; existing source art and avatars are composited with existing world scenes. Completed comics can be viewed, saved and shared as PNG. See [quest architecture](adventures.md). Later content expansion, unique action poses, more locations and narrative art are still planned.
+0.6.0 adds two playable original branching stories with three decisions, four illustrated scenes and three endings per quest. Every unlocked character is eligible; existing source art and avatars are composited with existing world scenes. Completed comics can be viewed, saved and shared as PNG. See [quest architecture](adventures.md). 0.6.1 adds the third quest, ordered series progress and A4 multi-chapter PDF export (cover, contents, page numbers, native save and share). Later content expansion, unique action poses, more locations and narrative art are still planned.
 
 ## Personal appearance and comics
 

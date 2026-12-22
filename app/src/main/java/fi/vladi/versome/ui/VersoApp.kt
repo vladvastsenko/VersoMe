@@ -314,7 +314,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 val hero = run?.let { r -> results.firstOrNull { it.id==r.resultId && it.characterId==r.characterId } }
                                 val character = hero?.let { vm.catalog.character(it.characterId) }
                                 if(run!=null && hero!=null && character!=null && run.valid()){
-                                    if(state.page==Page.COMIC) ComicScreen(run,hero,character,lang)
+                                    if(state.page==Page.COMIC) ComicScreen(run,hero,character,lang){vm.openAdventures(hero.id)}
                                     else AdventureScene(run,hero,character,lang,state.busy,
                                         {choice->vm.chooseQuest(run.id,run.path,choice)},vm::showComic)
                                 } else {

@@ -63,14 +63,54 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
                 }
             }
         }
-        QuestEngine.quests.forEach { quest ->
+        val selectedCharacter=catalog.character(selected.characterId)!!
+        val chapters=remember(selected,runs){QuestSeries.chapters(selected,runs)}
+        val next=remember(selected,runs){QuestSeries.nextEpisode(selected,runs)}
+        Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.primaryContainer)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                Text(tr(lang,TextKey.SERIES_TITLE),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                Text(tr(lang,TextKey.SERIES_PROGRESS,chapters.size,QuestSeries.episodeIds.size))
+                LinearProgressIndicator(progress={chapters.size.toFloat()/QuestSeries.episodeIds.size},modifier=Modifier.fillMaxWidth())
+                if(next!=null) {
+                    Text(tr(lang,TextKey.SERIES_NEXT,tr(lang,next.title)),fontWeight=FontWeight.Medium)
+                    val unfinished=QuestSeries.unfinished(selected,runs,next.id)
+                    Button(onClick={if(unfinished==null)start(selected.id,next.id)else resume(unfinished.id)},
+                        enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                        Text(tr(lang,if(unfinished==null)TextKey.QUEST_START else TextKey.SERIES_RESUME))
+                    }
+                } else Text(tr(lang,TextKey.SERIES_COMPLETE),fontWeight=FontWeight.Bold)
+            }
+        }
+        Card {
+            Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+                Text(tr(lang,TextKey.BOOK_TITLE),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                if(chapters.isEmpty())Text(tr(lang,TextKey.BOOK_NO_CHAPTERS))
+                else {
+                    Text(tr(lang,TextKey.BOOK_CHAPTERS,chapters.size))
+                    chapters.forEach { chapter ->
+                        Text(tr(lang,TextKey.SERIES_EPISODE,QuestSeries.episodeIds.indexOf(chapter.questId)+1)+
+                            " · "+tr(lang,checkNotNull(QuestEngine.definition(chapter.questId)).title))
+                    }
+                    Text(tr(lang,TextKey.BOOK_LATEST_INFO),style=MaterialTheme.typography.bodySmall)
+                    ComicBookControls(selected,selectedCharacter,chapters,true,lang,busy)
+                }
+            }
+        }
+        QuestSeries.episodes.forEachIndexed { index,quest ->
+            val completed=chapters.any { it.questId==quest.id }
+            val unfinished=QuestSeries.unfinished(selected,runs,quest.id)
             Card {
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Text(tr(lang,TextKey.SERIES_EPISODE,index+1),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
                     Text(tr(lang,quest.title),fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleLarge)
-                    QuestImage(selected.universeId,catalog.character(selected.characterId)!!,selected.avatarScene(),quest.node("start"),lang)
+                    QuestImage(selected.universeId,selectedCharacter,selected.avatarScene(),quest.node("start"),lang)
                     Text(tr(lang,quest.intro))
-                    Button(onClick={start(selected.id,quest.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()) {
-                        Text(tr(lang,TextKey.QUEST_START))
+                    if(completed) Text(tr(lang,TextKey.QUEST_FINISHED),color=MaterialTheme.colorScheme.primary)
+                    if(unfinished!=null) Button(onClick={resume(unfinished.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                        Text(tr(lang,TextKey.SERIES_RESUME))
+                    }
+                    OutlinedButton(onClick={start(selected.id,quest.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+                        Text(tr(lang,if(completed)TextKey.SERIES_REPLAY else TextKey.QUEST_START))
                     }
                 }
             }
@@ -161,7 +201,7 @@ internal fun AdventureScene(run: QuestRun, result: ResultRow, character: Charact
 }
 
 @Composable
-internal fun ComicScreen(run: QuestRun,result: ResultRow,character: Character,lang: String) {
+internal fun ComicScreen(run: QuestRun,result: ResultRow,character: Character,lang: String,series: ()->Unit) {
     val quest=QuestEngine.definition(run.questId) ?: return
     if(!QuestEngine.complete(quest,run.path))return
     Text(tr(lang,TextKey.QUEST_COMIC),style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
@@ -184,6 +224,9 @@ internal fun ComicScreen(run: QuestRun,result: ResultRow,character: Character,la
         }
     }
     ComicExportControls(run,result,character,quest,lang)
+    HorizontalDivider()
+    ComicBookControls(result,character,listOf(run),false,lang,false)
+    Button(onClick=series,modifier=Modifier.fillMaxWidth()){Text(tr(lang,TextKey.SERIES_OPEN))}
 }
 
 @Composable
