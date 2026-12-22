@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">VersoMe</string>
+    <style name="Theme.VersoMe" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#111127</item>
+        <item name="android:statusBarColor">#111127</item>
+        <item name="android:navigationBarColor">#111127</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

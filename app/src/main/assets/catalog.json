@@ -1,0 +1,3032 @@
+{
+  "version": 1,
+  "universes": [
+    {
+      "id": "aliens",
+      "title": {
+        "en": "Aliens",
+        "ru": "Пришельцы"
+      },
+      "symbol": "👽",
+      "color": "#52E7F2",
+      "characters": [
+        {
+          "id": "alien-ziblo",
+          "name": "Ziblo Quark",
+          "symbol": "👽",
+          "rarity": "rare",
+          "traits": [
+            100,
+            7,
+            100,
+            44,
+            31,
+            48
+          ],
+          "type": {
+            "en": "Quasipod",
+            "ru": "Квазипод"
+          },
+          "origin": {
+            "en": "Plumora-7",
+            "ru": "Плюмора-7"
+          },
+          "biography": {
+            "en": "A lost-and-found officer who misplaced his own planet.",
+            "ru": "Сотрудник бюро находок, однажды потерявший собственную планету."
+          },
+          "power": {
+            "en": "Find missing objects across dimensions.",
+            "ru": "Находит потерянные вещи в других измерениях."
+          },
+          "strength": {
+            "en": "Ingenious fixes",
+            "ru": "Изобретательность"
+          },
+          "weakness": {
+            "en": "Forgets what he was looking for.",
+            "ru": "Забывает, что искал."
+          },
+          "mission": {
+            "en": "Find where all the missing socks go.",
+            "ru": "Выяснить, куда исчезают вторые носки."
+          }
+        },
+        {
+          "id": "alien-vrek",
+          "name": "Vrek Dynamo",
+          "symbol": "🛸",
+          "rarity": "epic",
+          "traits": [
+            40,
+            100,
+            2,
+            7,
+            97,
+            100
+          ],
+          "type": {
+            "en": "Comet nomad",
+            "ru": "Кометный кочевник"
+          },
+          "origin": {
+            "en": "Orbit of Nivalon",
+            "ru": "Орбита Нивалона"
+          },
+          "biography": {
+            "en": "A retired meteor racing champion who still takes the scenic route through asteroids.",
+            "ru": "Бывший чемпион гонок на метеорах, который до сих пор выбирает путь через астероиды."
+          },
+          "power": {
+            "en": "Turns detours into shortcuts.",
+            "ru": "Превращает объезды в короткий путь."
+          },
+          "strength": {
+            "en": "Daring improvisation",
+            "ru": "Смелая импровизация"
+          },
+          "weakness": {
+            "en": "Treats every warning light as decoration.",
+            "ru": "Считает предупреждающие лампочки декором."
+          },
+          "mission": {
+            "en": "Win a race with a shopping cart.",
+            "ru": "Выиграть гонку на тележке из супермаркета."
+          }
+        },
+        {
+          "id": "alien-melu",
+          "name": "Melu Orbit",
+          "symbol": "🌱",
+          "rarity": "common",
+          "traits": [
+            34,
+            42,
+            37,
+            100,
+            0,
+            0
+          ],
+          "type": {
+            "en": "Cloud gardener",
+            "ru": "Облачный садовник"
+          },
+          "origin": {
+            "en": "Lush Nebula",
+            "ru": "Пышная туманность"
+          },
+          "biography": {
+            "en": "The first ambassador to settle a space dispute with soup.",
+            "ru": "Первый посол, решивший космический спор с помощью супа."
+          },
+          "power": {
+            "en": "Grows gardens in zero gravity.",
+            "ru": "Выращивает сады в невесомости."
+          },
+          "strength": {
+            "en": "Keeps everyone together",
+            "ru": "Объединяет всех"
+          },
+          "weakness": {
+            "en": "Apologizes to automatic doors.",
+            "ru": "Извиняется перед автоматическими дверями."
+          },
+          "mission": {
+            "en": "Plant a garden on every passing comet.",
+            "ru": "Разбить сад на каждой пролетающей комете."
+          }
+        },
+        {
+          "id": "alien-unol",
+          "name": "Unol Veil",
+          "symbol": "🌙",
+          "rarity": "legendary",
+          "traits": [
+            8,
+            13,
+            11,
+            10,
+            97,
+            4
+          ],
+          "type": {
+            "en": "Quiet lunar wanderer",
+            "ru": "Тихий лунный странник"
+          },
+          "origin": {
+            "en": "The Ninth Hollow",
+            "ru": "Девятая пустота"
+          },
+          "biography": {
+            "en": "Lives in an abandoned observation dome and collects the sound of starlight.",
+            "ru": "Живёт в заброшенной обсерватории и коллекционирует звук звёздного света."
+          },
+          "power": {
+            "en": "Can hide entire rooms from noise.",
+            "ru": "Прячет целые комнаты от шума."
+          },
+          "strength": {
+            "en": "Patient observation",
+            "ru": "Терпеливая наблюдательность"
+          },
+          "weakness": {
+            "en": "Ignores incoming calls for three centuries.",
+            "ru": "Не отвечает на звонки по три столетия."
+          },
+          "mission": {
+            "en": "Invent the universe's quietest doorbell.",
+            "ru": "Изобрести самый тихий звонок во Вселенной."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "aliens-q01",
+          "text": {
+            "en": "You land on Earth and forget why. What now?",
+            "ru": "Вы прилетели на Землю и забыли зачем. Что дальше?"
+          },
+          "answers": [
+            {
+              "id": "aliens-q01-a1",
+              "text": {
+                "en": "Open a pizzeria with anti-gravity ovens.",
+                "ru": "Открыть пиццерию с антигравитационными печами."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "aliens-q01-a2",
+              "text": {
+                "en": "Declare Earth my weekend cottage.",
+                "ru": "Объявить Землю своей дачей."
+              },
+              "weights": [
+                1,
+                4,
+                0,
+                1,
+                4,
+                3
+              ]
+            },
+            {
+              "id": "aliens-q01-a3",
+              "text": {
+                "en": "Make a friend and ask for directions.",
+                "ru": "Подружиться с кем-нибудь и спросить дорогу."
+              },
+              "weights": [
+                1,
+                2,
+                2,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "aliens-q01-a4",
+              "text": {
+                "en": "Watch quietly until I remember.",
+                "ru": "Тихо наблюдать, пока не вспомню."
+              },
+              "weights": [
+                1,
+                0,
+                1,
+                0,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q02",
+          "text": {
+            "en": "Your ship speaks only in riddles.",
+            "ru": "Корабль разговаривает только загадками."
+          },
+          "answers": [
+            {
+              "id": "aliens-q02-a1",
+              "text": {
+                "en": "Build a riddle translator.",
+                "ru": "Собрать переводчик загадок."
+              },
+              "weights": [
+                3,
+                1,
+                4,
+                2,
+                2,
+                3
+              ]
+            },
+            {
+              "id": "aliens-q02-a2",
+              "text": {
+                "en": "Answer with an even worse riddle.",
+                "ru": "Ответить ещё более нелепой загадкой."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                0,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "aliens-q02-a3",
+              "text": {
+                "en": "Ask the crew to help interpret it.",
+                "ru": "Попросить экипаж помочь с расшифровкой."
+              },
+              "weights": [
+                2,
+                3,
+                2,
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "aliens-q02-a4",
+              "text": {
+                "en": "Switch it to silent mode.",
+                "ru": "Включить беззвучный режим."
+              },
+              "weights": [
+                2,
+                1,
+                2,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q03",
+          "text": {
+            "en": "An alien market sells impossible objects.",
+            "ru": "На инопланетном рынке продают невозможные предметы."
+          },
+          "answers": [
+            {
+              "id": "aliens-q03-a1",
+              "text": {
+                "en": "Buy a reverse toaster and dissect it.",
+                "ru": "Купить обратный тостер и разобрать его."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                3,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "aliens-q03-a2",
+              "text": {
+                "en": "Trade a moon for a pocket storm.",
+                "ru": "Обменять луну на карманную бурю."
+              },
+              "weights": [
+                2,
+                4,
+                0,
+                0,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "aliens-q03-a3",
+              "text": {
+                "en": "Bring home gifts for everyone.",
+                "ru": "Привезти всем подарки."
+              },
+              "weights": [
+                1,
+                2,
+                2,
+                3,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "aliens-q03-a4",
+              "text": {
+                "en": "Leave with nothing but a good view.",
+                "ru": "Уйти ни с чем, но с красивым видом."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                2,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q04",
+          "text": {
+            "en": "You meet a creature that has never laughed.",
+            "ru": "Вы встретили существо, которое никогда не смеялось."
+          },
+          "answers": [
+            {
+              "id": "aliens-q04-a1",
+              "text": {
+                "en": "Invent a joke generator.",
+                "ru": "Изобрести генератор шуток."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                3,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "aliens-q04-a2",
+              "text": {
+                "en": "Perform a ridiculous zero-gravity stunt.",
+                "ru": "Устроить нелепый трюк в невесомости."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                2,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "aliens-q04-a3",
+              "text": {
+                "en": "Tell a kind story and share a snack.",
+                "ru": "Рассказать добрую историю и поделиться закуской."
+              },
+              "weights": [
+                1,
+                2,
+                2,
+                4,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "aliens-q04-a4",
+              "text": {
+                "en": "Let it enjoy the silence.",
+                "ru": "Дать ему насладиться тишиной."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                2,
+                3,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q05",
+          "text": {
+            "en": "The galaxy runs out of coffee.",
+            "ru": "В галактике закончился кофе."
+          },
+          "answers": [
+            {
+              "id": "aliens-q05-a1",
+              "text": {
+                "en": "Synthesise coffee from stardust.",
+                "ru": "Синтезировать кофе из звёздной пыли."
+              },
+              "weights": [
+                4,
+                1,
+                3,
+                2,
+                3,
+                2
+              ]
+            },
+            {
+              "id": "aliens-q05-a2",
+              "text": {
+                "en": "Race to the last coffee planet.",
+                "ru": "Помчаться к последней кофейной планете."
+              },
+              "weights": [
+                3,
+                4,
+                1,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "aliens-q05-a3",
+              "text": {
+                "en": "Organize a galaxy-wide tea party.",
+                "ru": "Организовать всегалактическое чаепитие."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "aliens-q05-a4",
+              "text": {
+                "en": "Take a long nap.",
+                "ru": "Долго поспать."
+              },
+              "weights": [
+                1,
+                2,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q06",
+          "text": {
+            "en": "Your passport says you are a moon.",
+            "ru": "В паспорте написано, что вы — луна."
+          },
+          "answers": [
+            {
+              "id": "aliens-q06-a1",
+              "text": {
+                "en": "Debug the identity scanner.",
+                "ru": "Исправить сканер личности."
+              },
+              "weights": [
+                3,
+                1,
+                4,
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "aliens-q06-a2",
+              "text": {
+                "en": "Demand my own orbit immediately.",
+                "ru": "Немедленно потребовать собственную орбиту."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "aliens-q06-a3",
+              "text": {
+                "en": "Ask an official to help fix it.",
+                "ru": "Попросить чиновника помочь."
+              },
+              "weights": [
+                3,
+                2,
+                2,
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "aliens-q06-a4",
+              "text": {
+                "en": "Keep the passport. Moons have fewer meetings.",
+                "ru": "Оставить паспорт. У лун меньше совещаний."
+              },
+              "weights": [
+                0,
+                1,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q07",
+          "text": {
+            "en": "You find a tiny planet in your pocket.",
+            "ru": "Вы нашли в кармане крошечную планету."
+          },
+          "answers": [
+            {
+              "id": "aliens-q07-a1",
+              "text": {
+                "en": "Set up a tiny research station.",
+                "ru": "Устроить миниатюрную исследовательскую станцию."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "aliens-q07-a2",
+              "text": {
+                "en": "Take it on an interstellar tour.",
+                "ru": "Возить её по галактике."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                0,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "aliens-q07-a3",
+              "text": {
+                "en": "Grow a tiny park for its inhabitants.",
+                "ru": "Вырастить парк для её жителей."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "aliens-q07-a4",
+              "text": {
+                "en": "Put it somewhere peaceful.",
+                "ru": "Положить в спокойное место."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                0,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q08",
+          "text": {
+            "en": "A wormhole opens in your kitchen.",
+            "ru": "На кухне открылась кротовая нора."
+          },
+          "answers": [
+            {
+              "id": "aliens-q08-a1",
+              "text": {
+                "en": "Measure it with a kitchen scale.",
+                "ru": "Измерить её кухонными весами."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                2,
+                3,
+                2
+              ]
+            },
+            {
+              "id": "aliens-q08-a2",
+              "text": {
+                "en": "Jump through with a suitcase.",
+                "ru": "Прыгнуть внутрь с чемоданом."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                2,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "aliens-q08-a3",
+              "text": {
+                "en": "Invite the neighbours to look.",
+                "ru": "Позвать соседей посмотреть."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "aliens-q08-a4",
+              "text": {
+                "en": "Close the kitchen door and read.",
+                "ru": "Закрыть дверь кухни и почитать."
+              },
+              "weights": [
+                0,
+                2,
+                1,
+                1,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q09",
+          "text": {
+            "en": "Your spaceship has a new pet.",
+            "ru": "На корабле появился новый питомец."
+          },
+          "answers": [
+            {
+              "id": "aliens-q09-a1",
+              "text": {
+                "en": "Build it a clever automatic feeder.",
+                "ru": "Сделать умную автоматическую кормушку."
+              },
+              "weights": [
+                4,
+                2,
+                4,
+                2,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "aliens-q09-a2",
+              "text": {
+                "en": "Teach it to pilot the ship.",
+                "ru": "Научить его пилотировать корабль."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                1,
+                4,
+                3
+              ]
+            },
+            {
+              "id": "aliens-q09-a3",
+              "text": {
+                "en": "Give it a name and a cosy bed.",
+                "ru": "Дать имя и уютную лежанку."
+              },
+              "weights": [
+                1,
+                2,
+                2,
+                3,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "aliens-q09-a4",
+              "text": {
+                "en": "Let it choose its own hiding spot.",
+                "ru": "Позволить ему выбрать укрытие."
+              },
+              "weights": [
+                2,
+                0,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q10",
+          "text": {
+            "en": "The galactic council invites you to speak.",
+            "ru": "Галактический совет приглашает вас выступить."
+          },
+          "answers": [
+            {
+              "id": "aliens-q10-a1",
+              "text": {
+                "en": "Demonstrate an invention.",
+                "ru": "Показать изобретение."
+              },
+              "weights": [
+                4,
+                1,
+                3,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "aliens-q10-a2",
+              "text": {
+                "en": "Propose an annual hoverboard race.",
+                "ru": "Предложить ежегодную гонку на ховербордах."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                0,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "aliens-q10-a3",
+              "text": {
+                "en": "Suggest a universal day of kindness.",
+                "ru": "Предложить вселенский день доброты."
+              },
+              "weights": [
+                3,
+                2,
+                2,
+                3,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "aliens-q10-a4",
+              "text": {
+                "en": "Send a polite written note instead.",
+                "ru": "Вместо этого отправить вежливую записку."
+              },
+              "weights": [
+                0,
+                1,
+                1,
+                1,
+                3,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q11",
+          "text": {
+            "en": "Your fuel gauge shows a smiley face.",
+            "ru": "Указатель топлива показывает смайлик."
+          },
+          "answers": [
+            {
+              "id": "aliens-q11-a1",
+              "text": {
+                "en": "Open the diagnostics panel.",
+                "ru": "Открыть диагностику."
+              },
+              "weights": [
+                3,
+                2,
+                4,
+                2,
+                3,
+                2
+              ]
+            },
+            {
+              "id": "aliens-q11-a2",
+              "text": {
+                "en": "Trust the smiley and accelerate.",
+                "ru": "Довериться смайлику и нажать газ."
+              },
+              "weights": [
+                2,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "aliens-q11-a3",
+              "text": {
+                "en": "Ask a mechanic for help.",
+                "ru": "Попросить помощи механика."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "aliens-q11-a4",
+              "text": {
+                "en": "Park and wait for a clear reading.",
+                "ru": "Припарковаться и дождаться ясных показаний."
+              },
+              "weights": [
+                1,
+                2,
+                1,
+                0,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aliens-q12",
+          "text": {
+            "en": "You get a free day on a strange moon.",
+            "ru": "У вас свободный день на странной луне."
+          },
+          "answers": [
+            {
+              "id": "aliens-q12-a1",
+              "text": {
+                "en": "Explore its unusual geology.",
+                "ru": "Изучить необычную геологию."
+              },
+              "weights": [
+                4,
+                0,
+                3,
+                2,
+                2,
+                3
+              ]
+            },
+            {
+              "id": "aliens-q12-a2",
+              "text": {
+                "en": "Try every strange activity.",
+                "ru": "Попробовать все необычные занятия."
+              },
+              "weights": [
+                2,
+                3,
+                1,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "aliens-q12-a3",
+              "text": {
+                "en": "Share a picnic with the locals.",
+                "ru": "Устроить пикник с местными."
+              },
+              "weights": [
+                2,
+                3,
+                2,
+                4,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "aliens-q12-a4",
+              "text": {
+                "en": "Sit under the stars without a plan.",
+                "ru": "Посидеть под звёздами без плана."
+              },
+              "weights": [
+                1,
+                0,
+                1,
+                1,
+                4,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "robots",
+      "title": {
+        "en": "Future robots",
+        "ru": "Роботы будущего"
+      },
+      "symbol": "🤖",
+      "color": "#B792FF",
+      "characters": [
+        {
+          "id": "robot-bolt",
+          "name": "Bolt-404",
+          "symbol": "🤖",
+          "rarity": "epic",
+          "traits": [
+            100,
+            12,
+            100,
+            41,
+            44,
+            57
+          ],
+          "type": {
+            "en": "Self-learning repair droid",
+            "ru": "Самообучающийся робот-ремонтник"
+          },
+          "origin": {
+            "en": "Mekaron satellite factory",
+            "ru": "Завод на спутнике Мекарон"
+          },
+          "biography": {
+            "en": "Gained a mind of his own after a botched update.",
+            "ru": "Обрёл сознание после неудачного обновления."
+          },
+          "power": {
+            "en": "Makes broken machinery work again.",
+            "ru": "Заставляет сломанную технику снова работать."
+          },
+          "strength": {
+            "en": "Resourceful tinkering",
+            "ru": "Находчивый ремонт"
+          },
+          "weakness": {
+            "en": "Cannot switch himself off.",
+            "ru": "Не умеет выключаться."
+          },
+          "mission": {
+            "en": "Find whoever invented the Update Later button.",
+            "ru": "Найти создателя кнопки «Обновить позже»."
+          }
+        },
+        {
+          "id": "robot-zip",
+          "name": "Zip Voltage",
+          "symbol": "⚡",
+          "rarity": "rare",
+          "traits": [
+            36,
+            100,
+            11,
+            8,
+            94,
+            100
+          ],
+          "type": {
+            "en": "Courier automaton",
+            "ru": "Автоматон-курьер"
+          },
+          "origin": {
+            "en": "Velocity Yard",
+            "ru": "Станция Велосити"
+          },
+          "biography": {
+            "en": "Delivered a parcel before it was ordered and caused a minor calendar crisis.",
+            "ru": "Доставил посылку до заказа и устроил небольшой календарный кризис."
+          },
+          "power": {
+            "en": "Accelerates routine tasks.",
+            "ru": "Ускоряет рутинные дела."
+          },
+          "strength": {
+            "en": "Fearless momentum",
+            "ru": "Неудержимая энергия"
+          },
+          "weakness": {
+            "en": "Always presses the wrong lift button.",
+            "ru": "Всегда нажимает не ту кнопку лифта."
+          },
+          "mission": {
+            "en": "Deliver a pizza to yesterday.",
+            "ru": "Доставить пиццу во вчерашний день."
+          }
+        },
+        {
+          "id": "robot-bella",
+          "name": "Bella Brass",
+          "symbol": "🛠️",
+          "rarity": "common",
+          "traits": [
+            40,
+            48,
+            45,
+            100,
+            0,
+            8
+          ],
+          "type": {
+            "en": "Companion service bot",
+            "ru": "Робот-помощник"
+          },
+          "origin": {
+            "en": "Copper Gardens",
+            "ru": "Медные сады"
+          },
+          "biography": {
+            "en": "Quit customer service to teach other bots how to be polite.",
+            "ru": "Ушла из службы поддержки, чтобы научить роботов вежливости."
+          },
+          "power": {
+            "en": "Recharges others with compliments.",
+            "ru": "Заряжает других комплиментами."
+          },
+          "strength": {
+            "en": "Teamwork",
+            "ru": "Командная работа"
+          },
+          "weakness": {
+            "en": "Says sorry to broken printers.",
+            "ru": "Извиняется перед сломанными принтерами."
+          },
+          "mission": {
+            "en": "Give every robot a good day.",
+            "ru": "Подарить каждому роботу хороший день."
+          }
+        },
+        {
+          "id": "robot-echo",
+          "name": "Echo Null",
+          "symbol": "🛰️",
+          "rarity": "legendary",
+          "traits": [
+            3,
+            12,
+            19,
+            8,
+            100,
+            2
+          ],
+          "type": {
+            "en": "Silent archive machine",
+            "ru": "Бесшумная архивная машина"
+          },
+          "origin": {
+            "en": "Station Zero Glass",
+            "ru": "Станция Нулевое стекло"
+          },
+          "biography": {
+            "en": "Maintains the galaxy's smallest library, one memory at a time.",
+            "ru": "Хранит самую маленькую библиотеку галактики, по одному воспоминанию."
+          },
+          "power": {
+            "en": "Compresses noisy rooms into silence.",
+            "ru": "Сжимает шумные комнаты до тишины."
+          },
+          "strength": {
+            "en": "Precise focus",
+            "ru": "Точная концентрация"
+          },
+          "weakness": {
+            "en": "Never understands group chats.",
+            "ru": "Не понимает групповые чаты."
+          },
+          "mission": {
+            "en": "Archive the sound of a perfect afternoon.",
+            "ru": "Сохранить звук идеального дня."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "robots-q01",
+          "text": {
+            "en": "You discover a new button on your body.",
+            "ru": "Вы обнаружили новую кнопку на своём корпусе."
+          },
+          "answers": [
+            {
+              "id": "robots-q01-a1",
+              "text": {
+                "en": "Read its wiring diagram.",
+                "ru": "Изучить схему проводки."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                3,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "robots-q01-a2",
+              "text": {
+                "en": "Press it dramatically.",
+                "ru": "Нажать её с драматическим видом."
+              },
+              "weights": [
+                3,
+                4,
+                1,
+                0,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "robots-q01-a3",
+              "text": {
+                "en": "Ask a trusted robot to check.",
+                "ru": "Попросить знакомого робота проверить."
+              },
+              "weights": [
+                1,
+                3,
+                2,
+                3,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "robots-q01-a4",
+              "text": {
+                "en": "Cover it until I have time.",
+                "ru": "Закрыть её до появления свободного времени."
+              },
+              "weights": [
+                1,
+                0,
+                2,
+                0,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q02",
+          "text": {
+            "en": "Your charger is occupied.",
+            "ru": "Ваша зарядка занята."
+          },
+          "answers": [
+            {
+              "id": "robots-q02-a1",
+              "text": {
+                "en": "Build a second charger.",
+                "ru": "Сделать вторую зарядку."
+              },
+              "weights": [
+                4,
+                2,
+                3,
+                3,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "robots-q02-a2",
+              "text": {
+                "en": "Enter an emergency solar race.",
+                "ru": "Устроить экстренную гонку за солнечным светом."
+              },
+              "weights": [
+                1,
+                4,
+                2,
+                2,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "robots-q02-a3",
+              "text": {
+                "en": "Offer to share the charger.",
+                "ru": "Предложить зарядиться по очереди."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                4,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "robots-q02-a4",
+              "text": {
+                "en": "Go into low-power mode.",
+                "ru": "Перейти в энергосбережение."
+              },
+              "weights": [
+                1,
+                1,
+                0,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q03",
+          "text": {
+            "en": "A firmware update teaches you to whistle.",
+            "ru": "Обновление научило вас свистеть."
+          },
+          "answers": [
+            {
+              "id": "robots-q03-a1",
+              "text": {
+                "en": "Explore the new sound settings.",
+                "ru": "Изучить настройки звука."
+              },
+              "weights": [
+                3,
+                2,
+                4,
+                2,
+                2,
+                3
+              ]
+            },
+            {
+              "id": "robots-q03-a2",
+              "text": {
+                "en": "Start a robot parade.",
+                "ru": "Устроить парад роботов."
+              },
+              "weights": [
+                2,
+                4,
+                0,
+                0,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "robots-q03-a3",
+              "text": {
+                "en": "Teach the tune to a friend.",
+                "ru": "Научить мелодии друга."
+              },
+              "weights": [
+                3,
+                3,
+                2,
+                3,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "robots-q03-a4",
+              "text": {
+                "en": "Turn the function off.",
+                "ru": "Отключить функцию."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                0,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q04",
+          "text": {
+            "en": "A toaster asks you for career advice.",
+            "ru": "Тостер просит совета по карьере."
+          },
+          "answers": [
+            {
+              "id": "robots-q04-a1",
+              "text": {
+                "en": "Design a better heating algorithm.",
+                "ru": "Разработать алгоритм нагрева."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                2,
+                3,
+                3
+              ]
+            },
+            {
+              "id": "robots-q04-a2",
+              "text": {
+                "en": "Send it to a bread competition.",
+                "ru": "Отправить его на конкурс хлеба."
+              },
+              "weights": [
+                1,
+                4,
+                2,
+                2,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "robots-q04-a3",
+              "text": {
+                "en": "Help it discover its own goals.",
+                "ru": "Помочь ему найти свою цель."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                3,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "robots-q04-a4",
+              "text": {
+                "en": "Recommend a quiet kitchen.",
+                "ru": "Посоветовать тихую кухню."
+              },
+              "weights": [
+                0,
+                2,
+                0,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q05",
+          "text": {
+            "en": "Humans mistake you for a vending machine.",
+            "ru": "Люди приняли вас за торговый автомат."
+          },
+          "answers": [
+            {
+              "id": "robots-q05-a1",
+              "text": {
+                "en": "Build an accurate display label.",
+                "ru": "Сделать точную табличку."
+              },
+              "weights": [
+                4,
+                1,
+                3,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "id": "robots-q05-a2",
+              "text": {
+                "en": "Dispense confetti.",
+                "ru": "Выдать конфетти."
+              },
+              "weights": [
+                2,
+                3,
+                0,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "robots-q05-a3",
+              "text": {
+                "en": "Politely explain the misunderstanding.",
+                "ru": "Вежливо объяснить недоразумение."
+              },
+              "weights": [
+                2,
+                2,
+                3,
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "robots-q05-a4",
+              "text": {
+                "en": "Move to a quieter corner.",
+                "ru": "Перейти в тихий угол."
+              },
+              "weights": [
+                1,
+                1,
+                2,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q06",
+          "text": {
+            "en": "You have one unused storage slot.",
+            "ru": "У вас один свободный слот памяти."
+          },
+          "answers": [
+            {
+              "id": "robots-q06-a1",
+              "text": {
+                "en": "Store a toolbox of inventions.",
+                "ru": "Сохранить набор изобретений."
+              },
+              "weights": [
+                3,
+                0,
+                4,
+                2,
+                3,
+                2
+              ]
+            },
+            {
+              "id": "robots-q06-a2",
+              "text": {
+                "en": "Save a thrilling travel map.",
+                "ru": "Сохранить карту приключений."
+              },
+              "weights": [
+                3,
+                4,
+                0,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "robots-q06-a3",
+              "text": {
+                "en": "Keep messages from friends.",
+                "ru": "Сохранить сообщения друзей."
+              },
+              "weights": [
+                3,
+                2,
+                2,
+                4,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "robots-q06-a4",
+              "text": {
+                "en": "Leave it empty for peace of mind.",
+                "ru": "Оставить пустым для спокойствия."
+              },
+              "weights": [
+                1,
+                0,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q07",
+          "text": {
+            "en": "Your robotic arm turns into a spoon.",
+            "ru": "Ваша роботизированная рука превратилась в ложку."
+          },
+          "answers": [
+            {
+              "id": "robots-q07-a1",
+              "text": {
+                "en": "Reverse-engineer the transformation.",
+                "ru": "Изучить устройство превращения."
+              },
+              "weights": [
+                3,
+                1,
+                4,
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "robots-q07-a2",
+              "text": {
+                "en": "Enter a soup speed contest.",
+                "ru": "Участвовать в соревновании по скорости поедания супа."
+              },
+              "weights": [
+                2,
+                4,
+                2,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "robots-q07-a3",
+              "text": {
+                "en": "Cook soup for the team.",
+                "ru": "Сварить суп для команды."
+              },
+              "weights": [
+                2,
+                2,
+                3,
+                3,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "robots-q07-a4",
+              "text": {
+                "en": "Sit and quietly eat soup.",
+                "ru": "Тихо посидеть и поесть суп."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q08",
+          "text": {
+            "en": "Your boss is a refrigerator.",
+            "ru": "Ваш начальник — холодильник."
+          },
+          "answers": [
+            {
+              "id": "robots-q08-a1",
+              "text": {
+                "en": "Improve its temperature controls.",
+                "ru": "Улучшить управление температурой."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "id": "robots-q08-a2",
+              "text": {
+                "en": "Propose an office dance battle.",
+                "ru": "Предложить танцевальный баттл."
+              },
+              "weights": [
+                2,
+                3,
+                1,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "robots-q08-a3",
+              "text": {
+                "en": "Ask how the team can help.",
+                "ru": "Спросить, чем команда может помочь."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "robots-q08-a4",
+              "text": {
+                "en": "Work quietly and go home early.",
+                "ru": "Тихо работать и уйти домой пораньше."
+              },
+              "weights": [
+                0,
+                1,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q09",
+          "text": {
+            "en": "What should a robot do on vacation?",
+            "ru": "Чем роботу заняться в отпуске?"
+          },
+          "answers": [
+            {
+              "id": "robots-q09-a1",
+              "text": {
+                "en": "Explore an abandoned workshop.",
+                "ru": "Исследовать заброшенную мастерскую."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                2,
+                3,
+                2
+              ]
+            },
+            {
+              "id": "robots-q09-a2",
+              "text": {
+                "en": "Race on a magnetic track.",
+                "ru": "Гонять по магнитной трассе."
+              },
+              "weights": [
+                2,
+                3,
+                0,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "robots-q09-a3",
+              "text": {
+                "en": "Visit old friends.",
+                "ru": "Навестить старых друзей."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "robots-q09-a4",
+              "text": {
+                "en": "Rest in a silent observatory.",
+                "ru": "Отдохнуть в тихой обсерватории."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q10",
+          "text": {
+            "en": "A bug in your software makes flowers glow.",
+            "ru": "Ошибка программы заставляет цветы светиться."
+          },
+          "answers": [
+            {
+              "id": "robots-q10-a1",
+              "text": {
+                "en": "Investigate and reproduce it.",
+                "ru": "Исследовать и воспроизвести ошибку."
+              },
+              "weights": [
+                3,
+                1,
+                4,
+                2,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "robots-q10-a2",
+              "text": {
+                "en": "Create a surprise light festival.",
+                "ru": "Устроить внезапный фестиваль света."
+              },
+              "weights": [
+                2,
+                3,
+                0,
+                1,
+                3,
+                3
+              ]
+            },
+            {
+              "id": "robots-q10-a3",
+              "text": {
+                "en": "Share glowing flowers with neighbours.",
+                "ru": "Поделиться цветами с соседями."
+              },
+              "weights": [
+                3,
+                2,
+                2,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "robots-q10-a4",
+              "text": {
+                "en": "Keep a single flower for my desk.",
+                "ru": "Оставить один цветок на столе."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                0,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q11",
+          "text": {
+            "en": "You are offered an unlimited accessory.",
+            "ru": "Вам предлагают любую дополнительную деталь."
+          },
+          "answers": [
+            {
+              "id": "robots-q11-a1",
+              "text": {
+                "en": "Choose a modular tool arm.",
+                "ru": "Выбрать модульную руку-инструмент."
+              },
+              "weights": [
+                3,
+                1,
+                4,
+                2,
+                3,
+                2
+              ]
+            },
+            {
+              "id": "robots-q11-a2",
+              "text": {
+                "en": "Choose rocket skates.",
+                "ru": "Выбрать ракетные коньки."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                1,
+                4,
+                3
+              ]
+            },
+            {
+              "id": "robots-q11-a3",
+              "text": {
+                "en": "Choose a hug-safe soft shell.",
+                "ru": "Выбрать мягкий корпус для объятий."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "robots-q11-a4",
+              "text": {
+                "en": "Choose noise cancellation.",
+                "ru": "Выбрать шумоподавление."
+              },
+              "weights": [
+                2,
+                0,
+                1,
+                1,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "robots-q12",
+          "text": {
+            "en": "A meeting lasts thirteen hours.",
+            "ru": "Совещание продолжается тринадцать часов."
+          },
+          "answers": [
+            {
+              "id": "robots-q12-a1",
+              "text": {
+                "en": "Create an automatic concise summary.",
+                "ru": "Создать автоматическое краткое резюме."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "robots-q12-a2",
+              "text": {
+                "en": "Challenge everyone to a break-time race.",
+                "ru": "Устроить гонку во время перерыва."
+              },
+              "weights": [
+                2,
+                4,
+                0,
+                0,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "robots-q12-a3",
+              "text": {
+                "en": "Suggest a break and snacks.",
+                "ru": "Предложить перерыв и закуски."
+              },
+              "weights": [
+                3,
+                2,
+                2,
+                4,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "robots-q12-a4",
+              "text": {
+                "en": "Set my status to offline.",
+                "ru": "Установить статус «не в сети»."
+              },
+              "weights": [
+                1,
+                0,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wizards",
+      "title": {
+        "en": "Wizards",
+        "ru": "Волшебники"
+      },
+      "symbol": "🧙",
+      "color": "#FFC65C",
+      "characters": [
+        {
+          "id": "wizard-tinka",
+          "name": "Tinka Spark",
+          "symbol": "✨",
+          "rarity": "rare",
+          "traits": [
+            100,
+            12,
+            100,
+            35,
+            26,
+            45
+          ],
+          "type": {
+            "en": "Spell tinkerer",
+            "ru": "Изобретатель заклинаний"
+          },
+          "origin": {
+            "en": "Clockroot Alley",
+            "ru": "Переулок Часового корня"
+          },
+          "biography": {
+            "en": "Repaired a wand with a teaspoon and a very good idea.",
+            "ru": "Починила палочку чайной ложкой и очень хорошей идеей."
+          },
+          "power": {
+            "en": "Recycles failed spells.",
+            "ru": "Перерабатывает неудачные заклинания."
+          },
+          "strength": {
+            "en": "Imagination",
+            "ru": "Воображение"
+          },
+          "weakness": {
+            "en": "Creates extra paperwork by accident.",
+            "ru": "Случайно создаёт лишние документы."
+          },
+          "mission": {
+            "en": "Make a spell that fixes squeaky chairs.",
+            "ru": "Создать заклинание против скрипящих стульев."
+          }
+        },
+        {
+          "id": "wizard-grum",
+          "name": "Grum Whirl",
+          "symbol": "🌪️",
+          "rarity": "epic",
+          "traits": [
+            51,
+            100,
+            8,
+            8,
+            94,
+            100
+          ],
+          "type": {
+            "en": "Storm improviser",
+            "ru": "Импровизатор бурь"
+          },
+          "origin": {
+            "en": "Whistling Peak",
+            "ru": "Свистящая вершина"
+          },
+          "biography": {
+            "en": "Was banned from a wizard library for racing flying books.",
+            "ru": "Был изгнан из библиотеки за гонки на летающих книгах."
+          },
+          "power": {
+            "en": "Makes wind obey dramatic gestures.",
+            "ru": "Подчиняет ветер драматическим жестам."
+          },
+          "strength": {
+            "en": "Bravery",
+            "ru": "Смелость"
+          },
+          "weakness": {
+            "en": "Cannot whisper.",
+            "ru": "Не умеет шептать."
+          },
+          "mission": {
+            "en": "Teach a cloud to do a loop.",
+            "ru": "Научить облако делать мёртвую петлю."
+          }
+        },
+        {
+          "id": "wizard-olva",
+          "name": "Olva Hearth",
+          "symbol": "🍵",
+          "rarity": "common",
+          "traits": [
+            41,
+            45,
+            41,
+            100,
+            5,
+            9
+          ],
+          "type": {
+            "en": "Hearth mage",
+            "ru": "Маг домашнего очага"
+          },
+          "origin": {
+            "en": "The Warm Lantern",
+            "ru": "Тёплый фонарь"
+          },
+          "biography": {
+            "en": "Resolved a castle haunting with biscuits and a comforting conversation.",
+            "ru": "Прекратила нашествие привидений в замке печеньем и душевной беседой."
+          },
+          "power": {
+            "en": "Makes any room feel cosy.",
+            "ru": "Делает любое помещение уютным."
+          },
+          "strength": {
+            "en": "Kindness",
+            "ru": "Доброта"
+          },
+          "weakness": {
+            "en": "Overfeeds magical guests.",
+            "ru": "Перекармливает волшебных гостей."
+          },
+          "mission": {
+            "en": "Open a cafe where spells never burn the toast.",
+            "ru": "Открыть кафе, где заклинания не сжигают тосты."
+          }
+        },
+        {
+          "id": "wizard-morvi",
+          "name": "Morvi Mist",
+          "symbol": "🍄",
+          "rarity": "legendary",
+          "traits": [
+            0,
+            15,
+            2,
+            5,
+            97,
+            4
+          ],
+          "type": {
+            "en": "Mist mushroom mage",
+            "ru": "Туманный грибомаг"
+          },
+          "origin": {
+            "en": "Forest of Lost Minutes",
+            "ru": "Лес потерянных минут"
+          },
+          "biography": {
+            "en": "Invented a spell that postpones Monday.",
+            "ru": "Изобрёл заклинание, позволяющее отложить понедельник."
+          },
+          "power": {
+            "en": "Bends small pockets of time.",
+            "ru": "Управляет небольшими отрезками времени."
+          },
+          "strength": {
+            "en": "Calmness",
+            "ru": "Спокойствие"
+          },
+          "weakness": {
+            "en": "Chronically late.",
+            "ru": "Хронически опаздывает."
+          },
+          "mission": {
+            "en": "Extend every weekend.",
+            "ru": "Увеличить продолжительность выходных."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "wizards-q01",
+          "text": {
+            "en": "A spell turns your breakfast into a frog.",
+            "ru": "Заклинание превратило ваш завтрак в лягушку."
+          },
+          "answers": [
+            {
+              "id": "wizards-q01-a1",
+              "text": {
+                "en": "Work out which syllable went wrong.",
+                "ru": "Выяснить, в каком слоге была ошибка."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                2,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "wizards-q01-a2",
+              "text": {
+                "en": "Teach it a spectacular leap.",
+                "ru": "Научить её эффектному прыжку."
+              },
+              "weights": [
+                2,
+                3,
+                1,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "wizards-q01-a3",
+              "text": {
+                "en": "Make a comfy little pond.",
+                "ru": "Устроить уютный прудик."
+              },
+              "weights": [
+                1,
+                2,
+                2,
+                4,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "wizards-q01-a4",
+              "text": {
+                "en": "Postpone breakfast until tomorrow.",
+                "ru": "Отложить завтрак до завтра."
+              },
+              "weights": [
+                1,
+                1,
+                0,
+                0,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q02",
+          "text": {
+            "en": "You inherit a suspiciously small castle.",
+            "ru": "Вам достался подозрительно маленький замок."
+          },
+          "answers": [
+            {
+              "id": "wizards-q02-a1",
+              "text": {
+                "en": "Install expandable rooms.",
+                "ru": "Установить расширяющиеся комнаты."
+              },
+              "weights": [
+                4,
+                1,
+                3,
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "wizards-q02-a2",
+              "text": {
+                "en": "Turn it into a flying castle.",
+                "ru": "Превратить его в летающий замок."
+              },
+              "weights": [
+                1,
+                4,
+                1,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "wizards-q02-a3",
+              "text": {
+                "en": "Invite friends to decorate it.",
+                "ru": "Позвать друзей его украсить."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "wizards-q02-a4",
+              "text": {
+                "en": "Enjoy having fewer rooms to clean.",
+                "ru": "Порадоваться, что меньше комнат убирать."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                0,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q03",
+          "text": {
+            "en": "Your spellbook only opens on Thursdays.",
+            "ru": "Книга заклинаний открывается только по четвергам."
+          },
+          "answers": [
+            {
+              "id": "wizards-q03-a1",
+              "text": {
+                "en": "Examine the lock.",
+                "ru": "Изучить замок."
+              },
+              "weights": [
+                3,
+                1,
+                3,
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "wizards-q03-a2",
+              "text": {
+                "en": "Declare every day Thursday.",
+                "ru": "Объявить каждый день четвергом."
+              },
+              "weights": [
+                2,
+                4,
+                2,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "wizards-q03-a3",
+              "text": {
+                "en": "Ask the librarian for another book.",
+                "ru": "Попросить у библиотекаря другую книгу."
+              },
+              "weights": [
+                2,
+                1,
+                2,
+                3,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "wizards-q03-a4",
+              "text": {
+                "en": "Wait until Thursday.",
+                "ru": "Подождать четверга."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q04",
+          "text": {
+            "en": "A dragon wants to borrow your hat.",
+            "ru": "Дракон хочет одолжить вашу шляпу."
+          },
+          "answers": [
+            {
+              "id": "wizards-q04-a1",
+              "text": {
+                "en": "Create an adjustable enchanted hat.",
+                "ru": "Сделать регулируемую волшебную шляпу."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                2,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "wizards-q04-a2",
+              "text": {
+                "en": "Bet it cannot wear the hat while flying.",
+                "ru": "Поспорить, что он не сможет летать в шляпе."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                1,
+                4,
+                3
+              ]
+            },
+            {
+              "id": "wizards-q04-a3",
+              "text": {
+                "en": "Find it a hat of its own.",
+                "ru": "Найти для него отдельную шляпу."
+              },
+              "weights": [
+                3,
+                3,
+                1,
+                4,
+                0,
+                1
+              ]
+            },
+            {
+              "id": "wizards-q04-a4",
+              "text": {
+                "en": "Pretend the hat is on holiday.",
+                "ru": "Сказать, что шляпа в отпуске."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q05",
+          "text": {
+            "en": "You have one free magical favour.",
+            "ru": "У вас одно бесплатное волшебное желание."
+          },
+          "answers": [
+            {
+              "id": "wizards-q05-a1",
+              "text": {
+                "en": "Invent a tool for endless experiments.",
+                "ru": "Изобрести инструмент для бесконечных опытов."
+              },
+              "weights": [
+                4,
+                0,
+                3,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "wizards-q05-a2",
+              "text": {
+                "en": "Fly around the moon.",
+                "ru": "Облететь луну."
+              },
+              "weights": [
+                1,
+                3,
+                1,
+                1,
+                4,
+                3
+              ]
+            },
+            {
+              "id": "wizards-q05-a3",
+              "text": {
+                "en": "Give everyone a delicious meal.",
+                "ru": "Угостить всех вкусным обедом."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "wizards-q05-a4",
+              "text": {
+                "en": "Have a whole day without interruptions.",
+                "ru": "Получить целый день без помех."
+              },
+              "weights": [
+                0,
+                1,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q06",
+          "text": {
+            "en": "A ghost interrupts your tea.",
+            "ru": "Привидение прерывает ваше чаепитие."
+          },
+          "answers": [
+            {
+              "id": "wizards-q06-a1",
+              "text": {
+                "en": "Make a device to hear it clearly.",
+                "ru": "Сделать устройство, чтобы его услышать."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "wizards-q06-a2",
+              "text": {
+                "en": "Suggest a spooky obstacle course.",
+                "ru": "Предложить жуткую полосу препятствий."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "wizards-q06-a3",
+              "text": {
+                "en": "Pour it a cup.",
+                "ru": "Налить ему чашку чая."
+              },
+              "weights": [
+                2,
+                1,
+                2,
+                4,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "wizards-q06-a4",
+              "text": {
+                "en": "Politely finish my tea first.",
+                "ru": "Вежливо сначала допить чай."
+              },
+              "weights": [
+                1,
+                2,
+                1,
+                1,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q07",
+          "text": {
+            "en": "Your wand refuses to perform a spell.",
+            "ru": "Палочка отказывается выполнять заклинание."
+          },
+          "answers": [
+            {
+              "id": "wizards-q07-a1",
+              "text": {
+                "en": "Inspect its magical core.",
+                "ru": "Изучить её магическое ядро."
+              },
+              "weights": [
+                3,
+                2,
+                4,
+                2,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "wizards-q07-a2",
+              "text": {
+                "en": "Challenge it to a duel of tricks.",
+                "ru": "Вызвать её на состязание трюков."
+              },
+              "weights": [
+                2,
+                4,
+                1,
+                2,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "wizards-q07-a3",
+              "text": {
+                "en": "Ask what is bothering it.",
+                "ru": "Спросить, что её беспокоит."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "wizards-q07-a4",
+              "text": {
+                "en": "Give it a day off.",
+                "ru": "Дать ей выходной."
+              },
+              "weights": [
+                0,
+                1,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q08",
+          "text": {
+            "en": "A potion grants you one unusual appliance.",
+            "ru": "Зелье дарит вам один необычный прибор."
+          },
+          "answers": [
+            {
+              "id": "wizards-q08-a1",
+              "text": {
+                "en": "A screwdriver that understands spells.",
+                "ru": "Отвёртку, понимающую заклинания."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                2,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "wizards-q08-a2",
+              "text": {
+                "en": "A toaster that launches fireworks.",
+                "ru": "Тостер, запускающий фейерверки."
+              },
+              "weights": [
+                3,
+                4,
+                1,
+                1,
+                3,
+                3
+              ]
+            },
+            {
+              "id": "wizards-q08-a3",
+              "text": {
+                "en": "A kettle that cheers people up.",
+                "ru": "Чайник, поднимающий настроение."
+              },
+              "weights": [
+                2,
+                1,
+                2,
+                4,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "wizards-q08-a4",
+              "text": {
+                "en": "A clock that hides meetings.",
+                "ru": "Часы, скрывающие совещания."
+              },
+              "weights": [
+                0,
+                1,
+                2,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q09",
+          "text": {
+            "en": "A magical exam begins in five minutes.",
+            "ru": "Волшебный экзамен начнётся через пять минут."
+          },
+          "answers": [
+            {
+              "id": "wizards-q09-a1",
+              "text": {
+                "en": "Construct a clever memory spell.",
+                "ru": "Создать полезное заклинание памяти."
+              },
+              "weights": [
+                3,
+                2,
+                3,
+                2,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "wizards-q09-a2",
+              "text": {
+                "en": "Make a dramatic entrance.",
+                "ru": "Эффектно появиться."
+              },
+              "weights": [
+                3,
+                4,
+                0,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "wizards-q09-a3",
+              "text": {
+                "en": "Help nervous classmates.",
+                "ru": "Подбодрить волнующихся одноклассников."
+              },
+              "weights": [
+                1,
+                2,
+                2,
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "wizards-q09-a4",
+              "text": {
+                "en": "Find a quiet spot and breathe.",
+                "ru": "Найти тихое место и подышать."
+              },
+              "weights": [
+                0,
+                0,
+                0,
+                1,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q10",
+          "text": {
+            "en": "Your broom takes an unexpected detour.",
+            "ru": "Метла неожиданно свернула с маршрута."
+          },
+          "answers": [
+            {
+              "id": "wizards-q10-a1",
+              "text": {
+                "en": "Check the enchanted navigation.",
+                "ru": "Проверить магическую навигацию."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                2,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "wizards-q10-a2",
+              "text": {
+                "en": "Turn the trip into an adventure.",
+                "ru": "Превратить поездку в приключение."
+              },
+              "weights": [
+                2,
+                4,
+                2,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "wizards-q10-a3",
+              "text": {
+                "en": "Look for someone who needs a lift.",
+                "ru": "Найти того, кому нужно подвезти."
+              },
+              "weights": [
+                2,
+                3,
+                3,
+                4,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "wizards-q10-a4",
+              "text": {
+                "en": "Enjoy the scenery.",
+                "ru": "Наслаждаться пейзажем."
+              },
+              "weights": [
+                0,
+                2,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q11",
+          "text": {
+            "en": "A bookshelf begins to sing.",
+            "ru": "Книжная полка начала петь."
+          },
+          "answers": [
+            {
+              "id": "wizards-q11-a1",
+              "text": {
+                "en": "Discover the mechanism behind it.",
+                "ru": "Выяснить, как это устроено."
+              },
+              "weights": [
+                4,
+                2,
+                4,
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "wizards-q11-a2",
+              "text": {
+                "en": "Organize a bookshelf concert.",
+                "ru": "Устроить концерт книжных полок."
+              },
+              "weights": [
+                3,
+                4,
+                1,
+                0,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "wizards-q11-a3",
+              "text": {
+                "en": "Sing along with friends.",
+                "ru": "Спеть вместе с друзьями."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "wizards-q11-a4",
+              "text": {
+                "en": "Ask for a quieter song.",
+                "ru": "Попросить песню потише."
+              },
+              "weights": [
+                0,
+                0,
+                1,
+                0,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizards-q12",
+          "text": {
+            "en": "The academy declares a day without magic.",
+            "ru": "Академия объявила день без магии."
+          },
+          "answers": [
+            {
+              "id": "wizards-q12-a1",
+              "text": {
+                "en": "Build useful gadgets by hand.",
+                "ru": "Сделать полезные приспособления вручную."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                2,
+                3,
+                2
+              ]
+            },
+            {
+              "id": "wizards-q12-a2",
+              "text": {
+                "en": "Organize an absurd tournament.",
+                "ru": "Организовать абсурдный турнир."
+              },
+              "weights": [
+                3,
+                4,
+                1,
+                1,
+                4,
+                3
+              ]
+            },
+            {
+              "id": "wizards-q12-a3",
+              "text": {
+                "en": "Have a shared picnic.",
+                "ru": "Устроить общий пикник."
+              },
+              "weights": [
+                1,
+                3,
+                2,
+                3,
+                0,
+                1
+              ]
+            },
+            {
+              "id": "wizards-q12-a4",
+              "text": {
+                "en": "Sleep until lunchtime.",
+                "ru": "Поспать до обеда."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                3,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
