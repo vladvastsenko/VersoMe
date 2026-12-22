@@ -109,4 +109,7 @@ char("wizard-morvi","Morvi Mist","🍄","legendary",[],[
 ])
 
 path=Path(__file__).resolve().parents[1]/"app/src/main/assets/catalog.json"
-path.write_text(json.dumps({"version":1,"universes":worlds}, ensure_ascii=False, indent=2)+"\n",encoding="utf-8")
+if __name__ == "__main__":
+    if path.exists() and json.loads(path.read_text())["version"] > 1:
+        raise SystemExit("Extended catalog present; use extend_catalog.py instead.")
+    path.write_text(json.dumps({"version":1,"universes":worlds}, ensure_ascii=False, indent=2)+"\n",encoding="utf-8")

@@ -32,8 +32,7 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val session = prefs.session()
                 if (session != null) {
-                    val valid = session.catalogVersion == catalog.version &&
-                        catalog.universes.any { it.id == session.universeId }
+                    val valid = QuizEngine.canResume(catalog, session)
                     if (valid) {
                         if (session.answers.size == session.questionIds.size) finish(session)
                         else _state.value = GameState(session = session)

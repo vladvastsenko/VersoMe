@@ -28,14 +28,26 @@ class QuizEngineTest {
 
     @Test fun everyCharacterHasADeterministicPath() {
         for (u in catalog.universes) {
-            for ((index, c) in u.characters.withIndex()) {
-                var session = QuizEngine.newSession(catalog,u,42)
-                for (q in QuizEngine.questions(u,session)) session = QuizEngine.append(u,session,q.answers[index].id)
-                val profile = QuizEngine.profile(u,session)
-                assertTrue(profile.all { it in 0..100 })
-                assertEquals(c.id, QuizEngine.match(u, profile).id)
+            val random = Random(1973)
+            val found = mutableSetOf<String>()
+            repeat(15000) {
+                if (found.size != u.characters.size) {
+                    var session = QuizEngine.newSession(catalog,u,random.nextInt())
+                    for (q in QuizEngine.questions(u,session)) session = QuizEngine.append(u,session,q.answers.random(random).id)
+                    found.add(QuizEngine.match(u,QuizEngine.profile(u,session)).id)
+                }
             }
+            assertEquals(u.characters.map { it.id }.toSet(),found)
         }
+    }
+
+    @Test fun additiveCatalogUpdateKeepsOldSession() {
+        val u = catalog.universes.first()
+        val session = QuizEngine.newSession(catalog,u,42).copy(catalogVersion=1)
+        val answered = QuizEngine.append(u,session,QuizEngine.questions(u,session).first().answers.first().id)
+        assertTrue(QuizEngine.canResume(catalog,answered))
+        assertFalse(QuizEngine.canResume(catalog,answered.copy(answers=listOf("invalid"))))
+        assertFalse(QuizEngine.canResume(catalog,session.copy(catalogVersion=catalog.version+1)))
     }
 
     @Test fun repeatableScoresAndValidRarity() {

@@ -177,10 +177,10 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     Card(onClick = { vm.start(u.id) }, enabled = !state.busy,
                                         colors = CardDefaults.cardColors(containerColor = accent(u.color).copy(alpha = 0.18f))) {
                                         Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                            Text(u.symbol, fontSize = 42.sp)
+                                            WorldArt(u, Modifier.size(82.dp).clip(RoundedCornerShape(14.dp)))
                                             Column(Modifier.weight(1f)) {
                                                 Text(u.title.inLanguage(lang), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                                Text(tr(lang,"${u.characters.size} characters","${u.characters.size} персонажа"))
+                                                Text(tr(lang,"${u.characters.size} characters","Персонажей: ${u.characters.size}"))
                                             }
                                             Text("›", fontSize = 30.sp)
                                         }
@@ -378,6 +378,21 @@ internal fun Portrait(character: Character, modifier: Modifier) {
     } else {
         Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
             Text(character.symbol, fontSize = 34.sp)
+        }
+    }
+}
+
+@Composable
+private fun WorldArt(universe: Universe, modifier: Modifier) {
+    val context = LocalContext.current
+    val image = remember(context, universe.id) {
+        runCatching { context.assets.open("worlds/${universe.id}.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+    }
+    if (image != null) {
+        Image(image, contentDescription = null, modifier = modifier, contentScale = ContentScale.Crop)
+    } else {
+        Box(modifier.background(accent(universe.color).copy(alpha=.2f)), contentAlignment = Alignment.Center) {
+            Text(universe.symbol, fontSize = 42.sp)
         }
     }
 }

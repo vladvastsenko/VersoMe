@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "universes": [
     {
       "id": "aliens",
@@ -3021,6 +3021,5012 @@
                 1,
                 2,
                 3,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heroes",
+      "title": {
+        "en": "Superheroes",
+        "ru": "Супергерои"
+      },
+      "symbol": "🦸",
+      "color": "#45DAD1",
+      "characters": [
+        {
+          "id": "hero-patch",
+          "name": "Patchwork Pulse",
+          "rarity": "epic",
+          "symbol": "🧰",
+          "traits": [
+            80,
+            22,
+            77,
+            23,
+            42,
+            32
+          ],
+          "type": {
+            "en": "Repair hero",
+            "ru": "Герой-ремонтник"
+          },
+          "origin": {
+            "en": "Boltbridge district",
+            "ru": "Район Болтбридж"
+          },
+          "biography": {
+            "en": "Inherited a toolbox that complains about poor workmanship.",
+            "ru": "Получила в наследство ящик инструментов, который ворчит на плохой ремонт."
+          },
+          "power": {
+            "en": "Reassembles broken objects with golden sparks.",
+            "ru": "Собирает сломанные предметы золотыми искрами."
+          },
+          "strength": {
+            "en": "Ingenious repairs",
+            "ru": "Изобретательный ремонт"
+          },
+          "weakness": {
+            "en": "Cannot walk past a squeaky hinge.",
+            "ru": "Не может пройти мимо скрипящей петли."
+          },
+          "mission": {
+            "en": "Fix every squeaky door in the city.",
+            "ru": "Починить все скрипящие двери города."
+          }
+        },
+        {
+          "id": "hero-ripple",
+          "name": "Ripple Rocket",
+          "rarity": "epic",
+          "symbol": "🌀",
+          "traits": [
+            61,
+            76,
+            48,
+            22,
+            62,
+            76
+          ],
+          "type": {
+            "en": "Ripple runner",
+            "ru": "Бегун по волнам"
+          },
+          "origin": {
+            "en": "Coral Loop",
+            "ru": "Коралловое кольцо"
+          },
+          "biography": {
+            "en": "Delivers forgotten lunches faster than a city bus can blink.",
+            "ru": "Доставляет забытые обеды быстрее, чем автобус успевает мигнуть."
+          },
+          "power": {
+            "en": "Rides ripples of air through the city.",
+            "ru": "Перемещается по волнам воздуха."
+          },
+          "strength": {
+            "en": "Bold improvisation",
+            "ru": "Смелая импровизация"
+          },
+          "weakness": {
+            "en": "Turns every errand into a marathon.",
+            "ru": "Превращает любое поручение в марафон."
+          },
+          "mission": {
+            "en": "Set the world record for collecting lost umbrellas.",
+            "ru": "Побить мировой рекорд по сбору потерянных зонтов."
+          }
+        },
+        {
+          "id": "hero-beacon",
+          "name": "Beacon Bun",
+          "rarity": "rare",
+          "symbol": "🏮",
+          "traits": [
+            43,
+            40,
+            24,
+            77,
+            23,
+            34
+          ],
+          "type": {
+            "en": "Lantern guardian",
+            "ru": "Хранитель фонаря"
+          },
+          "origin": {
+            "en": "Suncrumb Square",
+            "ru": "Площадь Солнечных крошек"
+          },
+          "biography": {
+            "en": "Became a hero after guiding a crowd through a blackout using a bread-shaped lantern.",
+            "ru": "Стал героем, проведя толпу через темноту с фонарём в виде булочки."
+          },
+          "power": {
+            "en": "Lights a path for anyone who feels lost.",
+            "ru": "Освещает путь любому заблудившемуся."
+          },
+          "strength": {
+            "en": "Warm reassurance",
+            "ru": "Доброжелательность"
+          },
+          "weakness": {
+            "en": "Always packs too many buns.",
+            "ru": "Всегда берёт слишком много булочек."
+          },
+          "mission": {
+            "en": "Give every lost pedestrian a safe way home.",
+            "ru": "Помочь всем заблудившимся найти дорогу домой."
+          }
+        },
+        {
+          "id": "hero-quill",
+          "name": "Quiet Quill",
+          "rarity": "rare",
+          "symbol": "🪶",
+          "traits": [
+            21,
+            20,
+            23,
+            45,
+            81,
+            17
+          ],
+          "type": {
+            "en": "Silence guardian",
+            "ru": "Хранитель тишины"
+          },
+          "origin": {
+            "en": "Inkmoon Alley",
+            "ru": "Переулок Чернильной луны"
+          },
+          "biography": {
+            "en": "Defends a library where even the bookworms whisper.",
+            "ru": "Охраняет библиотеку, где даже книжные черви шепчутся."
+          },
+          "power": {
+            "en": "Creates feather-shaped sound shields.",
+            "ru": "Создаёт звуковые щиты в форме перьев."
+          },
+          "strength": {
+            "en": "Patient observation",
+            "ru": "Терпеливая наблюдательность"
+          },
+          "weakness": {
+            "en": "Leaves noisy celebrations before dessert.",
+            "ru": "Уходит с шумных праздников до десерта."
+          },
+          "mission": {
+            "en": "Give the city one peaceful minute every day.",
+            "ru": "Дарить городу минуту тишины ежедневно."
+          }
+        },
+        {
+          "id": "hero-prism",
+          "name": "Prism Pal",
+          "rarity": "rare",
+          "symbol": "🌈",
+          "traits": [
+            70,
+            49,
+            63,
+            23,
+            52,
+            54
+          ],
+          "type": {
+            "en": "Light sculptor",
+            "ru": "Скульптор света"
+          },
+          "origin": {
+            "en": "Glassgarden",
+            "ru": "Стеклянный сад"
+          },
+          "biography": {
+            "en": "Turned a boring weather forecast into a floating rainbow exhibition.",
+            "ru": "Превратила скучный прогноз погоды в выставку парящих радуг."
+          },
+          "power": {
+            "en": "Builds temporary bridges from colored light.",
+            "ru": "Строит временные мосты из цветного света."
+          },
+          "strength": {
+            "en": "Playful invention",
+            "ru": "Игривое воображение"
+          },
+          "weakness": {
+            "en": "Cannot decide on a favorite color.",
+            "ru": "Не может выбрать любимый цвет."
+          },
+          "mission": {
+            "en": "Repaint gray Mondays with living rainbows.",
+            "ru": "Раскрасить серые понедельники живыми радугами."
+          }
+        },
+        {
+          "id": "hero-compass",
+          "name": "Civic Compass",
+          "rarity": "common",
+          "symbol": "🧭",
+          "traits": [
+            61,
+            31,
+            51,
+            50,
+            33,
+            33
+          ],
+          "type": {
+            "en": "Route coordinator",
+            "ru": "Координатор маршрутов"
+          },
+          "origin": {
+            "en": "Copper Junction",
+            "ru": "Медный перекрёсток"
+          },
+          "biography": {
+            "en": "Redirected an entire parade around a sleeping cat.",
+            "ru": "Перенаправила целый парад в обход спящего кота."
+          },
+          "power": {
+            "en": "Draws glowing routes that move with the crowd.",
+            "ru": "Рисует светящиеся маршруты, которые движутся вместе с толпой."
+          },
+          "strength": {
+            "en": "Practical teamwork",
+            "ru": "Практичная командная работа"
+          },
+          "weakness": {
+            "en": "Makes maps for tiny trips.",
+            "ru": "Рисует карты даже для коротких прогулок."
+          },
+          "mission": {
+            "en": "Make getting lost an optional adventure.",
+            "ru": "Сделать потерю дороги приключением по желанию."
+          }
+        },
+        {
+          "id": "hero-velvet",
+          "name": "Velvet Vault",
+          "rarity": "common",
+          "symbol": "🔑",
+          "traits": [
+            41,
+            48,
+            36,
+            33,
+            71,
+            46
+          ],
+          "type": {
+            "en": "Lock whisperer",
+            "ru": "Шептун замков"
+          },
+          "origin": {
+            "en": "Vesper Roofs",
+            "ru": "Крыши Веспера"
+          },
+          "biography": {
+            "en": "Once rescued a whole building from a key stuck in an elevator.",
+            "ru": "Однажды спас целый дом от ключа, застрявшего в лифте."
+          },
+          "power": {
+            "en": "Coaxes imaginary locks open with floating keys.",
+            "ru": "Уговаривает вымышленные замки открыться парящими ключами."
+          },
+          "strength": {
+            "en": "Quiet resourcefulness",
+            "ru": "Тихая находчивость"
+          },
+          "weakness": {
+            "en": "Collects keys to things that no longer exist.",
+            "ru": "Коллекционирует ключи от несуществующих вещей."
+          },
+          "mission": {
+            "en": "Return every forgotten key to its door.",
+            "ru": "Вернуть каждому забытому ключу его дверь."
+          }
+        },
+        {
+          "id": "hero-kettle",
+          "name": "Kettle Comet",
+          "rarity": "common",
+          "symbol": "☄️",
+          "traits": [
+            52,
+            58,
+            36,
+            49,
+            42,
+            55
+          ],
+          "type": {
+            "en": "Steam rescuer",
+            "ru": "Паровой спасатель"
+          },
+          "origin": {
+            "en": "Teapot Terrace",
+            "ru": "Терраса Чайников"
+          },
+          "biography": {
+            "en": "Built a steam suit after losing an argument with a kettle.",
+            "ru": "Собрал паровой костюм после проигранного спора с чайником."
+          },
+          "power": {
+            "en": "Makes harmless steam clouds and soft water cushions.",
+            "ru": "Создаёт безопасные облака пара и мягкие водяные подушки."
+          },
+          "strength": {
+            "en": "Good-humored courage",
+            "ru": "Добродушная смелость"
+          },
+          "weakness": {
+            "en": "Stops for tea halfway through every mission.",
+            "ru": "Останавливается на чай посреди каждой миссии."
+          },
+          "mission": {
+            "en": "Fill every empty teacup in the metropolis.",
+            "ru": "Наполнить все пустые чашки мегаполиса."
+          }
+        },
+        {
+          "id": "hero-loop",
+          "name": "Loop Lumen",
+          "rarity": "common",
+          "symbol": "⏳",
+          "traits": [
+            50,
+            21,
+            50,
+            34,
+            61,
+            24
+          ],
+          "type": {
+            "en": "Loop engineer",
+            "ru": "Инженер петель"
+          },
+          "origin": {
+            "en": "Amber Observatory",
+            "ru": "Янтарная обсерватория"
+          },
+          "biography": {
+            "en": "Solved a repeating traffic jam by teaching the street clocks patience.",
+            "ru": "Устранил повторяющуюся пробку, научив уличные часы терпению."
+          },
+          "power": {
+            "en": "Bends little loops of light to reveal alternate solutions.",
+            "ru": "Изгибает петли света, показывая другие решения."
+          },
+          "strength": {
+            "en": "Careful deduction",
+            "ru": "Внимательная дедукция"
+          },
+          "weakness": {
+            "en": "Draws diagrams for ordering breakfast.",
+            "ru": "Рисует схемы для заказа завтрака."
+          },
+          "mission": {
+            "en": "Invent a perfect five-minute lunch break.",
+            "ru": "Изобрести идеальный пятиминутный обеденный перерыв."
+          }
+        },
+        {
+          "id": "hero-mirth",
+          "name": "Mirth Major",
+          "rarity": "legendary",
+          "symbol": "🎉",
+          "traits": [
+            74,
+            67,
+            62,
+            19,
+            52,
+            71
+          ],
+          "type": {
+            "en": "Festivity hero",
+            "ru": "Герой праздника"
+          },
+          "origin": {
+            "en": "Confetti Pier",
+            "ru": "Причал конфетти"
+          },
+          "biography": {
+            "en": "Saved a gloomy festival with bubbles that tell terrible jokes.",
+            "ru": "Спас унылый фестиваль пузырями, рассказывающими ужасные шутки."
+          },
+          "power": {
+            "en": "Turns frustration into floating confetti bubbles.",
+            "ru": "Превращает раздражение в парящие пузырьки конфетти."
+          },
+          "strength": {
+            "en": "Energetic imagination",
+            "ru": "Энергичное воображение"
+          },
+          "weakness": {
+            "en": "Cannot resist a pun.",
+            "ru": "Не может удержаться от каламбура."
+          },
+          "mission": {
+            "en": "Make the city laugh without telling the same joke twice.",
+            "ru": "Рассмешить город, ни разу не повторив шутку."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "heroes-q01",
+          "text": {
+            "en": "A tram stops because its bell forgot how to ring.",
+            "ru": "Трамвай остановился: его звонок забыл, как звенеть."
+          },
+          "answers": [
+            {
+              "id": "heroes-q01-a1",
+              "text": {
+                "en": "Design a bell that tells jokes.",
+                "ru": "Сделать звонок, рассказывающий шутки."
+              },
+              "weights": [
+                4,
+                1,
+                3,
+                2,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q01-a2",
+              "text": {
+                "en": "Race ahead on an air ripple.",
+                "ru": "Помчаться вперёд по воздушной волне."
+              },
+              "weights": [
+                4,
+                4,
+                3,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q01-a3",
+              "text": {
+                "en": "Help everyone find another ride.",
+                "ru": "Помочь всем найти другой транспорт."
+              },
+              "weights": [
+                3,
+                2,
+                1,
+                4,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q01-a4",
+              "text": {
+                "en": "Enjoy the unexpected break.",
+                "ru": "Насладиться неожиданным перерывом."
+              },
+              "weights": [
+                1,
+                1,
+                0,
+                3,
+                3,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q02",
+          "text": {
+            "en": "A cloud asks to join your hero team.",
+            "ru": "Облако просится в команду героев."
+          },
+          "answers": [
+            {
+              "id": "heroes-q02-a1",
+              "text": {
+                "en": "Build a cloud-sized badge.",
+                "ru": "Сделать значок размером с облако."
+              },
+              "weights": [
+                4,
+                2,
+                4,
+                1,
+                3,
+                0
+              ]
+            },
+            {
+              "id": "heroes-q02-a2",
+              "text": {
+                "en": "Invite it to a flying race.",
+                "ru": "Позвать его на воздушную гонку."
+              },
+              "weights": [
+                3,
+                4,
+                3,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q02-a3",
+              "text": {
+                "en": "Introduce it to the whole team.",
+                "ru": "Познакомить со всей командой."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q02-a4",
+              "text": {
+                "en": "Let it drift peacefully nearby.",
+                "ru": "Пусть спокойно плывёт рядом."
+              },
+              "weights": [
+                1,
+                2,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q03",
+          "text": {
+            "en": "Your cape keeps asking for a holiday.",
+            "ru": "Ваш плащ постоянно просится в отпуск."
+          },
+          "answers": [
+            {
+              "id": "heroes-q03-a1",
+              "text": {
+                "en": "Invent a self-folding substitute.",
+                "ru": "Изобрести замену, которая сама складывается."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                0,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q03-a2",
+              "text": {
+                "en": "Try heroic roller skates instead.",
+                "ru": "Попробовать геройские ролики."
+              },
+              "weights": [
+                3,
+                4,
+                3,
+                0,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q03-a3",
+              "text": {
+                "en": "Ask friends to cover today's patrol.",
+                "ru": "Попросить друзей подменить вас сегодня."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q03-a4",
+              "text": {
+                "en": "Give the cape a quiet day off.",
+                "ru": "Дать плащу спокойный выходной."
+              },
+              "weights": [
+                1,
+                2,
+                0,
+                3,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q04",
+          "text": {
+            "en": "The mayor gives you a giant rubber duck.",
+            "ru": "Мэр дарит вам гигантскую резиновую утку."
+          },
+          "answers": [
+            {
+              "id": "heroes-q04-a1",
+              "text": {
+                "en": "Fit it with a helpful navigation light.",
+                "ru": "Установить на неё полезный навигационный огонь."
+              },
+              "weights": [
+                3,
+                1,
+                4,
+                2,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q04-a2",
+              "text": {
+                "en": "Enter the duck in a parade sprint.",
+                "ru": "Заявить утку на парадный спринт."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q04-a3",
+              "text": {
+                "en": "Share it with the neighborhood festival.",
+                "ru": "Подарить её районному празднику."
+              },
+              "weights": [
+                3,
+                1,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q04-a4",
+              "text": {
+                "en": "Keep it in a peaceful pond.",
+                "ru": "Оставить её в тихом пруду."
+              },
+              "weights": [
+                2,
+                0,
+                1,
+                2,
+                3,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q05",
+          "text": {
+            "en": "A rooftop garden begins to float.",
+            "ru": "Сад на крыше начал парить."
+          },
+          "answers": [
+            {
+              "id": "heroes-q05-a1",
+              "text": {
+                "en": "Create an adjustable light anchor.",
+                "ru": "Создать регулируемый световой якорь."
+              },
+              "weights": [
+                4,
+                2,
+                4,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q05-a2",
+              "text": {
+                "en": "Jump aboard for a scenic tour.",
+                "ru": "Запрыгнуть на борт ради экскурсии."
+              },
+              "weights": [
+                3,
+                4,
+                3,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q05-a3",
+              "text": {
+                "en": "Invite gardeners to plan a safe landing.",
+                "ru": "Позвать садовников продумать посадку."
+              },
+              "weights": [
+                3,
+                1,
+                1,
+                3,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q05-a4",
+              "text": {
+                "en": "Watch where it settles before acting.",
+                "ru": "Посмотреть, где он приземлится."
+              },
+              "weights": [
+                2,
+                1,
+                0,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q06",
+          "text": {
+            "en": "A tiny alien asks for directions to Tuesday.",
+            "ru": "Крошечный пришелец спрашивает дорогу до вторника."
+          },
+          "answers": [
+            {
+              "id": "heroes-q06-a1",
+              "text": {
+                "en": "Make a clever weekly map.",
+                "ru": "Сделать хитроумную карту недели."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                0,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q06-a2",
+              "text": {
+                "en": "Offer a whirlwind tour of every weekday.",
+                "ru": "Предложить вихревую экскурсию по будням."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q06-a3",
+              "text": {
+                "en": "Ask the alien what it hopes to find.",
+                "ru": "Спросить, что он хочет найти."
+              },
+              "weights": [
+                2,
+                3,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q06-a4",
+              "text": {
+                "en": "Write a clear note and let it decide.",
+                "ru": "Написать понятную записку и дать ему решить."
+              },
+              "weights": [
+                1,
+                1,
+                2,
+                1,
+                3,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q07",
+          "text": {
+            "en": "Your headquarters has one spare room.",
+            "ru": "В штабе одна свободная комната."
+          },
+          "answers": [
+            {
+              "id": "heroes-q07-a1",
+              "text": {
+                "en": "Make it an invention laboratory.",
+                "ru": "Превратить её в лабораторию изобретений."
+              },
+              "weights": [
+                3,
+                0,
+                4,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q07-a2",
+              "text": {
+                "en": "Build a spectacular training track.",
+                "ru": "Построить эффектную тренировочную трассу."
+              },
+              "weights": [
+                3,
+                4,
+                1,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q07-a3",
+              "text": {
+                "en": "Open a cozy meeting room for the team.",
+                "ru": "Открыть уютную комнату встреч."
+              },
+              "weights": [
+                3,
+                1,
+                0,
+                3,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q07-a4",
+              "text": {
+                "en": "Turn it into a quiet reading nook.",
+                "ru": "Сделать тихий уголок для чтения."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q08",
+          "text": {
+            "en": "You must design a heroic signature move.",
+            "ru": "Нужно придумать фирменный геройский трюк."
+          },
+          "answers": [
+            {
+              "id": "heroes-q08-a1",
+              "text": {
+                "en": "A clever folding rainbow bridge.",
+                "ru": "Хитро складывающийся радужный мост."
+              },
+              "weights": [
+                4,
+                2,
+                4,
+                1,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q08-a2",
+              "text": {
+                "en": "A dramatic midair twirl.",
+                "ru": "Эффектный воздушный кульбит."
+              },
+              "weights": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q08-a3",
+              "text": {
+                "en": "A group high-five that glows.",
+                "ru": "Светящиеся коллективные «пять»."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                3,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q08-a4",
+              "text": {
+                "en": "A silent appearance with a feather.",
+                "ru": "Бесшумное появление с пером."
+              },
+              "weights": [
+                1,
+                1,
+                2,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q09",
+          "text": {
+            "en": "A street musician loses a melody.",
+            "ru": "Уличный музыкант потерял мелодию."
+          },
+          "answers": [
+            {
+              "id": "heroes-q09-a1",
+              "text": {
+                "en": "Invent a tune-finding gadget.",
+                "ru": "Изобрести прибор для поиска мелодий."
+              },
+              "weights": [
+                3,
+                2,
+                4,
+                2,
+                3,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q09-a2",
+              "text": {
+                "en": "Improvise a wild new tune.",
+                "ru": "Сымпровизировать безумную новую мелодию."
+              },
+              "weights": [
+                4,
+                4,
+                3,
+                0,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q09-a3",
+              "text": {
+                "en": "Invite the audience to sing together.",
+                "ru": "Позвать зрителей спеть вместе."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                4,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q09-a4",
+              "text": {
+                "en": "Sit and listen until inspiration returns.",
+                "ru": "Посидеть и послушать, пока не вернётся вдохновение."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                3,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q10",
+          "text": {
+            "en": "A magical lift offers a button marked wherever.",
+            "ru": "В волшебном лифте кнопка «куда угодно»."
+          },
+          "answers": [
+            {
+              "id": "heroes-q10-a1",
+              "text": {
+                "en": "Study the control panel first.",
+                "ru": "Сначала изучить панель управления."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q10-a2",
+              "text": {
+                "en": "Press it with a flourish.",
+                "ru": "Нажать её с размахом."
+              },
+              "weights": [
+                3,
+                3,
+                2,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "id": "heroes-q10-a3",
+              "text": {
+                "en": "Ask everyone where they want to go.",
+                "ru": "Спросить всех, куда им хочется."
+              },
+              "weights": [
+                2,
+                2,
+                0,
+                4,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "heroes-q10-a4",
+              "text": {
+                "en": "Choose the peaceful ground floor.",
+                "ru": "Выбрать спокойный первый этаж."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q11",
+          "text": {
+            "en": "A rival hero challenges you to a biscuit contest.",
+            "ru": "Другой герой вызывает вас на битву печенья."
+          },
+          "answers": [
+            {
+              "id": "heroes-q11-a1",
+              "text": {
+                "en": "Invent a clever biscuit shape.",
+                "ru": "Изобрести необычную форму печенья."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                2,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q11-a2",
+              "text": {
+                "en": "Try the fastest decorating round.",
+                "ru": "Устроить скоростное украшение."
+              },
+              "weights": [
+                2,
+                4,
+                2,
+                0,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q11-a3",
+              "text": {
+                "en": "Share the biscuits after the contest.",
+                "ru": "Раздать печенье после конкурса."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q11-a4",
+              "text": {
+                "en": "Judge quietly with a cup of tea.",
+                "ru": "Спокойно судить за чашкой чая."
+              },
+              "weights": [
+                0,
+                0,
+                0,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q12",
+          "text": {
+            "en": "Your emblem comes to life.",
+            "ru": "Ваша эмблема ожила."
+          },
+          "answers": [
+            {
+              "id": "heroes-q12-a1",
+              "text": {
+                "en": "Find out how the magic works.",
+                "ru": "Выяснить, как работает магия."
+              },
+              "weights": [
+                4,
+                1,
+                3,
+                2,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q12-a2",
+              "text": {
+                "en": "Teach it a spectacular entrance.",
+                "ru": "Научить эффектно появляться."
+              },
+              "weights": [
+                4,
+                4,
+                3,
+                1,
+                4,
+                3
+              ]
+            },
+            {
+              "id": "heroes-q12-a3",
+              "text": {
+                "en": "Give it a friendly place on the team.",
+                "ru": "Найти ей место в команде."
+              },
+              "weights": [
+                3,
+                3,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q12-a4",
+              "text": {
+                "en": "Let it have its own peaceful corner.",
+                "ru": "Дать ей тихий уголок."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q13",
+          "text": {
+            "en": "A statue wants a more comfortable pose.",
+            "ru": "Статуя хочет более удобную позу."
+          },
+          "answers": [
+            {
+              "id": "heroes-q13-a1",
+              "text": {
+                "en": "Design adjustable stone joints.",
+                "ru": "Придумать регулируемые каменные суставы."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                0,
+                3,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q13-a2",
+              "text": {
+                "en": "Suggest a heroic leap pose.",
+                "ru": "Предложить позу героического прыжка."
+              },
+              "weights": [
+                4,
+                3,
+                1,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q13-a3",
+              "text": {
+                "en": "Ask the statue which pose it likes.",
+                "ru": "Спросить статую, какая поза ей нравится."
+              },
+              "weights": [
+                3,
+                1,
+                1,
+                4,
+                0,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q13-a4",
+              "text": {
+                "en": "Suggest a relaxed sitting pose.",
+                "ru": "Предложить расслабленную сидячую позу."
+              },
+              "weights": [
+                1,
+                1,
+                2,
+                2,
+                3,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q14",
+          "text": {
+            "en": "You have five minutes before a city festival.",
+            "ru": "До городского фестиваля пять минут."
+          },
+          "answers": [
+            {
+              "id": "heroes-q14-a1",
+              "text": {
+                "en": "Fix the decorations with a tool kit.",
+                "ru": "Починить украшения инструментами."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                2,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q14-a2",
+              "text": {
+                "en": "Make a spectacular arrival.",
+                "ru": "Эффектно появиться."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q14-a3",
+              "text": {
+                "en": "Help the volunteers set up.",
+                "ru": "Помочь волонтёрам с подготовкой."
+              },
+              "weights": [
+                2,
+                3,
+                2,
+                4,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q14-a4",
+              "text": {
+                "en": "Find a quiet spot to watch.",
+                "ru": "Найти тихое место для просмотра."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q15",
+          "text": {
+            "en": "A hero radio broadcasts recipes instead of news.",
+            "ru": "Геройская рация вместо новостей передаёт рецепты."
+          },
+          "answers": [
+            {
+              "id": "heroes-q15-a1",
+              "text": {
+                "en": "Diagnose the frequency problem.",
+                "ru": "Выяснить проблему с частотой."
+              },
+              "weights": [
+                4,
+                2,
+                4,
+                1,
+                3,
+                0
+              ]
+            },
+            {
+              "id": "heroes-q15-a2",
+              "text": {
+                "en": "Make a dramatic cooking challenge.",
+                "ru": "Устроить драматический кулинарный конкурс."
+              },
+              "weights": [
+                4,
+                4,
+                3,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q15-a3",
+              "text": {
+                "en": "Read recipes to the team.",
+                "ru": "Зачитать рецепты команде."
+              },
+              "weights": [
+                2,
+                2,
+                0,
+                4,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q15-a4",
+              "text": {
+                "en": "Turn the radio down and relax.",
+                "ru": "Убавить звук и отдохнуть."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                3,
+                3,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q16",
+          "text": {
+            "en": "Your mascot keeps hiding the medals.",
+            "ru": "Талисман постоянно прячет медали."
+          },
+          "answers": [
+            {
+              "id": "heroes-q16-a1",
+              "text": {
+                "en": "Build a clever medal organizer.",
+                "ru": "Собрать умную коробку для медалей."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                3,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q16-a2",
+              "text": {
+                "en": "Make finding them a treasure race.",
+                "ru": "Устроить скоростной поиск сокровищ."
+              },
+              "weights": [
+                3,
+                3,
+                1,
+                0,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q16-a3",
+              "text": {
+                "en": "Ask the mascot to help distribute them.",
+                "ru": "Попросить талисман помочь их раздать."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q16-a4",
+              "text": {
+                "en": "Leave the medals for another day.",
+                "ru": "Оставить медали на другой день."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                3,
+                3,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q17",
+          "text": {
+            "en": "A rainbow needs a new seventh color.",
+            "ru": "Радуге нужен новый седьмой цвет."
+          },
+          "answers": [
+            {
+              "id": "heroes-q17-a1",
+              "text": {
+                "en": "Mix experimental shades of light.",
+                "ru": "Смешать экспериментальные оттенки света."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                3,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q17-a2",
+              "text": {
+                "en": "Choose something dazzling and unexpected.",
+                "ru": "Выбрать ослепительный неожиданный цвет."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q17-a3",
+              "text": {
+                "en": "Ask the neighborhood to vote.",
+                "ru": "Попросить район проголосовать."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "heroes-q17-a4",
+              "text": {
+                "en": "Choose a gentle shade of dusk.",
+                "ru": "Выбрать нежный оттенок сумерек."
+              },
+              "weights": [
+                1,
+                2,
+                0,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q18",
+          "text": {
+            "en": "A very small robot wants a costume.",
+            "ru": "Очень маленький робот хочет костюм."
+          },
+          "answers": [
+            {
+              "id": "heroes-q18-a1",
+              "text": {
+                "en": "Make a modular adjustable outfit.",
+                "ru": "Сделать модульный регулируемый костюм."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "heroes-q18-a2",
+              "text": {
+                "en": "Give it rocket-themed boots.",
+                "ru": "Подарить сапоги в ракетном стиле."
+              },
+              "weights": [
+                4,
+                4,
+                2,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q18-a3",
+              "text": {
+                "en": "Ask what makes it feel heroic.",
+                "ru": "Спросить, в чём он чувствует себя героем."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q18-a4",
+              "text": {
+                "en": "Find a simple comfortable cloak.",
+                "ru": "Найти простой удобный плащ."
+              },
+              "weights": [
+                1,
+                1,
+                0,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q19",
+          "text": {
+            "en": "You get a day without any emergencies.",
+            "ru": "У вас день без чрезвычайных происшествий."
+          },
+          "answers": [
+            {
+              "id": "heroes-q19-a1",
+              "text": {
+                "en": "Tinker with an unfinished project.",
+                "ru": "Позаниматься незавершённым проектом."
+              },
+              "weights": [
+                4,
+                1,
+                3,
+                0,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q19-a2",
+              "text": {
+                "en": "Explore a brand-new district.",
+                "ru": "Исследовать новый район."
+              },
+              "weights": [
+                2,
+                3,
+                2,
+                1,
+                3,
+                3
+              ]
+            },
+            {
+              "id": "heroes-q19-a3",
+              "text": {
+                "en": "Host lunch for friends.",
+                "ru": "Устроить обед для друзей."
+              },
+              "weights": [
+                2,
+                3,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q19-a4",
+              "text": {
+                "en": "Read under a tree.",
+                "ru": "Почитать под деревом."
+              },
+              "weights": [
+                1,
+                0,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q20",
+          "text": {
+            "en": "A talking mailbox challenges you to a puzzle.",
+            "ru": "Говорящий почтовый ящик предлагает загадку."
+          },
+          "answers": [
+            {
+              "id": "heroes-q20-a1",
+              "text": {
+                "en": "Analyze the clues systematically.",
+                "ru": "Систематически разобрать подсказки."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q20-a2",
+              "text": {
+                "en": "Give the wildest possible answer.",
+                "ru": "Дать самый невероятный ответ."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q20-a3",
+              "text": {
+                "en": "Solve it with the neighbors.",
+                "ru": "Решить её вместе с соседями."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q20-a4",
+              "text": {
+                "en": "Think quietly until the answer comes.",
+                "ru": "Тихо подумать, пока не придёт ответ."
+              },
+              "weights": [
+                0,
+                0,
+                2,
+                2,
+                3,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q21",
+          "text": {
+            "en": "Your hero boots squeak in perfect rhythm.",
+            "ru": "Геройские ботинки ритмично скрипят."
+          },
+          "answers": [
+            {
+              "id": "heroes-q21-a1",
+              "text": {
+                "en": "Investigate the soles and fix them.",
+                "ru": "Изучить подошвы и починить их."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q21-a2",
+              "text": {
+                "en": "Perform an impromptu dance.",
+                "ru": "Станцевать экспромтом."
+              },
+              "weights": [
+                2,
+                4,
+                3,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q21-a3",
+              "text": {
+                "en": "Invite teammates to join the rhythm.",
+                "ru": "Позвать команду подхватить ритм."
+              },
+              "weights": [
+                1,
+                1,
+                0,
+                3,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q21-a4",
+              "text": {
+                "en": "Change into quieter shoes.",
+                "ru": "Переобуться в тихую обувь."
+              },
+              "weights": [
+                1,
+                1,
+                0,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q22",
+          "text": {
+            "en": "A fountain starts telling bad jokes.",
+            "ru": "Фонтан начал рассказывать плохие шутки."
+          },
+          "answers": [
+            {
+              "id": "heroes-q22-a1",
+              "text": {
+                "en": "Invent a water-powered joke editor.",
+                "ru": "Изобрести редактор шуток на воде."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q22-a2",
+              "text": {
+                "en": "Reply with a louder silly joke.",
+                "ru": "Ответить ещё более нелепой шуткой."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q22-a3",
+              "text": {
+                "en": "Invite passersby to share their favorites.",
+                "ru": "Позвать прохожих рассказать любимые шутки."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                4,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q22-a4",
+              "text": {
+                "en": "Enjoy the fountain from a quiet bench.",
+                "ru": "Насладиться фонтаном с тихой скамейки."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q23",
+          "text": {
+            "en": "The city's clocks disagree by a minute.",
+            "ru": "Городские часы расходятся на минуту."
+          },
+          "answers": [
+            {
+              "id": "heroes-q23-a1",
+              "text": {
+                "en": "Design a shared timing mechanism.",
+                "ru": "Придумать общий механизм синхронизации."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                0,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q23-a2",
+              "text": {
+                "en": "Declare a dramatic minute-long holiday.",
+                "ru": "Объявить эффектный минутный праздник."
+              },
+              "weights": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                3
+              ]
+            },
+            {
+              "id": "heroes-q23-a3",
+              "text": {
+                "en": "Coordinate the clockkeepers.",
+                "ru": "Собрать хранителей часов вместе."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                0,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q23-a4",
+              "text": {
+                "en": "Observe the clocks before deciding.",
+                "ru": "Понаблюдать за часами, прежде чем решать."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q24",
+          "text": {
+            "en": "A museum wants to exhibit your heroic gadget.",
+            "ru": "Музей хочет выставить ваш геройский гаджет."
+          },
+          "answers": [
+            {
+              "id": "heroes-q24-a1",
+              "text": {
+                "en": "Build a transparent working model.",
+                "ru": "Сделать прозрачную работающую модель."
+              },
+              "weights": [
+                4,
+                2,
+                3,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q24-a2",
+              "text": {
+                "en": "Stage a lightning-fast demonstration.",
+                "ru": "Устроить молниеносную демонстрацию."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                3,
+                3
+              ]
+            },
+            {
+              "id": "heroes-q24-a3",
+              "text": {
+                "en": "Let visitors try a friendly version.",
+                "ru": "Дать посетителям попробовать дружелюбную версию."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q24-a4",
+              "text": {
+                "en": "Write a simple description and leave it there.",
+                "ru": "Написать понятное описание и оставить его."
+              },
+              "weights": [
+                1,
+                0,
+                2,
+                2,
+                3,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q25",
+          "text": {
+            "en": "A parade balloon asks for a name.",
+            "ru": "Парадный шарик просит придумать имя."
+          },
+          "answers": [
+            {
+              "id": "heroes-q25-a1",
+              "text": {
+                "en": "Choose a name based on its shape.",
+                "ru": "Выбрать имя по его форме."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q25-a2",
+              "text": {
+                "en": "Invent a ridiculously dramatic name.",
+                "ru": "Придумать нелепое пафосное имя."
+              },
+              "weights": [
+                2,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q25-a3",
+              "text": {
+                "en": "Invite the children to suggest names.",
+                "ru": "Позвать детей предложить имена."
+              },
+              "weights": [
+                3,
+                3,
+                2,
+                4,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q25-a4",
+              "text": {
+                "en": "Name it after a quiet constellation.",
+                "ru": "Назвать в честь тихого созвездия."
+              },
+              "weights": [
+                0,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q26",
+          "text": {
+            "en": "Your headquarters receives a mysterious package.",
+            "ru": "В штаб пришла загадочная посылка."
+          },
+          "answers": [
+            {
+              "id": "heroes-q26-a1",
+              "text": {
+                "en": "Inspect the imaginary puzzle latch.",
+                "ru": "Изучить вымышленную защёлку-головоломку."
+              },
+              "weights": [
+                3,
+                0,
+                4,
+                1,
+                3,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q26-a2",
+              "text": {
+                "en": "Invent a theatrical unboxing show.",
+                "ru": "Устроить театральную распаковку."
+              },
+              "weights": [
+                2,
+                4,
+                3,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q26-a3",
+              "text": {
+                "en": "Ask the team to open it together.",
+                "ru": "Позвать команду открыть её вместе."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q26-a4",
+              "text": {
+                "en": "Set it aside until there is time.",
+                "ru": "Отложить до свободной минуты."
+              },
+              "weights": [
+                1,
+                0,
+                2,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q27",
+          "text": {
+            "en": "The city hosts a cape-free day.",
+            "ru": "В городе день без плащей."
+          },
+          "answers": [
+            {
+              "id": "heroes-q27-a1",
+              "text": {
+                "en": "Design an ingenious pocket tool.",
+                "ru": "Спроектировать хитроумный карманный инструмент."
+              },
+              "weights": [
+                4,
+                1,
+                3,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q27-a2",
+              "text": {
+                "en": "Try an adventurous new outfit.",
+                "ru": "Попробовать новый яркий наряд."
+              },
+              "weights": [
+                2,
+                3,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q27-a3",
+              "text": {
+                "en": "Help others pick comfortable costumes.",
+                "ru": "Помочь другим выбрать удобные костюмы."
+              },
+              "weights": [
+                1,
+                3,
+                0,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q27-a4",
+              "text": {
+                "en": "Wear ordinary clothes and relax.",
+                "ru": "Надеть обычную одежду и отдохнуть."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                2,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q28",
+          "text": {
+            "en": "A pastry shop needs a new heroic dessert.",
+            "ru": "Кондитерской нужен новый геройский десерт."
+          },
+          "answers": [
+            {
+              "id": "heroes-q28-a1",
+              "text": {
+                "en": "Design an edible geometric puzzle.",
+                "ru": "Придумать съедобную геометрическую головоломку."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "heroes-q28-a2",
+              "text": {
+                "en": "Create a giant swirling pastry tower.",
+                "ru": "Создать гигантскую закрученную башенку."
+              },
+              "weights": [
+                4,
+                4,
+                2,
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q28-a3",
+              "text": {
+                "en": "Ask customers what they would enjoy.",
+                "ru": "Спросить покупателей, что им понравится."
+              },
+              "weights": [
+                2,
+                3,
+                1,
+                4,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q28-a4",
+              "text": {
+                "en": "Suggest a small classic cookie.",
+                "ru": "Предложить маленькое классическое печенье."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                2,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q29",
+          "text": {
+            "en": "A magic chalk line will become a park attraction.",
+            "ru": "Волшебная линия мелом станет аттракционом парка."
+          },
+          "answers": [
+            {
+              "id": "heroes-q29-a1",
+              "text": {
+                "en": "Draw a bridge with folding sections.",
+                "ru": "Нарисовать мост со складными секциями."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "heroes-q29-a2",
+              "text": {
+                "en": "Draw a spectacular loop-the-loop.",
+                "ru": "Нарисовать эффектную мёртвую петлю."
+              },
+              "weights": [
+                3,
+                4,
+                3,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q29-a3",
+              "text": {
+                "en": "Draw a friendly gathering space.",
+                "ru": "Нарисовать уютное место для встреч."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q29-a4",
+              "text": {
+                "en": "Draw a calm winding path.",
+                "ru": "Нарисовать тихую извилистую тропу."
+              },
+              "weights": [
+                1,
+                0,
+                0,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heroes-q30",
+          "text": {
+            "en": "Your last mission ends earlier than expected.",
+            "ru": "Последняя миссия закончилась раньше, чем ожидалось."
+          },
+          "answers": [
+            {
+              "id": "heroes-q30-a1",
+              "text": {
+                "en": "Review what could be improved.",
+                "ru": "Разобрать, что можно улучшить."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                2,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q30-a2",
+              "text": {
+                "en": "Find a new adventure before sunset.",
+                "ru": "Найти новое приключение до заката."
+              },
+              "weights": [
+                2,
+                3,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "heroes-q30-a3",
+              "text": {
+                "en": "Thank everyone who helped.",
+                "ru": "Поблагодарить всех, кто помог."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "heroes-q30-a4",
+              "text": {
+                "en": "Watch the sunset in silence.",
+                "ru": "Молча полюбоваться закатом."
+              },
+              "weights": [
+                2,
+                1,
+                0,
+                3,
+                3,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "villains",
+      "title": {
+        "en": "Supervillains",
+        "ru": "Суперзлодеи"
+      },
+      "symbol": "🎭",
+      "color": "#DA82EF",
+      "characters": [
+        {
+          "id": "villain-backlog",
+          "name": "Baron Backlog",
+          "rarity": "epic",
+          "symbol": "📂",
+          "traits": [
+            81,
+            20,
+            77,
+            19,
+            43,
+            32
+          ],
+          "type": {
+            "en": "Bureaucracy baron",
+            "ru": "Барон бюрократии"
+          },
+          "origin": {
+            "en": "The Infinite Filing Hall",
+            "ru": "Зал бесконечных папок"
+          },
+          "biography": {
+            "en": "Built a secret lair with more filing cabinets than doors.",
+            "ru": "Построил тайное логово, где шкафов с папками больше, чем дверей."
+          },
+          "power": {
+            "en": "Turns plans into dramatic piles of paperwork.",
+            "ru": "Превращает планы в драматические стопки бумаг."
+          },
+          "strength": {
+            "en": "Meticulous plotting",
+            "ru": "Дотошное планирование"
+          },
+          "weakness": {
+            "en": "Files his own coffee breaks in triplicate.",
+            "ru": "Оформляет собственные перерывы на кофе в трёх экземплярах."
+          },
+          "mission": {
+            "en": "Make all forms exactly one page long.",
+            "ru": "Сделать все бланки ровно на одну страницу."
+          }
+        },
+        {
+          "id": "villain-detour",
+          "name": "Duchess Detour",
+          "rarity": "epic",
+          "symbol": "↪️",
+          "traits": [
+            67,
+            75,
+            44,
+            22,
+            62,
+            75
+          ],
+          "type": {
+            "en": "Detour duchess",
+            "ru": "Герцогиня объездов"
+          },
+          "origin": {
+            "en": "Twistway Heights",
+            "ru": "Высоты Кривого пути"
+          },
+          "biography": {
+            "en": "Won a race by taking the scenic route and collecting every souvenir.",
+            "ru": "Выиграла гонку, выбрав живописный маршрут и собрав все сувениры."
+          },
+          "power": {
+            "en": "Makes imaginary paths curl into whimsical loops.",
+            "ru": "Закручивает вымышленные пути в причудливые петли."
+          },
+          "strength": {
+            "en": "Fearless spontaneity",
+            "ru": "Бесстрашная спонтанность"
+          },
+          "weakness": {
+            "en": "Never arrives without a detour.",
+            "ru": "Никогда не приходит без объезда."
+          },
+          "mission": {
+            "en": "Make every boring trip a sightseeing tour.",
+            "ru": "Превратить каждую скучную поездку в экскурсию."
+          }
+        },
+        {
+          "id": "villain-courtesy",
+          "name": "Count Courtesy",
+          "rarity": "rare",
+          "symbol": "🍵",
+          "traits": [
+            46,
+            37,
+            23,
+            76,
+            21,
+            28
+          ],
+          "type": {
+            "en": "Politeness conspirator",
+            "ru": "Заговорщик вежливости"
+          },
+          "origin": {
+            "en": "Velvet Teacourt",
+            "ru": "Бархатный чайный двор"
+          },
+          "biography": {
+            "en": "Tried to rule the world by sending everyone thank-you notes.",
+            "ru": "Пытался править миром, рассылая всем благодарственные письма."
+          },
+          "power": {
+            "en": "Summons mechanical cups that bow and applaud.",
+            "ru": "Вызывает механические чашки, которые кланяются и аплодируют."
+          },
+          "strength": {
+            "en": "Impeccable manners",
+            "ru": "Безупречные манеры"
+          },
+          "weakness": {
+            "en": "Apologizes before every dramatic monologue.",
+            "ru": "Извиняется перед каждым драматическим монологом."
+          },
+          "mission": {
+            "en": "Make every villain say please and thank you.",
+            "ru": "Научить каждого злодея говорить «пожалуйста» и «спасибо»."
+          }
+        },
+        {
+          "id": "villain-snooze",
+          "name": "Eclipse Snooze",
+          "rarity": "rare",
+          "symbol": "🌙",
+          "traits": [
+            21,
+            22,
+            22,
+            41,
+            81,
+            16
+          ],
+          "type": {
+            "en": "Nap schemer",
+            "ru": "Коварный любитель сна"
+          },
+          "origin": {
+            "en": "Pillow Citadel",
+            "ru": "Цитадель подушек"
+          },
+          "biography": {
+            "en": "Cancelled an entire evil conference because the chairs were too comfortable.",
+            "ru": "Отменил целую злодейскую конференцию из-за слишком удобных кресел."
+          },
+          "power": {
+            "en": "Covers any room with a theatrical eclipse for naptime.",
+            "ru": "Накрывает комнату театральным затмением для сна."
+          },
+          "strength": {
+            "en": "Unshakeable patience",
+            "ru": "Несокрушимое терпение"
+          },
+          "weakness": {
+            "en": "Dramatic speeches turn into yawns.",
+            "ru": "Драматические речи превращаются в зевки."
+          },
+          "mission": {
+            "en": "Establish a universal afternoon nap.",
+            "ru": "Учредить всеобщий послеобеденный сон."
+          }
+        },
+        {
+          "id": "villain-pantry",
+          "name": "Professor Paradox Pantry",
+          "rarity": "rare",
+          "symbol": "🫙",
+          "traits": [
+            74,
+            48,
+            60,
+            20,
+            53,
+            53
+          ],
+          "type": {
+            "en": "Impossible cook",
+            "ru": "Повар невозможного"
+          },
+          "origin": {
+            "en": "Upsidedown Kitchen",
+            "ru": "Кухня вверх дном"
+          },
+          "biography": {
+            "en": "Created a cake that asks you for the recipe.",
+            "ru": "Создала торт, который сам спрашивает рецепт."
+          },
+          "power": {
+            "en": "Makes harmless impossible ingredients float and swap shapes.",
+            "ru": "Заставляет безобидные невозможные ингредиенты парить и менять форму."
+          },
+          "strength": {
+            "en": "Inventive experiments",
+            "ru": "Изобретательные эксперименты"
+          },
+          "weakness": {
+            "en": "Never measures recipes twice.",
+            "ru": "Никогда не отмеряет ингредиенты дважды одинаково."
+          },
+          "mission": {
+            "en": "Bake a pie that makes its own applause.",
+            "ru": "Испечь пирог, который сам себе аплодирует."
+          }
+        },
+        {
+          "id": "villain-marshal",
+          "name": "Marshal Mischief",
+          "rarity": "common",
+          "symbol": "♟️",
+          "traits": [
+            63,
+            28,
+            50,
+            47,
+            32,
+            30
+          ],
+          "type": {
+            "en": "Mischief strategist",
+            "ru": "Стратег проказ"
+          },
+          "origin": {
+            "en": "Puzzle Bastion",
+            "ru": "Бастион головоломок"
+          },
+          "biography": {
+            "en": "Organized a council of rubber ducks to settle a strategy debate.",
+            "ru": "Созвала совет резиновых уточек для решения стратегического спора."
+          },
+          "power": {
+            "en": "Animates miniature strategy pieces into funny rehearsals.",
+            "ru": "Оживляет миниатюрные фигуры для забавных репетиций."
+          },
+          "strength": {
+            "en": "Collaborative planning",
+            "ru": "Совместное планирование"
+          },
+          "weakness": {
+            "en": "Turns lunch into a planning session.",
+            "ru": "Превращает обед в совещание."
+          },
+          "mission": {
+            "en": "Win a grand chess match against an entire flock of ducks.",
+            "ru": "Выиграть шахматный матч у целой стаи уток."
+          }
+        },
+        {
+          "id": "villain-hush",
+          "name": "Lady Hush",
+          "rarity": "common",
+          "symbol": "🌫️",
+          "traits": [
+            44,
+            48,
+            33,
+            31,
+            72,
+            45
+          ],
+          "type": {
+            "en": "Silence illusionist",
+            "ru": "Иллюзионистка тишины"
+          },
+          "origin": {
+            "en": "Sable Theatre",
+            "ru": "Соболиный театр"
+          },
+          "biography": {
+            "en": "Practices grand entrances so quiet nobody notices them.",
+            "ru": "Репетирует эффектные выходы настолько тихо, что никто их не замечает."
+          },
+          "power": {
+            "en": "Weaves glowing ribbons that mute imaginary sound effects.",
+            "ru": "Плетёт светящиеся ленты, приглушающие вымышленные звуковые эффекты."
+          },
+          "strength": {
+            "en": "Quiet ingenuity",
+            "ru": "Тихая изобретательность"
+          },
+          "weakness": {
+            "en": "Refuses to clap at her own show.",
+            "ru": "Отказывается аплодировать собственному представлению."
+          },
+          "mission": {
+            "en": "Stage the quietest spectacular finale ever.",
+            "ru": "Устроить самый тихий грандиозный финал."
+          }
+        },
+        {
+          "id": "villain-snack",
+          "name": "Sir Snackstorm",
+          "rarity": "common",
+          "symbol": "🥨",
+          "traits": [
+            56,
+            56,
+            34,
+            49,
+            42,
+            52
+          ],
+          "type": {
+            "en": "Snack conjurer",
+            "ru": "Заклинатель закусок"
+          },
+          "origin": {
+            "en": "Biscuit Borough",
+            "ru": "Квартал Печенья"
+          },
+          "biography": {
+            "en": "Converted a fearsome lair into a wildly popular afternoon buffet.",
+            "ru": "Превратил грозное логово в невероятно популярный полдник."
+          },
+          "power": {
+            "en": "Summons spinning rings of imaginary pastries.",
+            "ru": "Вызывает вращающиеся кольца воображаемой выпечки."
+          },
+          "strength": {
+            "en": "Outgoing enthusiasm",
+            "ru": "Общительность и энтузиазм"
+          },
+          "weakness": {
+            "en": "Has no concept of a small portion.",
+            "ru": "Не знает понятия маленькой порции."
+          },
+          "mission": {
+            "en": "Host a banquet where every guest brings a different snack.",
+            "ru": "Устроить банкет, куда каждый принесёт особую закуску."
+          }
+        },
+        {
+          "id": "villain-clock",
+          "name": "Dr. Stillclock",
+          "rarity": "common",
+          "symbol": "🕰️",
+          "traits": [
+            51,
+            21,
+            49,
+            30,
+            62,
+            24
+          ],
+          "type": {
+            "en": "Clockwork conspirator",
+            "ru": "Часовой заговорщик"
+          },
+          "origin": {
+            "en": "The Amber Minute",
+            "ru": "Янтарная минута"
+          },
+          "biography": {
+            "en": "Built a timepiece that postpones tedious meetings by one imaginary second.",
+            "ru": "Создал часы, откладывающие скучные совещания на воображаемую секунду."
+          },
+          "power": {
+            "en": "Makes miniature clock hands hover and pause.",
+            "ru": "Заставляет миниатюрные стрелки парить и замирать."
+          },
+          "strength": {
+            "en": "Precise quiet concentration",
+            "ru": "Точная сосредоточенность"
+          },
+          "weakness": {
+            "en": "Schedules spontaneous moments months ahead.",
+            "ru": "Планирует спонтанные моменты за несколько месяцев."
+          },
+          "mission": {
+            "en": "Invent a weekend that starts whenever everyone agrees.",
+            "ru": "Изобрести выходные, начинающиеся по общему согласию."
+          }
+        },
+        {
+          "id": "villain-jam",
+          "name": "Jester of Jams",
+          "rarity": "legendary",
+          "symbol": "🍇",
+          "traits": [
+            79,
+            66,
+            59,
+            18,
+            53,
+            70
+          ],
+          "type": {
+            "en": "Jam jester",
+            "ru": "Шут варенья"
+          },
+          "origin": {
+            "en": "Mulberry Carnival",
+            "ru": "Шелковичный карнавал"
+          },
+          "biography": {
+            "en": "Once replaced his own ominous theme music with a jingling jam jar quartet.",
+            "ru": "Однажды заменил собственную зловещую музыку квартетом звенящих банок варенья."
+          },
+          "power": {
+            "en": "Makes floating jars play absurd tunes.",
+            "ru": "Заставляет парящие банки играть нелепые мелодии."
+          },
+          "strength": {
+            "en": "Chaotic showmanship",
+            "ru": "Хаотичная артистичность"
+          },
+          "weakness": {
+            "en": "Cannot pass a berry stand without an encore.",
+            "ru": "Не может пройти мимо ягодного киоска без выступления на бис."
+          },
+          "mission": {
+            "en": "Compose a magnificent opera for breakfast toast.",
+            "ru": "Сочинить величественную оперу для утренних тостов."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "villains-q01",
+          "text": {
+            "en": "Your villain council votes to replace doom with brunch.",
+            "ru": "Совет злодеев голосует за замену страшных планов бранчем."
+          },
+          "answers": [
+            {
+              "id": "villains-q01-a1",
+              "text": {
+                "en": "Design a sophisticated brunch machine.",
+                "ru": "Спроектировать хитроумную машину для бранча."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "villains-q01-a2",
+              "text": {
+                "en": "Perform an extravagant dramatic toast.",
+                "ru": "Произнести экстравагантный тост."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                0,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q01-a3",
+              "text": {
+                "en": "Assign everyone their favorite dish.",
+                "ru": "Распределить любимые блюда между всеми."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q01-a4",
+              "text": {
+                "en": "Choose a quiet corner table.",
+                "ru": "Выбрать тихий угловой столик."
+              },
+              "weights": [
+                1,
+                0,
+                1,
+                2,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q02",
+          "text": {
+            "en": "Your lair entrance says please ring the bell.",
+            "ru": "На входе в логово написано «пожалуйста, позвоните»."
+          },
+          "answers": [
+            {
+              "id": "villains-q02-a1",
+              "text": {
+                "en": "Invent a bell that stamps visitor forms.",
+                "ru": "Изобрести звонок, штампующий пропуска."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q02-a2",
+              "text": {
+                "en": "Make the bell perform a fanfare.",
+                "ru": "Заставить звонок играть фанфары."
+              },
+              "weights": [
+                4,
+                4,
+                2,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "id": "villains-q02-a3",
+              "text": {
+                "en": "Welcome visitors with tea.",
+                "ru": "Встречать посетителей чаем."
+              },
+              "weights": [
+                1,
+                3,
+                0,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q02-a4",
+              "text": {
+                "en": "Add a silent knocking option.",
+                "ru": "Добавить возможность тихо постучать."
+              },
+              "weights": [
+                0,
+                1,
+                0,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q03",
+          "text": {
+            "en": "Your rival invites you to a dramatic cake contest.",
+            "ru": "Соперник приглашает на драматический конкурс тортов."
+          },
+          "answers": [
+            {
+              "id": "villains-q03-a1",
+              "text": {
+                "en": "Bake a geometrically impossible cake.",
+                "ru": "Испечь геометрически невозможный торт."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                0,
+                3,
+                1
+              ]
+            },
+            {
+              "id": "villains-q03-a2",
+              "text": {
+                "en": "Build the tallest wobbling cake tower.",
+                "ru": "Построить самую высокую шаткую башню из тортов."
+              },
+              "weights": [
+                3,
+                4,
+                3,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q03-a3",
+              "text": {
+                "en": "Let the whole council judge together.",
+                "ru": "Пусть весь совет судит вместе."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                0,
+                1
+              ]
+            },
+            {
+              "id": "villains-q03-a4",
+              "text": {
+                "en": "Offer a small elegant slice.",
+                "ru": "Предложить маленький элегантный кусочек."
+              },
+              "weights": [
+                1,
+                2,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q04",
+          "text": {
+            "en": "A squeaky chair ruins your grand speech.",
+            "ru": "Скрипучий стул портит вашу великую речь."
+          },
+          "answers": [
+            {
+              "id": "villains-q04-a1",
+              "text": {
+                "en": "Draw a plan to silence the hinge.",
+                "ru": "Нарисовать план устранения скрипа."
+              },
+              "weights": [
+                3,
+                1,
+                4,
+                0,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "villains-q04-a2",
+              "text": {
+                "en": "Turn the squeak into a drum solo.",
+                "ru": "Превратить скрип в барабанное соло."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                3,
+                3
+              ]
+            },
+            {
+              "id": "villains-q04-a3",
+              "text": {
+                "en": "Ask someone for a different chair.",
+                "ru": "Попросить кого-нибудь принести другой стул."
+              },
+              "weights": [
+                2,
+                2,
+                0,
+                4,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "villains-q04-a4",
+              "text": {
+                "en": "Continue speaking very softly.",
+                "ru": "Продолжить говорить очень тихо."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                3,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q05",
+          "text": {
+            "en": "A wizard mails you a jar of Mondays.",
+            "ru": "Волшебник прислал вам банку понедельников."
+          },
+          "answers": [
+            {
+              "id": "villains-q05-a1",
+              "text": {
+                "en": "Study the strange label and lid.",
+                "ru": "Изучить странную этикетку и крышку."
+              },
+              "weights": [
+                3,
+                2,
+                4,
+                2,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "villains-q05-a2",
+              "text": {
+                "en": "Turn Monday into a carnival.",
+                "ru": "Превратить понедельник в карнавал."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "villains-q05-a3",
+              "text": {
+                "en": "Share the jar with curious friends.",
+                "ru": "Показать банку любопытным друзьям."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                0,
+                1
+              ]
+            },
+            {
+              "id": "villains-q05-a4",
+              "text": {
+                "en": "Keep it closed until next week.",
+                "ru": "Оставить закрытой до следующей недели."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                2,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q06",
+          "text": {
+            "en": "Your henchmen are three overenthusiastic ducks.",
+            "ru": "Ваши помощники — три слишком энергичные утки."
+          },
+          "answers": [
+            {
+              "id": "villains-q06-a1",
+              "text": {
+                "en": "Create a clever duck-sized control board.",
+                "ru": "Сделать хитроумный пульт утиного размера."
+              },
+              "weights": [
+                3,
+                1,
+                4,
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "villains-q06-a2",
+              "text": {
+                "en": "Organize a duck obstacle race.",
+                "ru": "Устроить утиную полосу препятствий."
+              },
+              "weights": [
+                4,
+                4,
+                1,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "villains-q06-a3",
+              "text": {
+                "en": "Ask the ducks to pick their roles.",
+                "ru": "Предложить уткам выбрать роли."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                4,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "villains-q06-a4",
+              "text": {
+                "en": "Give the ducks a quiet pond.",
+                "ru": "Подарить уткам тихий пруд."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q07",
+          "text": {
+            "en": "Your villain logo turns into a potato.",
+            "ru": "Злодейский логотип превратился в картофелину."
+          },
+          "answers": [
+            {
+              "id": "villains-q07-a1",
+              "text": {
+                "en": "Engineer an improved potato emblem.",
+                "ru": "Спроектировать улучшенную картофельную эмблему."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "villains-q07-a2",
+              "text": {
+                "en": "Embrace the potato with a grand show.",
+                "ru": "Торжественно принять картофельную эмблему."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "villains-q07-a3",
+              "text": {
+                "en": "Ask the council for a friendly redesign.",
+                "ru": "Попросить совет помочь с новым дизайном."
+              },
+              "weights": [
+                3,
+                2,
+                1,
+                4,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "villains-q07-a4",
+              "text": {
+                "en": "Keep the modest potato.",
+                "ru": "Оставить скромную картофелину."
+              },
+              "weights": [
+                1,
+                1,
+                0,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q08",
+          "text": {
+            "en": "You need a throne for your imaginary lair.",
+            "ru": "В вымышленное логово нужен трон."
+          },
+          "answers": [
+            {
+              "id": "villains-q08-a1",
+              "text": {
+                "en": "Design a folding multifunction throne.",
+                "ru": "Спроектировать складной многофункциональный трон."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                3,
+                1
+              ]
+            },
+            {
+              "id": "villains-q08-a2",
+              "text": {
+                "en": "Order a rotating theatrical throne.",
+                "ru": "Заказать вращающийся театральный трон."
+              },
+              "weights": [
+                2,
+                4,
+                2,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "id": "villains-q08-a3",
+              "text": {
+                "en": "Build a bench big enough for everyone.",
+                "ru": "Сделать скамью, на которой поместятся все."
+              },
+              "weights": [
+                2,
+                3,
+                1,
+                4,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "villains-q08-a4",
+              "text": {
+                "en": "Choose a comfy armchair.",
+                "ru": "Выбрать уютное кресло."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q09",
+          "text": {
+            "en": "A portal opens into a knitting convention.",
+            "ru": "Портал открылся на съезд любителей вязания."
+          },
+          "answers": [
+            {
+              "id": "villains-q09-a1",
+              "text": {
+                "en": "Invent an automatic scarf pattern.",
+                "ru": "Изобрести автоматический узор для шарфа."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "villains-q09-a2",
+              "text": {
+                "en": "Model the most dramatic knitted cape.",
+                "ru": "Продемонстрировать самый эффектный вязаный плащ."
+              },
+              "weights": [
+                3,
+                3,
+                2,
+                1,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "villains-q09-a3",
+              "text": {
+                "en": "Ask the knitters to teach the team.",
+                "ru": "Попросить вязальщиков научить команду."
+              },
+              "weights": [
+                1,
+                2,
+                0,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q09-a4",
+              "text": {
+                "en": "Enjoy the gentle clacking needles.",
+                "ru": "Насладиться тихим стуком спиц."
+              },
+              "weights": [
+                1,
+                0,
+                2,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q10",
+          "text": {
+            "en": "Someone replaces your ominous soundtrack with lullabies.",
+            "ru": "Кто-то заменил зловещую музыку колыбельными."
+          },
+          "answers": [
+            {
+              "id": "villains-q10-a1",
+              "text": {
+                "en": "Investigate the playlist mechanism.",
+                "ru": "Изучить механизм плейлиста."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "villains-q10-a2",
+              "text": {
+                "en": "Create a chaotic lullaby remix.",
+                "ru": "Создать хаотичный ремикс колыбельной."
+              },
+              "weights": [
+                3,
+                4,
+                1,
+                0,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "villains-q10-a3",
+              "text": {
+                "en": "Invite the musicians for a friendly rehearsal.",
+                "ru": "Позвать музыкантов на дружескую репетицию."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                3,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "villains-q10-a4",
+              "text": {
+                "en": "Accept the lullaby and take a nap.",
+                "ru": "Смириться с колыбельной и поспать."
+              },
+              "weights": [
+                1,
+                1,
+                0,
+                3,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q11",
+          "text": {
+            "en": "An enchanted calendar demands a meeting every minute.",
+            "ru": "Волшебный календарь требует совещание каждую минуту."
+          },
+          "answers": [
+            {
+              "id": "villains-q11-a1",
+              "text": {
+                "en": "Build a clever meeting filter.",
+                "ru": "Создать умный фильтр совещаний."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "villains-q11-a2",
+              "text": {
+                "en": "Declare an imaginary one-minute dance festival.",
+                "ru": "Объявить воображаемый минутный танцевальный фестиваль."
+              },
+              "weights": [
+                4,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q11-a3",
+              "text": {
+                "en": "Discuss a better schedule with everyone.",
+                "ru": "Обсудить со всеми лучшее расписание."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                3,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q11-a4",
+              "text": {
+                "en": "Block a whole hour for silence.",
+                "ru": "Выделить целый час для тишины."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q12",
+          "text": {
+            "en": "The villain dress code is suddenly polka dots.",
+            "ru": "Злодейский дресс-код внезапно стал в горошек."
+          },
+          "answers": [
+            {
+              "id": "villains-q12-a1",
+              "text": {
+                "en": "Design a modular spotted jacket.",
+                "ru": "Спроектировать модульный жакет в горошек."
+              },
+              "weights": [
+                4,
+                1,
+                3,
+                0,
+                3,
+                0
+              ]
+            },
+            {
+              "id": "villains-q12-a2",
+              "text": {
+                "en": "Wear outrageous oversized dots.",
+                "ru": "Надеть наряд с огромными горошинами."
+              },
+              "weights": [
+                3,
+                4,
+                3,
+                0,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q12-a3",
+              "text": {
+                "en": "Help everyone choose their favorite colors.",
+                "ru": "Помочь всем выбрать любимые цвета."
+              },
+              "weights": [
+                1,
+                1,
+                0,
+                3,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "villains-q12-a4",
+              "text": {
+                "en": "Pick subtle tiny dots.",
+                "ru": "Выбрать незаметные маленькие точки."
+              },
+              "weights": [
+                1,
+                1,
+                0,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q13",
+          "text": {
+            "en": "Your treasure vault contains only soup spoons.",
+            "ru": "В сокровищнице только суповые ложки."
+          },
+          "answers": [
+            {
+              "id": "villains-q13-a1",
+              "text": {
+                "en": "Find a clever new use for the spoons.",
+                "ru": "Найти ложкам новое хитроумное применение."
+              },
+              "weights": [
+                3,
+                1,
+                4,
+                1,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "villains-q13-a2",
+              "text": {
+                "en": "Arrange a spoon-balancing tournament.",
+                "ru": "Устроить турнир по балансированию ложек."
+              },
+              "weights": [
+                2,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q13-a3",
+              "text": {
+                "en": "Host a soup gathering for the crew.",
+                "ru": "Устроить суповые посиделки для команды."
+              },
+              "weights": [
+                3,
+                2,
+                1,
+                4,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "villains-q13-a4",
+              "text": {
+                "en": "Keep one spoon and close the vault.",
+                "ru": "Оставить одну ложку и закрыть сокровищницу."
+              },
+              "weights": [
+                0,
+                2,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q14",
+          "text": {
+            "en": "A talking mirror critiques your evil laugh.",
+            "ru": "Говорящее зеркало критикует ваш злодейский смех."
+          },
+          "answers": [
+            {
+              "id": "villains-q14-a1",
+              "text": {
+                "en": "Analyze the acoustics of the laugh.",
+                "ru": "Разобрать акустику смеха."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                1,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "villains-q14-a2",
+              "text": {
+                "en": "Try a ridiculous operatic laugh.",
+                "ru": "Попробовать нелепый оперный смех."
+              },
+              "weights": [
+                3,
+                4,
+                3,
+                1,
+                4,
+                3
+              ]
+            },
+            {
+              "id": "villains-q14-a3",
+              "text": {
+                "en": "Invite others to practice together.",
+                "ru": "Позвать остальных порепетировать вместе."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q14-a4",
+              "text": {
+                "en": "Give the mirror a rest.",
+                "ru": "Дать зеркалу отдохнуть."
+              },
+              "weights": [
+                2,
+                0,
+                0,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q15",
+          "text": {
+            "en": "A mysterious map shows every bakery in town.",
+            "ru": "Таинственная карта показывает все пекарни города."
+          },
+          "answers": [
+            {
+              "id": "villains-q15-a1",
+              "text": {
+                "en": "Reorganize the map into a clever guide.",
+                "ru": "Превратить карту в хитроумный путеводитель."
+              },
+              "weights": [
+                4,
+                2,
+                4,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "villains-q15-a2",
+              "text": {
+                "en": "Visit all the bakeries in a whirlwind tour.",
+                "ru": "Объехать все пекарни вихрем."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "villains-q15-a3",
+              "text": {
+                "en": "Plan a tasting with the council.",
+                "ru": "Спланировать дегустацию с советом."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                3,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q15-a4",
+              "text": {
+                "en": "Choose one quiet bakery nearby.",
+                "ru": "Выбрать одну тихую пекарню поблизости."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                1,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q16",
+          "text": {
+            "en": "Your pet cloud refuses to look ominous.",
+            "ru": "Ваше облако отказывается выглядеть зловеще."
+          },
+          "answers": [
+            {
+              "id": "villains-q16-a1",
+              "text": {
+                "en": "Make it a clever theatrical light.",
+                "ru": "Сделать для него хитроумную театральную подсветку."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                3,
+                1
+              ]
+            },
+            {
+              "id": "villains-q16-a2",
+              "text": {
+                "en": "Teach it a spectacular barrel roll.",
+                "ru": "Научить эффектной бочке."
+              },
+              "weights": [
+                3,
+                4,
+                3,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q16-a3",
+              "text": {
+                "en": "Compliment its cheerful shape.",
+                "ru": "Похвалить его весёлую форму."
+              },
+              "weights": [
+                2,
+                1,
+                2,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q16-a4",
+              "text": {
+                "en": "Let it drift away peacefully.",
+                "ru": "Позволить ему спокойно уплыть."
+              },
+              "weights": [
+                0,
+                2,
+                1,
+                2,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q17",
+          "text": {
+            "en": "Your grand plan needs a theme color.",
+            "ru": "Великому плану нужен фирменный цвет."
+          },
+          "answers": [
+            {
+              "id": "villains-q17-a1",
+              "text": {
+                "en": "Mix a carefully calculated new shade.",
+                "ru": "Смешать тщательно рассчитанный новый оттенок."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "villains-q17-a2",
+              "text": {
+                "en": "Choose an outrageous neon combination.",
+                "ru": "Выбрать безумное неоновое сочетание."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "villains-q17-a3",
+              "text": {
+                "en": "Consult the entire villain team.",
+                "ru": "Посоветоваться со всей командой злодеев."
+              },
+              "weights": [
+                3,
+                1,
+                0,
+                3,
+                0,
+                1
+              ]
+            },
+            {
+              "id": "villains-q17-a4",
+              "text": {
+                "en": "Choose a calm dark purple.",
+                "ru": "Выбрать спокойный тёмно-фиолетовый."
+              },
+              "weights": [
+                0,
+                2,
+                2,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q18",
+          "text": {
+            "en": "Your underground lift only plays elevator music.",
+            "ru": "Подземный лифт играет только лифтовую музыку."
+          },
+          "answers": [
+            {
+              "id": "villains-q18-a1",
+              "text": {
+                "en": "Invent a tune selector.",
+                "ru": "Изобрести переключатель мелодий."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                3,
+                0
+              ]
+            },
+            {
+              "id": "villains-q18-a2",
+              "text": {
+                "en": "Turn the lift into a dance floor.",
+                "ru": "Превратить лифт в танцпол."
+              },
+              "weights": [
+                3,
+                4,
+                3,
+                1,
+                4,
+                3
+              ]
+            },
+            {
+              "id": "villains-q18-a3",
+              "text": {
+                "en": "Let passengers vote for the next tune.",
+                "ru": "Пусть пассажиры голосуют за следующую мелодию."
+              },
+              "weights": [
+                3,
+                2,
+                2,
+                4,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "villains-q18-a4",
+              "text": {
+                "en": "Take the stairs for a peaceful walk.",
+                "ru": "Пойти по лестнице ради тихой прогулки."
+              },
+              "weights": [
+                2,
+                0,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q19",
+          "text": {
+            "en": "A giant hourglass arrives without sand.",
+            "ru": "Гигантские песочные часы прибыли без песка."
+          },
+          "answers": [
+            {
+              "id": "villains-q19-a1",
+              "text": {
+                "en": "Find an inventive replacement material.",
+                "ru": "Найти изобретательную замену песку."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "villains-q19-a2",
+              "text": {
+                "en": "Fill it with spectacular colored confetti.",
+                "ru": "Заполнить эффектным разноцветным конфетти."
+              },
+              "weights": [
+                3,
+                4,
+                1,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "villains-q19-a3",
+              "text": {
+                "en": "Ask everyone to suggest a replacement.",
+                "ru": "Попросить всех предложить замену."
+              },
+              "weights": [
+                3,
+                1,
+                0,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q19-a4",
+              "text": {
+                "en": "Use it as a silent sculpture.",
+                "ru": "Использовать как тихую скульптуру."
+              },
+              "weights": [
+                0,
+                1,
+                0,
+                2,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q20",
+          "text": {
+            "en": "You have one unused room in your lair.",
+            "ru": "В логове одна неиспользуемая комната."
+          },
+          "answers": [
+            {
+              "id": "villains-q20-a1",
+              "text": {
+                "en": "Install an impossible invention workshop.",
+                "ru": "Устроить мастерскую невозможных изобретений."
+              },
+              "weights": [
+                4,
+                1,
+                3,
+                1,
+                3,
+                1
+              ]
+            },
+            {
+              "id": "villains-q20-a2",
+              "text": {
+                "en": "Build a theatrical costume stage.",
+                "ru": "Построить театральную сцену с костюмами."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q20-a3",
+              "text": {
+                "en": "Open a lounge for the crew.",
+                "ru": "Открыть гостиную для команды."
+              },
+              "weights": [
+                3,
+                2,
+                0,
+                3,
+                0,
+                1
+              ]
+            },
+            {
+              "id": "villains-q20-a4",
+              "text": {
+                "en": "Create a nap sanctuary.",
+                "ru": "Создать убежище для сна."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                1,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q21",
+          "text": {
+            "en": "Your sidekick is late because a goose stole its hat.",
+            "ru": "Помощник опаздывает: гусь стащил его шляпу."
+          },
+          "answers": [
+            {
+              "id": "villains-q21-a1",
+              "text": {
+                "en": "Design an adjustable replacement hat.",
+                "ru": "Сделать регулируемую запасную шляпу."
+              },
+              "weights": [
+                3,
+                2,
+                4,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q21-a2",
+              "text": {
+                "en": "Challenge the goose to a fashion parade.",
+                "ru": "Вызвать гуся на модный показ."
+              },
+              "weights": [
+                3,
+                4,
+                1,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q21-a3",
+              "text": {
+                "en": "Help the sidekick find a new hat.",
+                "ru": "Помочь помощнику найти новую шляпу."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                3,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "villains-q21-a4",
+              "text": {
+                "en": "Let the goose enjoy its hat.",
+                "ru": "Пусть гусь наслаждается шляпой."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q22",
+          "text": {
+            "en": "A villain conference has run out of name badges.",
+            "ru": "На конференции злодеев закончились бейджи."
+          },
+          "answers": [
+            {
+              "id": "villains-q22-a1",
+              "text": {
+                "en": "Make a clever reusable badge device.",
+                "ru": "Сделать хитроумный прибор для многоразовых бейджей."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "villains-q22-a2",
+              "text": {
+                "en": "Invent extravagant stage names on the spot.",
+                "ru": "Придумать пафосные сценические имена на месте."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                0,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q22-a3",
+              "text": {
+                "en": "Introduce everyone personally.",
+                "ru": "Представить всех друг другу лично."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q22-a4",
+              "text": {
+                "en": "Write simple notes and take a seat.",
+                "ru": "Написать простые записки и сесть."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q23",
+          "text": {
+            "en": "A wardrobe opens into a tiny carnival.",
+            "ru": "Шкаф открывается в крошечный карнавал."
+          },
+          "answers": [
+            {
+              "id": "villains-q23-a1",
+              "text": {
+                "en": "Study the wardrobe's portal design.",
+                "ru": "Изучить устройство портала в шкафу."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                2,
+                0
+              ]
+            },
+            {
+              "id": "villains-q23-a2",
+              "text": {
+                "en": "Try every tiny carnival ride.",
+                "ru": "Прокатиться на всех крошечных аттракционах."
+              },
+              "weights": [
+                2,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q23-a3",
+              "text": {
+                "en": "Invite the crew to enjoy the carnival.",
+                "ru": "Позвать команду на карнавал."
+              },
+              "weights": [
+                3,
+                2,
+                2,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q23-a4",
+              "text": {
+                "en": "Watch the lights from a bench.",
+                "ru": "Посмотреть на огоньки со скамейки."
+              },
+              "weights": [
+                2,
+                1,
+                2,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q24",
+          "text": {
+            "en": "A magic pen rewrites your speech as a recipe.",
+            "ru": "Волшебная ручка превращает вашу речь в рецепт."
+          },
+          "answers": [
+            {
+              "id": "villains-q24-a1",
+              "text": {
+                "en": "Study the pen's peculiar grammar.",
+                "ru": "Изучить странную грамматику ручки."
+              },
+              "weights": [
+                4,
+                2,
+                3,
+                0,
+                3,
+                2
+              ]
+            },
+            {
+              "id": "villains-q24-a2",
+              "text": {
+                "en": "Perform the recipe as a dramatic monologue.",
+                "ru": "Исполнить рецепт как драматический монолог."
+              },
+              "weights": [
+                4,
+                4,
+                3,
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q24-a3",
+              "text": {
+                "en": "Cook the recipe with your team.",
+                "ru": "Приготовить его вместе с командой."
+              },
+              "weights": [
+                2,
+                2,
+                1,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q24-a4",
+              "text": {
+                "en": "Save it for a quiet evening.",
+                "ru": "Оставить на тихий вечер."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                3,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q25",
+          "text": {
+            "en": "A neighbor wants to borrow your imaginary fog machine.",
+            "ru": "Сосед хочет одолжить вашу воображаемую дым-машину."
+          },
+          "answers": [
+            {
+              "id": "villains-q25-a1",
+              "text": {
+                "en": "Make a simpler friendly version.",
+                "ru": "Сделать упрощённую дружелюбную версию."
+              },
+              "weights": [
+                4,
+                2,
+                4,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q25-a2",
+              "text": {
+                "en": "Offer a dazzling fog show.",
+                "ru": "Предложить ослепительное туманное шоу."
+              },
+              "weights": [
+                4,
+                4,
+                3,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "villains-q25-a3",
+              "text": {
+                "en": "Ask what the neighbor needs it for.",
+                "ru": "Спросить соседа, зачем она нужна."
+              },
+              "weights": [
+                3,
+                2,
+                1,
+                4,
+                0,
+                1
+              ]
+            },
+            {
+              "id": "villains-q25-a4",
+              "text": {
+                "en": "Suggest a little handheld theatrical mist.",
+                "ru": "Предложить маленький театральный туман."
+              },
+              "weights": [
+                1,
+                1,
+                2,
+                2,
+                3,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q26",
+          "text": {
+            "en": "You can choose one ridiculous super accessory.",
+            "ru": "Можно выбрать один нелепый супер-аксессуар."
+          },
+          "answers": [
+            {
+              "id": "villains-q26-a1",
+              "text": {
+                "en": "A pen that understands blueprints.",
+                "ru": "Ручку, понимающую чертежи."
+              },
+              "weights": [
+                3,
+                0,
+                4,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "villains-q26-a2",
+              "text": {
+                "en": "A disco helmet that applauds itself.",
+                "ru": "Диско-шлем, который сам себе аплодирует."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q26-a3",
+              "text": {
+                "en": "A teapot that remembers everyone's favorite tea.",
+                "ru": "Чайник, помнящий любимый чай каждого."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                3,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q26-a4",
+              "text": {
+                "en": "Slippers that mute every squeak.",
+                "ru": "Тапочки, заглушающие любой скрип."
+              },
+              "weights": [
+                0,
+                0,
+                0,
+                3,
+                4,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q27",
+          "text": {
+            "en": "Your imaginary villain train gets a new conductor.",
+            "ru": "У вымышленного злодейского поезда новый кондуктор."
+          },
+          "answers": [
+            {
+              "id": "villains-q27-a1",
+              "text": {
+                "en": "Design a brilliantly efficient ticket system.",
+                "ru": "Придумать гениальную систему билетов."
+              },
+              "weights": [
+                3,
+                0,
+                4,
+                1,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "villains-q27-a2",
+              "text": {
+                "en": "Organize a theatrical departure ceremony.",
+                "ru": "Устроить театральную церемонию отправления."
+              },
+              "weights": [
+                3,
+                3,
+                1,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "id": "villains-q27-a3",
+              "text": {
+                "en": "Welcome the conductor with a greeting card.",
+                "ru": "Встретить кондуктора поздравительной открыткой."
+              },
+              "weights": [
+                1,
+                3,
+                2,
+                4,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q27-a4",
+              "text": {
+                "en": "Take a seat and enjoy the ride.",
+                "ru": "Сесть и наслаждаться поездкой."
+              },
+              "weights": [
+                1,
+                1,
+                2,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q28",
+          "text": {
+            "en": "A portrait of you insists on having a mustache.",
+            "ru": "Ваш портрет настаивает на усах."
+          },
+          "answers": [
+            {
+              "id": "villains-q28-a1",
+              "text": {
+                "en": "Design an interchangeable mustache mechanism.",
+                "ru": "Придумать механизм сменных усов."
+              },
+              "weights": [
+                4,
+                1,
+                4,
+                1,
+                2,
+                2
+              ]
+            },
+            {
+              "id": "villains-q28-a2",
+              "text": {
+                "en": "Add an enormous curly mustache.",
+                "ru": "Добавить гигантские закрученные усы."
+              },
+              "weights": [
+                4,
+                4,
+                2,
+                2,
+                4,
+                4
+              ]
+            },
+            {
+              "id": "villains-q28-a3",
+              "text": {
+                "en": "Ask the portrait which style it likes.",
+                "ru": "Спросить портрет, какие усы ему нравятся."
+              },
+              "weights": [
+                2,
+                2,
+                2,
+                4,
+                1,
+                2
+              ]
+            },
+            {
+              "id": "villains-q28-a4",
+              "text": {
+                "en": "Add a tiny subtle mustache.",
+                "ru": "Добавить крошечные незаметные усики."
+              },
+              "weights": [
+                1,
+                1,
+                1,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q29",
+          "text": {
+            "en": "A villain awards ceremony includes a prize for doing nothing.",
+            "ru": "На церемонии награждения злодеев есть приз за ничегонеделание."
+          },
+          "answers": [
+            {
+              "id": "villains-q29-a1",
+              "text": {
+                "en": "Create a meticulous application form.",
+                "ru": "Создать подробную анкету для участия."
+              },
+              "weights": [
+                3,
+                1,
+                3,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "id": "villains-q29-a2",
+              "text": {
+                "en": "Make the most spectacular non-action entrance.",
+                "ru": "Устроить самое эффектное появление без действий."
+              },
+              "weights": [
+                3,
+                4,
+                2,
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q29-a3",
+              "text": {
+                "en": "Nominate an exhausted teammate.",
+                "ru": "Номинировать уставшего товарища."
+              },
+              "weights": [
+                2,
+                3,
+                0,
+                3,
+                0,
+                1
+              ]
+            },
+            {
+              "id": "villains-q29-a4",
+              "text": {
+                "en": "Sit quietly and accept the challenge.",
+                "ru": "Тихо сесть и принять вызов."
+              },
+              "weights": [
+                1,
+                2,
+                0,
+                2,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "villains-q30",
+          "text": {
+            "en": "Your grand scheme is postponed until tomorrow.",
+            "ru": "Грандиозный план отложен до завтра."
+          },
+          "answers": [
+            {
+              "id": "villains-q30-a1",
+              "text": {
+                "en": "Refine the fictional blueprint.",
+                "ru": "Доработать вымышленный чертёж."
+              },
+              "weights": [
+                4,
+                0,
+                4,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "id": "villains-q30-a2",
+              "text": {
+                "en": "Invent a new playful performance.",
+                "ru": "Придумать новое забавное представление."
+              },
+              "weights": [
+                3,
+                4,
+                3,
+                1,
+                3,
+                4
+              ]
+            },
+            {
+              "id": "villains-q30-a3",
+              "text": {
+                "en": "Invite the crew to a snack break.",
+                "ru": "Позвать команду на перекус."
+              },
+              "weights": [
+                2,
+                1,
+                1,
+                4,
+                0,
+                2
+              ]
+            },
+            {
+              "id": "villains-q30-a4",
+              "text": {
+                "en": "Celebrate the unexpected peace.",
+                "ru": "Порадоваться неожиданному покою."
+              },
+              "weights": [
+                2,
+                1,
+                0,
+                1,
+                4,
                 0
               ]
             }

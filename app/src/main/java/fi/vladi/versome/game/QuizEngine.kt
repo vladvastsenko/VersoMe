@@ -13,6 +13,16 @@ object QuizEngine {
             universe.questions.shuffled(Random(seed)).take(count).map { it.id }, seed = seed)
     }
 
+    /** Additive catalog updates retain the IDs and weights of saved questions. */
+    fun canResume(catalog: Catalog, session: Session): Boolean {
+        if (session.catalogVersion !in 1..catalog.version || session.questionIds.size !in 7..12 ||
+            session.questionIds.distinct().size != session.questionIds.size ||
+            session.answers.size > session.questionIds.size) return false
+        val universe = catalog.universes.find { it.id == session.universeId } ?: return false
+        val qs = session.questionIds.map { id -> universe.questions.find { it.id == id } ?: return false }
+        return qs.zip(session.answers).all { (q, answerId) -> q.answers.any { it.id == answerId } }
+    }
+
     fun questions(universe: Universe, session: Session): List<Question> =
         session.questionIds.map { id -> universe.questions.first { it.id == id } }
 

@@ -4,7 +4,7 @@ VersoMe is a free, purely fictional entertainment app by Vladi MTV; no registrat
 
 ## Content
 
-Target: 12 worlds × 10 original characters = 120 cards; at least 30 questions per world. Four answer options, balanced 7–12-question sessions; current development catalog uses 10 out of 12. Planned worlds: aliens, superheroes, supervillains, robots, mythic creatures, fantasy heroes, space travelers, post-apocalypse, wizards, space pirates, time travelers, spirits. The initial prototype implements aliens, robots, wizards and EN/RU only.
+Target: 12 worlds × 10 original characters = 120 cards; at least 30 questions per world. Four answer options, balanced 7–12-question sessions; current development catalog uses 10 out of 12. Planned worlds: aliens, superheroes, supervillains, robots, mythic creatures, fantasy heroes, space travelers, post-apocalypse, wizards, space pirates, time travelers, spirits. 0.3.0 includes aliens, robots, wizards, superheroes and supervillains (32 characters, 96 questions), EN/RU only.
 
 Rarity thresholds are provisional: legendary requires an especially close profile; epic and rare have looser thresholds; common is always eligible. No ads or payments are needed to open any ordinary collection character. Use deterministic fit checks and simulations when introducing new packs.
 
@@ -12,8 +12,8 @@ Each full character contains a stable ID, translated type/origin/biography/power
 
 ## Remaining release gates
 
-- Original portraits and universe artwork (no existing franchise characters), app icon, welcome artwork, result animations and promo materials. Twelve initial original WebP character portraits are integrated; remaining worlds and promotional artwork are pending.
-- Remaining 9 worlds, complete card sets, balanced questionnaire bank, further algorithm tuning.
+- Original portraits and universe artwork (no existing franchise characters), app icon, welcome artwork, result animations and promo materials. 32 original WebP character portraits and four world scenes are integrated; remaining worlds and promotional artwork are pending. New portrait sheets have 512 × 512 cells; higher-resolution art and layered rigs remain release work.
+- Remaining 7 worlds, expand initial 3 packs to 10 characters and 30 questions each, complete card sets, balanced questionnaire bank, further algorithm tuning.
 - Daily character, comparison, fictional compatibility stories, achievements, collection statistics and per-world set-completion achievement implemented in 0.2.0. Further collection sets and polish remain.
 - Versioned portable collection/history backup and merge restore using user-selected JSON files, validation before applying changes, no automatic cloud backup. Device verification and optional settings backup remain.
 - Localize complete content and UI: EN FI RU ET SV NO (nb) DA IT FR ES DE PL LT LV NL PT CS SK HU RO BG HR SL EL UK. Language fallback to EN; manual selection; preserve independent stable IDs, check length and humor. Only translated languages are selectable.
@@ -21,3 +21,7 @@ Each full character contains a stable ID, translated type/origin/biography/power
 - Store privacy policy and Data safety declarations including advertising SDK, accurate target-audience assessment and IARC, current Play policy audit, website and instructions on vladi.fi/versome, 25-language store listing, phone/tablet screenshots, signed AAB and APK via CI using repository secrets.
 - Test process death, resume, rotation/foldables, malformed backup, all device sizes, online/offline transitions, translations, no-fill and consent denial. Publication is prohibited until these gates are complete.
 - iOS later: same immutable data/illustration catalog, native SwiftUI.
+
+## Personal appearance and comics
+
+Optional on-device selfie or gallery analysis is now part of the product scope; standard cards remain available. Quiz identity and appearance are separate. See [avatar architecture](avatar-architecture.md) for the versioned artistic controls, Android/Swift boundaries, privacy lifecycle, layered rigs, result snapshot storage, editor and future comics. The data model and local detector adapter are in 0.3.0; the camera/photo picker, editor, actual rig renderer and persisted appearance snapshots are subsequent implementation and release gates.
