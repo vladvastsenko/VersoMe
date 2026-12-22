@@ -4,7 +4,7 @@
 
 Original entertainment collectible-character quiz app by Vladi MTV. Native Android (Kotlin / Jetpack Compose), package `fi.vladi.versome`. Characters, quizzes and statistics are fictional, not psychological assessments.
 
-## 0.5.1 development prototype
+## 0.5.2 development prototype
 
 - Eight playable worlds: Aliens, Future robots, Wizards, Superheroes, Supervillains, Mythical creatures, Fantasy realms, Space travelers.
 - 62 original character profiles, 186 questions, 744 answers (English and Russian).
@@ -17,7 +17,7 @@ Original entertainment collectible-character quiz app by Vladi MTV. Native Andro
 - Versioned local collection/history JSON backup (v3, reads v1/v2); favorites included. Optional saved appearance and per-card appearance snapshots, explicit opt-in on export and restore, never include the original photo or overwrite existing results/remembered appearance. Unfinished tests and other settings are not included.
 - Character of the day, collection and rarity statistics, eight achievements, comparison and fictional compatibility stories. Collection browser supports unopened mystery cards, favorites, world/rarity filtering, search and sorting, paginated history and localized dates. Return to the previous quiz question while the test is unfinished; session is saved after every edit.
 - Avatar Studio: optional in-memory front camera capture (CameraX), system photo picker, bundled on-device ML Kit, 11 manual artistic face controls and eight style selectors. Eight world-specific original procedural 2.5D portrait rigs; customizable bust preview, result/history/comparison/PNG use the same scene snapshot. Optional remembered profile, erase appearance without erasing results, non-destructive Room migration and optional v2 backup snapshots. Existing stock portraits remain unchanged. Actual device/camera and visual QA, more detailed bespoke rig assets, poses and comics remain release work. See [avatar architecture](docs/avatar-architecture.md).
-- Flat, extensible catalog localization schema with 25 target locales, automatic English fallback; EN/RU only selectable until complete UI and content translations.
+- Central typed localization keys for all app-owned UI, avatar controls, achievements and card export (274 messages); complete EN/RU and Finnish UI dictionaries. Stable per-content-ID overlays support 25 target locales; Finnish catalog translation covers three complete worlds and all world titles (272 of 1,372 fields). EN/RU remain the only selectable languages until every field in a new locale passes the [completeness gate](docs/localization.md).
 - Further artwork, 25 languages, remaining worlds, rewarded cosmetics and store materials are release work, not implemented in this prototype.
 
 ## Build
@@ -25,9 +25,10 @@ Original entertainment collectible-character quiz app by Vladi MTV. Native Andro
 JDK 17, Android SDK 36, Gradle 8.13:
 ```
 python3 scripts/validate_catalog.py
+python3 scripts/validate_localization.py
 gradle :app:testDebugUnitTest :app:assembleDebug
 ```
 
-GitHub Actions runs the catalog audit, unit tests and debug build and uploads test APK and reports. Release build deliberately fails until production readiness review. Never add private signing keys to Git.
+GitHub Actions runs the catalog and localization audits, unit tests and debug build and uploads test APK and reports. Release build deliberately fails until production readiness review. Never add private signing keys to Git.
 
 See [development roadmap](docs/roadmap.md).

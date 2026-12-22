@@ -10,11 +10,13 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import fi.vladi.versome.avatar.*
 import fi.vladi.versome.game.Catalog
+import fi.vladi.versome.game.CatalogLocalization
 import fi.vladi.versome.game.Languages
 import fi.vladi.versome.game.Session
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import java.util.Locale
 
@@ -111,5 +113,15 @@ abstract class VersoDatabase : RoomDatabase() {
         }
     }
 }
-fun loadCatalog(context: Context): Catalog =
-    context.assets.open("catalog.json").bufferedReader().use { codec.decodeFromString(Catalog.serializer(), it.readText()) }
+fun loadCatalog(context: Context): Catalog {
+    val assets = context.assets
+    val catalog = assets.open("catalog.json").bufferedReader(Charsets.UTF_8).use {
+        codec.decodeFromString(Catalog.serializer(),it.readText())
+    }
+    val packs = assets.list("catalog-i18n").orEmpty().filter { it.endsWith(".json") }.associate { file ->
+        file.removeSuffix(".json") to assets.open("catalog-i18n/$file").bufferedReader(Charsets.UTF_8).use {
+            codec.decodeFromString<Map<String,String>>(it.readText())
+        }
+    }
+    return CatalogLocalization.withPacks(catalog,packs,Languages.active.keys)
+}

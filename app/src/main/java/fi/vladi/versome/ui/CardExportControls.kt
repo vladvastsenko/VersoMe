@@ -1,5 +1,8 @@
 package fi.vladi.versome.ui
 
+import fi.vladi.versome.i18n.TextKey
+import fi.vladi.versome.i18n.tr
+
 import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -40,7 +43,7 @@ internal fun CardExportControls(character: Character, lang: String, user: String
         scope.launch {
             try { status = action() }
             catch (e: CancellationException) { throw e }
-            catch (_: Exception) { status = tr(lang, "Could not export the image. Please retry.", "Не удалось экспортировать изображение. Попробуйте снова.") }
+            catch (_: Exception) { status = tr(lang, TextKey.COULD_NOT_EXPORT_THE_IMAGE_PLEASE_RETRY) }
             finally { busy = false }
         }
     }
@@ -49,30 +52,30 @@ internal fun CardExportControls(character: Character, lang: String, user: String
             val req = CardRequest(character, lang, pendingName, CardFormat.valueOf(pendingFormat),avatar?.takeIf { pendingAvatar })
             perform {
                 CardFiles.toDocument(context, req, uri)
-                tr(lang, "Image saved.", "Изображение сохранено.")
+                tr(lang, TextKey.IMAGE_SAVED)
             }
         }
     }
-    Text(tr(lang,"Export card","Экспорт карточки"), fontWeight = FontWeight.Bold)
+    Text(tr(lang, TextKey.EXPORT_CARD), fontWeight = FontWeight.Bold)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(CardFormat.FULL to tr(lang,"Full","Полная"), CardFormat.SOCIAL to tr(lang,"Post","Пост"), CardFormat.STORY to tr(lang,"Story","Stories")).forEach { (format,label) ->
+        listOf(CardFormat.FULL to tr(lang, TextKey.FULL), CardFormat.SOCIAL to tr(lang, TextKey.POST), CardFormat.STORY to tr(lang, TextKey.STORY)).forEach { (format,label) ->
             FilterChip(selected = formatName == format.name, onClick = { formatName = format.name }, label = { Text(label) }, enabled = !busy)
         }
     }
     Text(when (CardFormat.valueOf(formatName)) {
-        CardFormat.FULL -> tr(lang,"Full information and all game statistics.","Полная информация и все игровые характеристики.")
-        CardFormat.SOCIAL -> tr(lang,"Compact 1080 × 1350 image.","Компактное изображение 1080 × 1350.")
-        CardFormat.STORY -> tr(lang,"Vertical 1080 × 1920 image.","Вертикальное изображение 1080 × 1920.")
+        CardFormat.FULL -> tr(lang, TextKey.FULL_INFORMATION_AND_ALL_GAME_STATISTICS)
+        CardFormat.SOCIAL -> tr(lang, TextKey.COMPACT_1080_1350_IMAGE)
+        CardFormat.STORY -> tr(lang, TextKey.VERTICAL_1080_1920_IMAGE)
     }, style = MaterialTheme.typography.bodySmall)
     if (avatar != null) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(tr(lang,"Include my avatar","Использовать персональный портрет"),Modifier.weight(1f))
+            Text(tr(lang, TextKey.INCLUDE_MY_AVATAR),Modifier.weight(1f))
             Switch(checked=includeAvatar,onCheckedChange={includeAvatar=it},enabled=!busy)
         }
     }
     if (user.isNotBlank()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(tr(lang,"Include my name","Указать моё имя"), Modifier.weight(1f))
+            Text(tr(lang, TextKey.INCLUDE_MY_NAME), Modifier.weight(1f))
             Switch(checked = includeName, onCheckedChange = { includeName = it }, enabled = !busy)
         }
     }
@@ -85,14 +88,14 @@ internal fun CardExportControls(character: Character, lang: String, user: String
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     perform {
                         CardFiles.toGallery(context,req)
-                        tr(lang,"Saved to Pictures/VersoMe.","Сохранено в Pictures/VersoMe.")
+                        tr(lang, TextKey.SAVED_TO_PICTURES_VERSOME)
                     }
                 } else {
                     pendingFormat = req.format.name; pendingName = req.name; pendingAvatar=req.avatar!=null
                     document.launch(CardFiles.filename(req))
                 }
             }
-        ) { Text(tr(lang,"Save PNG","Сохранить PNG")) }
+        ) { Text(tr(lang, TextKey.SAVE_PNG)) }
         OutlinedButton(
             enabled = !busy,
             modifier = Modifier.weight(1f),
@@ -100,11 +103,11 @@ internal fun CardExportControls(character: Character, lang: String, user: String
                 val req = request()
                 perform {
                     val uri = CardFiles.forSharing(context, req)
-                    context.startActivity(Intent.createChooser(CardFiles.shareIntent(uri), tr(lang,"Share card","Поделиться карточкой")))
-                    tr(lang,"Choose where to share your image.","Выбери, куда отправить изображение.")
+                    context.startActivity(Intent.createChooser(CardFiles.shareIntent(uri), tr(lang, TextKey.SHARE_CARD)))
+                    tr(lang, TextKey.CHOOSE_WHERE_TO_SHARE_YOUR_IMAGE)
                 }
             }
-        ) { Text(tr(lang,"Share","Поделиться")) }
+        ) { Text(tr(lang, TextKey.SHARE)) }
     }
     if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)

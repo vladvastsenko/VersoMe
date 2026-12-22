@@ -1,5 +1,8 @@
 package fi.vladi.versome.ui
 
+import fi.vladi.versome.i18n.TextKey
+import fi.vladi.versome.i18n.tr
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -75,13 +78,13 @@ internal fun AvatarStudio(
         when(result){
             is FaceAnalysis.Ready->{
                 onEdit(latestAppearance.copy(geometry=result.geometry));geometryOpen=true
-                status=tr(lang,"Face shape applied. Adjust any feature below.","Геометрия лица применена. При желании настрой черты вручную.")
+                status=tr(lang, TextKey.FACE_SHAPE_APPLIED_ADJUST_ANY_FEATURE_BELOW)
             }
-            FaceAnalysis.Problem.NO_FACE->status=tr(lang,"No face found. Try a clear frontal photo.","Лицо не найдено. Попробуй чёткое фото анфас.")
-            FaceAnalysis.Problem.MULTIPLE_FACES->status=tr(lang,"Choose a photo showing only one face.","Выбери фото, на котором только одно лицо.")
-            FaceAnalysis.Problem.TOO_SMALL->status=tr(lang,"Move closer or select a larger face.","Подойди ближе или выбери более крупное фото лица.")
-            FaceAnalysis.Problem.TURNED_FACE->status=tr(lang,"Look directly at the camera without tilting your head.","Смотри прямо в камеру, не наклоняя голову.")
-            FaceAnalysis.Problem.MISSING_FEATURES->status=tr(lang,"Some features are unclear. Try another photo or edit manually.","Часть черт не видна. Попробуй другое фото или настрой вручную.")
+            FaceAnalysis.Problem.NO_FACE->status=tr(lang, TextKey.NO_FACE_FOUND_TRY_A_CLEAR_FRONTAL_PHOTO)
+            FaceAnalysis.Problem.MULTIPLE_FACES->status=tr(lang, TextKey.CHOOSE_A_PHOTO_SHOWING_ONLY_ONE_FACE)
+            FaceAnalysis.Problem.TOO_SMALL->status=tr(lang, TextKey.MOVE_CLOSER_OR_SELECT_A_LARGER_FACE)
+            FaceAnalysis.Problem.TURNED_FACE->status=tr(lang, TextKey.LOOK_DIRECTLY_AT_THE_CAMERA_WITHOUT_TILTING_YOUR_HEAD)
+            FaceAnalysis.Problem.MISSING_FEATURES->status=tr(lang, TextKey.SOME_FEATURES_ARE_UNCLEAR_TRY_ANOTHER_PHOTO_OR_EDIT_MAN)
         }
     }
     fun analyze(action:suspend ()->FaceAnalysis, cleanup:()->Unit={}){
@@ -92,7 +95,7 @@ internal fun AvatarStudio(
         scope.launch(start=CoroutineStart.UNDISPATCHED){
             try { report(action()) }
             catch(e:CancellationException){throw e}
-            catch(_:Exception){status=tr(lang,"Could not analyze this image. You can try another or edit manually.","Не удалось обработать фото. Можно выбрать другое или настроить вручную.")}
+            catch(_:Exception){status=tr(lang, TextKey.COULD_NOT_ANALYZE_THIS_IMAGE_YOU_CAN_TRY_ANOTHER_OR_EDI)}
             finally { cleanup();analyzing=false }
         }
     }
@@ -100,74 +103,68 @@ internal fun AvatarStudio(
         if(uri!=null) analyze({PhotoInput.analyzeSelection(context.applicationContext,uri)})
     }
     val cameraPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
-        if(granted) cameraOpen=true else status=tr(lang,"Camera access declined. Gallery and manual editing still work.","Доступ к камере не предоставлен. Галерея и ручные настройки доступны.")
+        if(granted) cameraOpen=true else status=tr(lang, TextKey.CAMERA_ACCESS_DECLINED_GALLERY_AND_MANUAL_EDITING_STILL)
     }
     BackHandler(cameraOpen){cameraOpen=false}
     val editor: @Composable () -> Unit = {
-        Text(if(isTest)tr(lang,"Answers alone determine character and rarity. Personalization is optional.","Персонаж и редкость зависят только от ответов. Персонализация необязательна.")
-            else tr(lang,"Create an appearance to reuse in future tests.","Создай внешность для будущих тестов."),style=MaterialTheme.typography.bodySmall)
+        Text(if(isTest)tr(lang, TextKey.ANSWERS_ALONE_DETERMINE_CHARACTER_AND_RARITY_PERSONALIZ)
+            else tr(lang, TextKey.CREATE_AN_APPEARANCE_TO_REUSE_IN_FUTURE_TESTS),style=MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
             Button(enabled=enabled,modifier=Modifier.weight(1f),onClick={
                 if(ContextCompat.checkSelfPermission(context,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED) cameraOpen=true
                 else cameraPermission.launch(Manifest.permission.CAMERA)
-            }){Text(tr(lang,"Take selfie","Селфи"))}
+            }){Text(tr(lang, TextKey.TAKE_SELFIE))}
             OutlinedButton(enabled=enabled,modifier=Modifier.weight(1f),onClick={
                 try { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                catch(_:Exception){status=tr(lang,"Photo picker unavailable. Use manual editing.","Галерея недоступна. Настрой внешность вручную.")}
-            }){Text(tr(lang,"Choose photo","Выбрать фото"))}
+                catch(_:Exception){status=tr(lang, TextKey.PHOTO_PICKER_UNAVAILABLE_USE_MANUAL_EDITING)}
+            }){Text(tr(lang, TextKey.CHOOSE_PHOTO))}
         }
-        Text(tr(lang,"The original image is processed on your device and not saved by VersoMe. Only artistic controls are stored with a personalized result. No identity recognition.",
-            "Исходное фото обрабатывается на устройстве и не сохраняется VersoMe. С персональным результатом сохраняются только художественные настройки. Личность не определяется."),
+        Text(tr(lang, TextKey.THE_ORIGINAL_IMAGE_IS_PROCESSED_ON_YOUR_DEVICE_AND_NOT),
             style=MaterialTheme.typography.bodySmall)
-        if(analyzing){LinearProgressIndicator(modifier=Modifier.fillMaxWidth());Text(tr(lang,"Analyzing face locally…","Анализ геометрии лица…"))}
+        if(analyzing){LinearProgressIndicator(modifier=Modifier.fillMaxWidth());Text(tr(lang, TextKey.ANALYZING_FACE_LOCALLY))}
         if(status.isNotBlank()) Text(status,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.primary)
-        if(remembered!=null) OutlinedButton(onClick={onEdit(remembered);status=tr(lang,"Saved appearance loaded.","Сохранённая внешность загружена.")},enabled=enabled,modifier=Modifier.fillMaxWidth()){
-            Text(tr(lang,"Use my saved appearance","Использовать сохранённую внешность"))
+        if(remembered!=null) OutlinedButton(onClick={onEdit(remembered);status=tr(lang, TextKey.SAVED_APPEARANCE_LOADED)},enabled=enabled,modifier=Modifier.fillMaxWidth()){
+            Text(tr(lang, TextKey.USE_MY_SAVED_APPEARANCE))
         }
-        Text(tr(lang,"Style","Внешний вид"),fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+        Text(tr(lang, TextKey.STYLE),fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
         val g=appearance.geometry
-        OptionPicker(tr(lang,"Skin palette","Оттенок кожи"),appearance.palette,SkinPalette.entries,
-            listOf("Peach","Tan","Brown","Deep brown","Olive","Green","Lavender","Metallic"),
-            listOf("Персиковый","Загорелый","Коричневый","Тёмно-коричневый","Оливковый","Зелёный","Лавандовый","Металлик"),lang,enabled){onEdit(appearance.copy(palette=it))}
-        OptionPicker(tr(lang,"Hair style","Причёска"),appearance.hair,Hair.entries,
-            listOf("None","Short","Wavy","Curly","Long","Braids","Crest"),
-            listOf("Без волос","Короткие","Волнистые","Кудри","Длинные","Косы","Гребень"),lang,enabled){onEdit(appearance.copy(hair=it))}
-        OptionPicker(tr(lang,"Hair color","Цвет волос"),appearance.hairColor,HairColor.entries,
-            listOf("Black","Brown","Blond","Auburn","Silver","Blue","Purple","Green"),
-            listOf("Чёрный","Каштановый","Светлый","Рыжий","Серебряный","Синий","Фиолетовый","Зелёный"),lang,enabled){onEdit(appearance.copy(hairColor=it))}
-        OptionPicker(tr(lang,"Eye color","Цвет глаз"),appearance.eyeColor,EyeColor.entries,
-            listOf("Brown","Blue","Green","Gray","Amber","Violet","Glow"),
-            listOf("Карий","Голубой","Зелёный","Серый","Янтарный","Фиолетовый","Светящийся"),lang,enabled){onEdit(appearance.copy(eyeColor=it))}
-        OptionPicker(tr(lang,"Beard","Борода"),appearance.beard,Beard.entries,
-            listOf("None","Stubble","Goatee","Full"),
-            listOf("Без бороды","Щетина","Эспаньолка","Полная борода"),lang,enabled){onEdit(appearance.copy(beard=it))}
-        OptionPicker(tr(lang,"Moustache","Усы"),appearance.moustache,Moustache.entries,
-            listOf("None","Short","Curly"),listOf("Без усов","Короткие","Закрученные"),lang,enabled){onEdit(appearance.copy(moustache=it))}
-        OptionPicker(tr(lang,"Glasses","Очки"),appearance.glasses,Glasses.entries,
-            listOf("None","Round","Square","Visor"),listOf("Без очков","Круглые","Квадратные","Визор"),lang,enabled){onEdit(appearance.copy(glasses=it))}
-        OptionPicker(tr(lang,"Extra","Дополнительно"),appearance.extra,Extra.entries,
-            listOf("None","Freckles","Star mark","Glowing marks"),listOf("Нет","Веснушки","Звёздочка","Светящиеся отметки"),lang,enabled){onEdit(appearance.copy(extra=it))}
+        OptionPicker(tr(lang, TextKey.SKIN_PALETTE),appearance.palette,SkinPalette.entries,
+            listOf(TextKey.SKIN_PEACH, TextKey.SKIN_TAN, TextKey.SKIN_BROWN, TextKey.SKIN_DEEP_BROWN, TextKey.SKIN_OLIVE, TextKey.SKIN_GREEN, TextKey.SKIN_LAVENDER, TextKey.SKIN_METALLIC),lang,enabled){onEdit(appearance.copy(palette=it))}
+        OptionPicker(tr(lang, TextKey.HAIR_STYLE),appearance.hair,Hair.entries,
+            listOf(TextKey.HAIR_STYLE_NONE, TextKey.HAIR_STYLE_SHORT, TextKey.HAIR_STYLE_WAVY, TextKey.HAIR_STYLE_CURLY, TextKey.HAIR_STYLE_LONG, TextKey.HAIR_STYLE_BRAIDS, TextKey.HAIR_STYLE_CREST),lang,enabled){onEdit(appearance.copy(hair=it))}
+        OptionPicker(tr(lang, TextKey.HAIR_COLOR),appearance.hairColor,HairColor.entries,
+            listOf(TextKey.HAIR_COLOR_BLACK, TextKey.HAIR_COLOR_BROWN, TextKey.HAIR_COLOR_BLOND, TextKey.HAIR_COLOR_AUBURN, TextKey.HAIR_COLOR_SILVER, TextKey.HAIR_COLOR_BLUE, TextKey.HAIR_COLOR_PURPLE, TextKey.HAIR_COLOR_GREEN),lang,enabled){onEdit(appearance.copy(hairColor=it))}
+        OptionPicker(tr(lang, TextKey.EYE_COLOR),appearance.eyeColor,EyeColor.entries,
+            listOf(TextKey.EYE_COLOR_BROWN, TextKey.EYE_COLOR_BLUE, TextKey.EYE_COLOR_GREEN, TextKey.EYE_COLOR_GRAY, TextKey.EYE_COLOR_AMBER, TextKey.EYE_COLOR_VIOLET, TextKey.EYE_COLOR_GLOW),lang,enabled){onEdit(appearance.copy(eyeColor=it))}
+        OptionPicker(tr(lang, TextKey.BEARD),appearance.beard,Beard.entries,
+            listOf(TextKey.BEARD_NONE, TextKey.BEARD_STUBBLE, TextKey.BEARD_GOATEE, TextKey.BEARD_FULL),lang,enabled){onEdit(appearance.copy(beard=it))}
+        OptionPicker(tr(lang, TextKey.MOUSTACHE),appearance.moustache,Moustache.entries,
+            listOf(TextKey.MOUSTACHE_NONE, TextKey.MOUSTACHE_SHORT, TextKey.MOUSTACHE_CURLY),lang,enabled){onEdit(appearance.copy(moustache=it))}
+        OptionPicker(tr(lang, TextKey.GLASSES),appearance.glasses,Glasses.entries,
+            listOf(TextKey.GLASSES_NONE, TextKey.GLASSES_ROUND, TextKey.GLASSES_SQUARE, TextKey.GLASSES_VISOR),lang,enabled){onEdit(appearance.copy(glasses=it))}
+        OptionPicker(tr(lang, TextKey.EXTRA),appearance.extra,Extra.entries,
+            listOf(TextKey.EXTRA_NONE, TextKey.EXTRA_FRECKLES, TextKey.EXTRA_STAR_MARK, TextKey.EXTRA_GLOWING_MARKS),lang,enabled){onEdit(appearance.copy(extra=it))}
         OutlinedButton(onClick={geometryOpen=!geometryOpen},enabled=enabled,modifier=Modifier.fillMaxWidth()){
-            Text(if(geometryOpen)tr(lang,"Hide face shape","Скрыть параметры лица") else tr(lang,"Adjust face shape (11 controls)","Настроить черты лица (11 параметров)"))
+            Text(if(geometryOpen)tr(lang, TextKey.HIDE_FACE_SHAPE) else tr(lang, TextKey.ADJUST_FACE_SHAPE_11_CONTROLS))
         }
         if(geometryOpen){
-            Text(tr(lang,"Face shape controls are artistic, not biometric measurements.","Параметры управляют рисунком и не являются биометрическими измерениями."),style=MaterialTheme.typography.bodySmall)
-            ShapeSlider(tr(lang,"Face width","Ширина лица"),g.faceWidth,enabled){onEdit(appearance.copy(geometry=g.copy(faceWidth=it)))}
-            ShapeSlider(tr(lang,"Jaw width","Ширина челюсти"),g.jawWidth,enabled){onEdit(appearance.copy(geometry=g.copy(jawWidth=it)))}
-            ShapeSlider(tr(lang,"Eye spacing","Расстояние между глазами"),g.eyeSpacing,enabled){onEdit(appearance.copy(geometry=g.copy(eyeSpacing=it)))}
-            ShapeSlider(tr(lang,"Eye width","Ширина глаз"),g.eyeWidth,enabled){onEdit(appearance.copy(geometry=g.copy(eyeWidth=it)))}
-            ShapeSlider(tr(lang,"Eye opening","Раскрытие глаз"),g.eyeOpening,enabled){onEdit(appearance.copy(geometry=g.copy(eyeOpening=it)))}
-            ShapeSlider(tr(lang,"Nose width","Ширина носа"),g.noseWidth,enabled){onEdit(appearance.copy(geometry=g.copy(noseWidth=it)))}
-            ShapeSlider(tr(lang,"Nose length","Длина носа"),g.noseLength,enabled){onEdit(appearance.copy(geometry=g.copy(noseLength=it)))}
-            ShapeSlider(tr(lang,"Mouth width","Ширина рта"),g.mouthWidth,enabled){onEdit(appearance.copy(geometry=g.copy(mouthWidth=it)))}
-            ShapeSlider(tr(lang,"Lip fullness","Полнота губ"),g.lipFullness,enabled){onEdit(appearance.copy(geometry=g.copy(lipFullness=it)))}
-            ShapeSlider(tr(lang,"Brow height","Высота бровей"),g.browHeight,enabled){onEdit(appearance.copy(geometry=g.copy(browHeight=it)))}
-            ShapeSlider(tr(lang,"Brow tilt","Изгиб бровей"),g.browTilt,enabled){onEdit(appearance.copy(geometry=g.copy(browTilt=it)))}
+            Text(tr(lang, TextKey.FACE_SHAPE_CONTROLS_ARE_ARTISTIC_NOT_BIOMETRIC_MEASUREM),style=MaterialTheme.typography.bodySmall)
+            ShapeSlider(tr(lang, TextKey.FACE_WIDTH),g.faceWidth,enabled){onEdit(appearance.copy(geometry=g.copy(faceWidth=it)))}
+            ShapeSlider(tr(lang, TextKey.JAW_WIDTH),g.jawWidth,enabled){onEdit(appearance.copy(geometry=g.copy(jawWidth=it)))}
+            ShapeSlider(tr(lang, TextKey.EYE_SPACING),g.eyeSpacing,enabled){onEdit(appearance.copy(geometry=g.copy(eyeSpacing=it)))}
+            ShapeSlider(tr(lang, TextKey.EYE_WIDTH),g.eyeWidth,enabled){onEdit(appearance.copy(geometry=g.copy(eyeWidth=it)))}
+            ShapeSlider(tr(lang, TextKey.EYE_OPENING),g.eyeOpening,enabled){onEdit(appearance.copy(geometry=g.copy(eyeOpening=it)))}
+            ShapeSlider(tr(lang, TextKey.NOSE_WIDTH),g.noseWidth,enabled){onEdit(appearance.copy(geometry=g.copy(noseWidth=it)))}
+            ShapeSlider(tr(lang, TextKey.NOSE_LENGTH),g.noseLength,enabled){onEdit(appearance.copy(geometry=g.copy(noseLength=it)))}
+            ShapeSlider(tr(lang, TextKey.MOUTH_WIDTH),g.mouthWidth,enabled){onEdit(appearance.copy(geometry=g.copy(mouthWidth=it)))}
+            ShapeSlider(tr(lang, TextKey.LIP_FULLNESS),g.lipFullness,enabled){onEdit(appearance.copy(geometry=g.copy(lipFullness=it)))}
+            ShapeSlider(tr(lang, TextKey.BROW_HEIGHT),g.browHeight,enabled){onEdit(appearance.copy(geometry=g.copy(browHeight=it)))}
+            ShapeSlider(tr(lang, TextKey.BROW_TILT),g.browTilt,enabled){onEdit(appearance.copy(geometry=g.copy(browTilt=it)))}
         }
-        TextButton(onClick={onEdit(Appearance());status=""},enabled=enabled){Text(tr(lang,"Reset appearance","Сбросить внешность"))}
+        TextButton(onClick={onEdit(Appearance());status=""},enabled=enabled){Text(tr(lang, TextKey.RESET_APPEARANCE))}
         if(isTest) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                Column(Modifier.weight(1f)){Text(tr(lang,"Remember for future tests","Запомнить для будущих тестов"));Text(tr(lang,"Only the editable settings","Только параметры внешности"),style=MaterialTheme.typography.bodySmall)}
+                Column(Modifier.weight(1f)){Text(tr(lang, TextKey.REMEMBER_FOR_FUTURE_TESTS));Text(tr(lang, TextKey.ONLY_THE_EDITABLE_SETTINGS),style=MaterialTheme.typography.bodySmall)}
                 Switch(checked=rememberProfile,onCheckedChange={rememberProfile=it},enabled=enabled)
             }
         }
@@ -179,13 +176,13 @@ internal fun AvatarStudio(
             Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center){
                 AvatarImage(AvatarScenes.create(previewWorldId,previewCharacterId,appearance),
                     Modifier.size(previewSize).clip(RoundedCornerShape(24.dp)),
-                    tr(lang,"Avatar preview","Предпросмотр аватара"))
+                    tr(lang, TextKey.AVATAR_PREVIEW))
             }
-            Text(tr(lang,"Preview · Costume depends on quiz result","Предпросмотр · Костюм зависит от результата"),
+            Text(tr(lang, TextKey.PREVIEW_COSTUME_DEPENDS_ON_QUIZ_RESULT),
                 style=MaterialTheme.typography.labelSmall)
         }
         Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("Avatar Studio",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+            Text(tr(lang, TextKey.AVATAR_STUDIO),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             if(cameraOpen) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                     SelfieCamera(lang,onPhoto={bitmap:Bitmap->
@@ -203,14 +200,14 @@ internal fun AvatarStudio(
                     previewContent()
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){editor()}
                 }
-                if(saveError)Text(tr(lang,"Could not save your choice. Please retry.","Не удалось сохранить выбор. Попробуй снова."),color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+                if(saveError)Text(tr(lang, TextKey.COULD_NOT_SAVE_YOUR_CHOICE_PLEASE_RETRY),color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
                 HorizontalDivider()
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     OutlinedButton(onClick={if(isTest)onContinue(false,false) else onCancel()},enabled=enabled,modifier=Modifier.weight(1f)) {
-                        Text(if(isTest)tr(lang,"Original card","Обычная карточка") else tr(lang,"Cancel","Отмена"))
+                        Text(if(isTest)tr(lang, TextKey.ORIGINAL_CARD) else tr(lang, TextKey.CANCEL))
                     }
                     Button(onClick={onContinue(true,rememberProfile)},enabled=enabled,modifier=Modifier.weight(1f)){
-                        Text(if(isTest)tr(lang,"Start with avatar","Начать с аватаром") else tr(lang,"Save appearance","Сохранить"))
+                        Text(if(isTest)tr(lang, TextKey.START_WITH_AVATAR) else tr(lang, TextKey.SAVE_APPEARANCE))
                     }
                 }
             }
@@ -219,9 +216,10 @@ internal fun AvatarStudio(
 }
 
 @Composable
-private fun <T> OptionPicker(label:String,value:T,values:List<T>,en:List<String>,ru:List<String>,lang:String,enabled:Boolean,onChange:(T)->Unit){
+private fun <T> OptionPicker(label:String,value:T,values:List<T>,keys:List<TextKey>,lang:String,enabled:Boolean,onChange:(T)->Unit){
     var open by remember{mutableStateOf(false)}
-    val names=if(lang=="ru")ru else en
+    require(keys.size == values.size)
+    val names=keys.map { tr(lang,it) }
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
         Text(label,Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium)
         Box(Modifier.weight(1.15f)){

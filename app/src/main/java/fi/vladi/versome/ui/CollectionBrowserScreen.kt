@@ -1,5 +1,8 @@
 package fi.vladi.versome.ui
 
+import fi.vladi.versome.i18n.TextKey
+import fi.vladi.versome.i18n.tr
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -36,40 +39,40 @@ internal fun CollectionBrowserScreen(catalog: Catalog, results: List<ResultRow>,
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(CollectionMode.OPENED to tr(lang,"Opened","Открытые"),
-                CollectionMode.ALL to tr(lang,"All","Все"),
-                CollectionMode.FAVORITES to tr(lang,"Favorites","Избранные")).forEach { (key,label) ->
+            listOf(CollectionMode.OPENED to tr(lang, TextKey.OPENED),
+                CollectionMode.ALL to tr(lang, TextKey.ALL),
+                CollectionMode.FAVORITES to tr(lang, TextKey.FAVORITES)).forEach { (key,label) ->
                 FilterChip(selected = mode == key.name, onClick = { mode = key.name; page = 0 },
                     label = { Text(label, maxLines = 1) })
             }
         }
         OutlinedTextField(query,{ query = it.take(100); page = 0 }, singleLine = true,
-            label = { Text(tr(lang,"Search opened characters","Поиск открытых персонажей")) },
+            label = { Text(tr(lang, TextKey.SEARCH_OPENED_CHARACTERS)) },
             modifier = Modifier.fillMaxWidth(), trailingIcon = {
                 if(query.isNotEmpty()) TextButton(onClick = { query = ""; page = 0 }) { Text("×") }
             })
-        ChoiceMenu(tr(lang,"Universe","Вселенная"),world,listOf("" to tr(lang,"All worlds","Все вселенные")) +
+        ChoiceMenu(tr(lang, TextKey.UNIVERSE),world,listOf("" to tr(lang, TextKey.ALL_WORLDS)) +
             catalog.universes.map { it.id to it.title.inLanguage(lang) },Modifier.fillMaxWidth()) { world = it; page = 0 }
         Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChoiceMenu(tr(lang,"Rarity","Редкость"),rarityFilter,
-                listOf("" to tr(lang,"Any","Любая")) + listOf("legendary","epic","rare","common").map { it to rarity(lang,it) },
+            ChoiceMenu(tr(lang, TextKey.RARITY),rarityFilter,
+                listOf("" to tr(lang, TextKey.ANY)) + listOf("legendary","epic","rare","common").map { it to rarity(lang,it) },
                 Modifier.weight(1f)) { rarityFilter = it; page = 0 }
-            ChoiceMenu(tr(lang,"Sort","Сортировка"),order,listOf(
-                CollectionOrder.RECENT.name to tr(lang,"Recent","Недавние"),
-                CollectionOrder.NAME.name to tr(lang,"Name","Имя"),
-                CollectionOrder.RARITY.name to tr(lang,"Rarity","Редкость")
+            ChoiceMenu(tr(lang, TextKey.SORT),order,listOf(
+                CollectionOrder.RECENT.name to tr(lang, TextKey.RECENT),
+                CollectionOrder.NAME.name to tr(lang, TextKey.NAME),
+                CollectionOrder.RARITY.name to tr(lang, TextKey.RARITY)
             ),Modifier.weight(1f)) { order = it; page = 0 }
         }
         Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically) {
-            Text(tr(lang,"Found: ${filtered.size}","Найдено: ${filtered.size}"),Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium)
+            Text(tr(lang, TextKey.FOUND, filtered.size),Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium)
             if(world.isNotBlank() || rarityFilter.isNotBlank() || query.isNotBlank())
-                TextButton(onClick={world="";rarityFilter="";query="";page=0}) { Text(tr(lang,"Clear filters","Сбросить фильтры")) }
+                TextButton(onClick={world="";rarityFilter="";query="";page=0}) { Text(tr(lang, TextKey.CLEAR_FILTERS)) }
         }
         val count = ((filtered.size + 23)/24).coerceAtLeast(1)
         val current = page.coerceIn(0,count-1)
         if(filtered.isEmpty()) Text(if(entries.none{it.opened})
-            tr(lang,"Complete your first test to get a card.","Пройди первый тест, чтобы получить карточку.")
-            else tr(lang,"No cards match these filters.","Нет карточек, соответствующих фильтрам."))
+            tr(lang, TextKey.COMPLETE_YOUR_FIRST_TEST_TO_GET_A_CARD)
+            else tr(lang, TextKey.NO_CARDS_MATCH_THESE_FILTERS))
         Pagination(current,count,lang){page=it}
         filtered.drop(current*24).take(24).forEach { entry ->
             val row=entry.latest
@@ -82,7 +85,7 @@ internal fun CollectionBrowserScreen(catalog: Catalog, results: List<ResultRow>,
                             Text(entry.character.name,fontWeight=FontWeight.Bold)
                             Text(entry.universe.title.inLanguage(lang),style=MaterialTheme.typography.bodySmall)
                             Text(rarity(lang,entry.character.rarity),color=MaterialTheme.colorScheme.primary)
-                            Text(tr(lang,"Discovered: ${entry.visits}×","Открытий: ${entry.visits}"),style=MaterialTheme.typography.labelSmall)
+                            Text(tr(lang, TextKey.DISCOVERED, entry.visits),style=MaterialTheme.typography.labelSmall)
                         }
                         FavoriteButton(entry.favorite,busy,lang){toggleFavorite(entry.character.id)}
                     }
@@ -95,7 +98,7 @@ internal fun CollectionBrowserScreen(catalog: Catalog, results: List<ResultRow>,
                         horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.size(64.dp),contentAlignment=Alignment.Center){Text("🔒",fontSize=28.sp)}
                         Column(Modifier.weight(1f)) {
-                            Text(tr(lang,"Undiscovered character","Неоткрытый персонаж"),fontWeight=FontWeight.Bold)
+                            Text(tr(lang, TextKey.UNDISCOVERED_CHARACTER),fontWeight=FontWeight.Bold)
                             Text(entry.universe.title.inLanguage(lang),style=MaterialTheme.typography.bodySmall)
                             Text(rarity(lang,entry.character.rarity),style=MaterialTheme.typography.labelMedium)
                         }
@@ -110,8 +113,8 @@ internal fun CollectionBrowserScreen(catalog: Catalog, results: List<ResultRow>,
 
 @Composable
 internal fun FavoriteButton(favorite: Boolean,busy: Boolean,lang: String,onToggle: () -> Unit) {
-    val label = if(favorite) tr(lang,"Remove from favorites","Убрать из избранного")
-        else tr(lang,"Add to favorites","В избранное")
+    val label = if(favorite) tr(lang, TextKey.REMOVE_FROM_FAVORITES)
+        else tr(lang, TextKey.ADD_TO_FAVORITES)
     IconButton(onClick=onToggle,enabled=!busy) {
         Text(if(favorite) "★" else "☆",fontSize=27.sp,
             color=if(favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -125,15 +128,15 @@ internal fun HistoryBrowser(catalog: Catalog, results: List<ResultRow>, lang: St
     var world by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(0) }
     val filtered=remember(catalog,results,world,query,lang){CollectionBrowser.history(catalog,results,world.ifBlank{null},query,lang)}
-    OutlinedTextField(query,{query=it.take(100);page=0},label={Text(tr(lang,"Search history","Поиск по истории"))},
+    OutlinedTextField(query,{query=it.take(100);page=0},label={Text(tr(lang, TextKey.SEARCH_HISTORY))},
         modifier=Modifier.fillMaxWidth(),singleLine=true,trailingIcon={if(query.isNotBlank())TextButton(onClick={query="";page=0}){Text("×")}})
-    ChoiceMenu(tr(lang,"Universe","Вселенная"),world,listOf("" to tr(lang,"All worlds","Все вселенные"))+
+    ChoiceMenu(tr(lang, TextKey.UNIVERSE),world,listOf("" to tr(lang, TextKey.ALL_WORLDS))+
         catalog.universes.map{it.id to it.title.inLanguage(lang)},Modifier.fillMaxWidth()){world=it;page=0}
-    Text(tr(lang,"Results: ${filtered.size}","Результатов: ${filtered.size}"),style=MaterialTheme.typography.bodyMedium)
+    Text(tr(lang, TextKey.RESULTS, filtered.size),style=MaterialTheme.typography.bodyMedium)
     val pages=((filtered.size+29)/30).coerceAtLeast(1)
     val current=page.coerceIn(0,pages-1)
     Pagination(current,pages,lang){page=it}
-    if(filtered.isEmpty())Text(tr(lang,"No matching results.","Нет подходящих результатов."))
+    if(filtered.isEmpty())Text(tr(lang, TextKey.NO_MATCHING_RESULTS))
     val format=remember(lang){DateFormat.getDateTimeInstance(DateFormat.MEDIUM,DateFormat.SHORT,Locale.forLanguageTag(lang))}
     filtered.drop(current*30).take(30).forEach{row->
         val character=catalog.character(row.characterId) ?: return@forEach
@@ -146,7 +149,7 @@ internal fun HistoryBrowser(catalog: Catalog, results: List<ResultRow>, lang: St
                     Text(catalog.universe(row.universeId).title.inLanguage(lang),style=MaterialTheme.typography.bodySmall)
                     Text(rarity(lang,character.rarity),color=MaterialTheme.colorScheme.primary)
                     Text(format.format(Date(row.createdAt)),style=MaterialTheme.typography.labelSmall)
-                    if(row.avatarScene()!=null)Text(tr(lang,"Personal avatar","Персональный аватар"),style=MaterialTheme.typography.labelSmall)
+                    if(row.avatarScene()!=null)Text(tr(lang, TextKey.PERSONAL_AVATAR),style=MaterialTheme.typography.labelSmall)
                 }
                 Text("›",fontSize=24.sp)
             }
@@ -174,9 +177,9 @@ private fun ChoiceMenu(label:String,selected:String,choices:List<Pair<String,Str
 @Composable
 private fun Pagination(page:Int,pages:Int,lang:String,select:(Int)->Unit){
     if(pages>1) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
-        TextButton(onClick={select(page-1)},enabled=page>0){Text(tr(lang,"Previous","Назад"))}
+        TextButton(onClick={select(page-1)},enabled=page>0){Text(tr(lang, TextKey.PREVIOUS))}
         Text("${page+1} / $pages",style=MaterialTheme.typography.bodyMedium)
-        TextButton(onClick={select(page+1)},enabled=page+1<pages){Text(tr(lang,"Next","Далее"))}
+        TextButton(onClick={select(page+1)},enabled=page+1<pages){Text(tr(lang, TextKey.NEXT))}
     }
 }
 private fun Modifier.favoriteDescription(label:String):Modifier = this.semantics { contentDescription = label }

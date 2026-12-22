@@ -1,13 +1,15 @@
 package fi.vladi.versome.game
 
+import fi.vladi.versome.i18n.TextKey
+
 import java.time.LocalDate
 import kotlin.math.abs
 import fi.vladi.versome.data.ResultRow
 
 data class DailyCharacter(val universe: Universe, val character: Character)
 data class CollectionProgress(val universe: Universe, val collected: Int)
-data class Achievement(val id: String, val title: LocalText, val description: LocalText, val unlocked: Boolean)
-data class Pairing(val score: Int, val story: LocalText)
+data class Achievement(val id: String, val title: TextKey, val description: TextKey, val unlocked: Boolean)
+data class Pairing(val score: Int, val story: TextKey)
 
 object CollectionFeatures {
     fun daily(catalog: Catalog, date: LocalDate): DailyCharacter? {
@@ -25,17 +27,17 @@ object CollectionFeatures {
     fun achievements(catalog: Catalog, results: List<ResultRow>): List<Achievement> {
         val cards = unlocked(catalog,results)
         val progress = progress(catalog,results)
-        fun badge(id: String, en: String, ru: String, detailEn: String, detailRu: String, unlocked: Boolean) =
-            Achievement(id, LocalText(en,ru), LocalText(detailEn,detailRu), unlocked)
+        fun badge(id: String, title: TextKey, description: TextKey, unlocked: Boolean) =
+            Achievement(id, title, description, unlocked)
         return listOf(
-            badge("first", "First portal", "Первый портал", "Complete one test.", "Пройди один тест.", results.isNotEmpty()),
-            badge("trio", "Three selves", "Три версии себя", "Collect three different characters.", "Собери трёх разных персонажей.", cards.size >= 3),
-            badge("five_tests", "Portal regular", "Завсегдатай портала", "Complete five tests.", "Пройди пять тестов.", results.size >= 5),
-            badge("rare", "Rare encounter", "Редкая встреча", "Discover a rare character.", "Открой редкого персонажа.", cards.any { it.rarity == "rare" }),
-            badge("epic", "Epic expedition", "Эпическая экспедиция", "Discover an epic character.", "Открой эпического персонажа.", cards.any { it.rarity == "epic" }),
-            badge("legend", "Living legend", "Живая легенда", "Discover a legendary character.", "Открой легендарного персонажа.", cards.any { it.rarity == "legendary" }),
-            badge("set", "Completed world", "Собранная вселенная", "Collect every card in one world.", "Собери все карточки одной вселенной.", progress.any { it.universe.characters.isNotEmpty() && it.collected == it.universe.characters.size }),
-            badge("traveler", "Multiverse traveler", "Путешественник мультивселенной", "Collect cards in every available world.", "Собери карточки каждой доступной вселенной.", progress.isNotEmpty() && progress.all { it.collected > 0 })
+            badge("first", TextKey.ACH_FIRST_TITLE, TextKey.ACH_FIRST_DETAIL, results.isNotEmpty()),
+            badge("trio", TextKey.ACH_TRIO_TITLE, TextKey.ACH_TRIO_DETAIL, cards.size >= 3),
+            badge("five_tests", TextKey.ACH_FIVE_TESTS_TITLE, TextKey.ACH_FIVE_TESTS_DETAIL, results.size >= 5),
+            badge("rare", TextKey.ACH_RARE_TITLE, TextKey.ACH_RARE_DETAIL, cards.any { it.rarity == "rare" }),
+            badge("epic", TextKey.ACH_EPIC_TITLE, TextKey.ACH_EPIC_DETAIL, cards.any { it.rarity == "epic" }),
+            badge("legend", TextKey.ACH_LEGEND_TITLE, TextKey.ACH_LEGEND_DETAIL, cards.any { it.rarity == "legendary" }),
+            badge("set", TextKey.ACH_SET_TITLE, TextKey.ACH_SET_DETAIL, progress.any { it.universe.characters.isNotEmpty() && it.collected == it.universe.characters.size }),
+            badge("traveler", TextKey.ACH_TRAVELER_TITLE, TextKey.ACH_TRAVELER_DETAIL, progress.isNotEmpty() && progress.all { it.collected > 0 })
         )
     }
 
@@ -45,14 +47,10 @@ object CollectionFeatures {
         val averageDifference = a.traits.zip(b.traits).sumOf { (x,y) -> abs(x-y) } / 6
         val score = (100-averageDifference).coerceIn(0,100)
         val story = when {
-            score >= 80 -> LocalText("They would plan a galactic road trip and agree on almost everything — except who gets the window seat.",
-                "Они отлично спланируют галактическое путешествие и согласятся почти во всём — кроме места у окна.")
-            score >= 60 -> LocalText("One brings the map, the other brings snacks. The destination is still under negotiation.",
-                "Один берёт карту, второй — закуски. Куда лететь, они ещё обсуждают.")
-            score >= 40 -> LocalText("Their spaceship has two steering wheels. Somehow, they both arrive at the same place.",
-                "У их корабля два руля. Каким-то чудом оба прибывают в одно место.")
-            else -> LocalText("One opens a portal, the other closes it. Together they accidentally invent a revolving door.",
-                "Один открывает портал, другой — закрывает. Вместе они случайно изобретают вращающуюся дверь.")
+            score >= 80 -> TextKey.PAIRING_STORY_1
+            score >= 60 -> TextKey.PAIRING_STORY_2
+            score >= 40 -> TextKey.PAIRING_STORY_3
+            else -> TextKey.PAIRING_STORY_4
         }
         return Pairing(score,story)
     }

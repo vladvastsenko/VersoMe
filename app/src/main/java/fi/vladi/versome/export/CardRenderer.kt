@@ -1,5 +1,8 @@
 package fi.vladi.versome.export
 
+import fi.vladi.versome.i18n.TextKey
+import fi.vladi.versome.i18n.tr
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -16,6 +19,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import fi.vladi.versome.game.Character
+import fi.vladi.versome.game.Languages
 import fi.vladi.versome.avatar.AvatarScene
 import fi.vladi.versome.avatar.AvatarRenderer
 
@@ -31,7 +35,7 @@ object CardRenderer {
     private val muted = Color.rgb(211, 205, 235)
     private val navy = Color.rgb(24, 21, 46)
     private val paint get() = Paint(Paint.ANTI_ALIAS_FLAG)
-    private fun tr(lang: String, en: String, ru: String) = if (lang == "ru") ru else en
+
 
     private data class Step(val size: Float, val draw: (Canvas, Float) -> Unit)
     private class Plan {
@@ -69,20 +73,20 @@ object CardRenderer {
         else -> Color.rgb(184, 186, 203)
     }
     private fun rarity(value: String, lang: String) = when (value) {
-        "rare" -> tr(lang, "RARE", "РЕДКИЙ")
-        "epic" -> tr(lang, "EPIC", "ЭПИЧЕСКИЙ")
-        "legendary" -> tr(lang, "LEGENDARY", "ЛЕГЕНДАРНЫЙ")
-        else -> tr(lang, "COMMON", "ОБЫЧНЫЙ")
+        "rare" -> tr(lang, TextKey.RARE)
+        "epic" -> tr(lang, TextKey.EPIC)
+        "legendary" -> tr(lang, TextKey.LEGENDARY)
+        else -> tr(lang, TextKey.COMMON)
     }
     private fun labels(lang: String) = listOf(
-        tr(lang, "Curiosity","Любопытство"), tr(lang,"Courage","Смелость"),
-        tr(lang,"Ingenuity","Изобретательность"), tr(lang,"Diplomacy","Дипломатичность"),
-        tr(lang,"Independence","Независимость"), tr(lang,"Chaos","Хаос")
+        tr(lang, TextKey.CURIOSITY), tr(lang, TextKey.COURAGE),
+        tr(lang, TextKey.INGENUITY), tr(lang, TextKey.DIPLOMACY),
+        tr(lang, TextKey.INDEPENDENCE), tr(lang, TextKey.CHAOS)
     )
 
     fun render(context: Context, request: CardRequest): Bitmap {
         val character = request.character
-        val lang = request.language
+        val lang = Languages.availableOrEnglish(request.language)
         val color = rarityColor(character.rarity)
         val full = request.format == CardFormat.FULL
         val story = request.format == CardFormat.STORY
@@ -94,7 +98,7 @@ object CardRenderer {
         try {
             val plan = Plan()
             plan.text("VersoMe", 62f, white, bold = true, center = true, after = 4f)
-            plan.text("Discover your other selves.", 30f, color, center = true, after = 22f)
+            plan.text(tr(lang, TextKey.SLOGAN), 30f, color, center = true, after = 22f)
             val imageSize = if (story || full) 790f else 600f
             plan.add(imageSize + 26f) { canvas, y ->
                 val x = (WIDTH - imageSize) / 2f
@@ -109,24 +113,24 @@ object CardRenderer {
             plan.text(character.name, 67f, white, bold = true, center = true, lines = if (full) null else 2, after = 6f)
             plan.text(rarity(character.rarity, lang), 34f, color, bold = true, center = true, after = 8f)
             if (request.name.isNotBlank()) {
-                plan.text(tr(lang, "Alternate self of ${request.name}", "Альтернативное я: ${request.name}"),
+                plan.text(tr(lang, TextKey.ALTERNATE_SELF_OF, request.name),
                     32f, muted, center = true, lines = 2, after = 12f)
             }
             fun field(label: String, value: String, lines: Int? = null) {
                 plan.text(label, 27f, color, bold = true, after = 4f)
                 plan.text(value, 34f, white, lines = lines, after = 16f)
             }
-            field(tr(lang, "Type", "Тип"), character.type.inLanguage(lang), if (full) null else 2)
-            if (full || story) field(tr(lang, "Origin", "Происхождение"), character.origin.inLanguage(lang), if (full) null else 2)
-            if (full) field(tr(lang,"Biography","Биография"), character.biography.inLanguage(lang))
-            if (full || story) field(tr(lang,"Power","Суперспособность"), character.power.inLanguage(lang), if (full) null else 2)
+            field(tr(lang, TextKey.TYPE), character.type.inLanguage(lang), if (full) null else 2)
+            if (full || story) field(tr(lang, TextKey.ORIGIN), character.origin.inLanguage(lang), if (full) null else 2)
+            if (full) field(tr(lang, TextKey.BIOGRAPHY), character.biography.inLanguage(lang))
+            if (full || story) field(tr(lang, TextKey.POWER), character.power.inLanguage(lang), if (full) null else 2)
             if (full) {
-                field(tr(lang,"Strength","Сильная сторона"), character.strength.inLanguage(lang))
-                field(tr(lang,"Weakness","Слабая сторона"), character.weakness.inLanguage(lang))
+                field(tr(lang, TextKey.STRENGTH), character.strength.inLanguage(lang))
+                field(tr(lang, TextKey.WEAKNESS), character.weakness.inLanguage(lang))
             }
-            field(tr(lang,"Mission","Миссия"), character.mission.inLanguage(lang), if (full) null else 3)
+            field(tr(lang, TextKey.MISSION), character.mission.inLanguage(lang), if (full) null else 3)
             if (full || story) {
-                plan.text(tr(lang, "Game statistics", "Игровые характеристики"), 30f, color, bold = true, after = 10f)
+                plan.text(tr(lang, TextKey.GAME_STATISTICS), 30f, color, bold = true, after = 10f)
                 character.traits.forEachIndexed { index, value ->
                     plan.add(46f) { canvas, y ->
                         val label = labels(lang)[index]
@@ -141,7 +145,7 @@ object CardRenderer {
                 }
             }
             plan.space(12f)
-            plan.text(tr(lang, "Fictional entertainment only", "Только развлечение. Персонаж вымышлен."), 24f, muted, center = true, lines = 2, after = 10f)
+            plan.text(tr(lang, TextKey.FICTIONAL_ENTERTAINMENT_ONLY), 24f, muted, center = true, lines = 2, after = 10f)
             plan.text("vladi.fi/versome", 28f, color, bold = true, center = true)
             val height = when(request.format) {
                 CardFormat.SOCIAL -> 1350

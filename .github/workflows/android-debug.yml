@@ -22,8 +22,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Validate bundled catalog
-        run: python3 scripts/validate_catalog.py
+      - name: Validate bundled catalog and translations
+        run: |
+          python3 scripts/validate_catalog.py
+          python3 scripts/validate_localization.py
       - name: Unit tests and debug APK
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
       - uses: actions/upload-artifact@v4

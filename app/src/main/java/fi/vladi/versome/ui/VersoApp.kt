@@ -1,5 +1,8 @@
 package fi.vladi.versome.ui
 
+import fi.vladi.versome.i18n.TextKey
+import fi.vladi.versome.i18n.tr
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
@@ -48,12 +51,12 @@ private val dark = darkColorScheme(primary = Color(0xFFC4AEFF), secondary = Cyan
 private val light = lightColorScheme(primary = Color(0xFF6543BD), secondary = Color(0xFF006B75),
     background = Color(0xFFF8F5FF), surface = Color.White, surfaceVariant = Color(0xFFEDE7FA))
 private fun accent(value: String) = runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(Violet)
-internal fun tr(lang: String, en: String, ru: String) = if (lang == "ru") ru else en
+
 internal fun rarity(lang: String, value: String): String = when (value) {
-    "rare" -> tr(lang, "Rare", "Редкий")
-    "epic" -> tr(lang, "Epic", "Эпический")
-    "legendary" -> tr(lang, "Legendary", "Легендарный")
-    else -> tr(lang, "Common", "Обычный")
+    "rare" -> tr(lang, TextKey.RARE_2)
+    "epic" -> tr(lang, TextKey.EPIC_2)
+    "legendary" -> tr(lang, TextKey.LEGENDARY_2)
+    else -> tr(lang, TextKey.COMMON_2)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,7 +82,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Image(painterResource(R.drawable.versome_icon), null, Modifier.size(112.dp))
                     Text("VersoMe", color = Color.White, fontWeight = FontWeight.Black, fontSize = 39.sp)
-                    Text("Discover your other selves.", color = Cyan)
+                    Text(tr(lang, TextKey.SLOGAN), color = Cyan)
                     Text(greeting(lang, settings.name), color = Color.White)
                 }
             }
@@ -111,10 +114,10 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                             }
                             NavigationBar {
                                 listOf(
-                                    Triple(Page.HOME, "⌂", tr(lang,"Home","Главная")),
-                                    Triple(Page.UNIVERSES,"✦",tr(lang,"Worlds","Вселенные")),
-                                    Triple(Page.COLLECTION,"▧",tr(lang,"Collection","Коллекция")),
-                                    Triple(Page.HISTORY,"◷",tr(lang,"History","История"))
+                                    Triple(Page.HOME, "⌂", tr(lang, TextKey.HOME)),
+                                    Triple(Page.UNIVERSES,"✦",tr(lang, TextKey.WORLDS)),
+                                    Triple(Page.COLLECTION,"▧",tr(lang, TextKey.COLLECTION)),
+                                    Triple(Page.HISTORY,"◷",tr(lang, TextKey.HISTORY))
                                 ).forEach { (page, icon, label) ->
                                     NavigationBarItem(selected = state.page == page, onClick = { vm.navigate(page) },
                                         icon = { Text(icon, fontSize = 24.sp) }, label = { Text(label, maxLines = 1) },
@@ -139,38 +142,38 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                         if (!online && state.page != Page.QUIZ && state.page != Page.RESULT) {
                             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(tr(lang,"Internet required for new tests. Saved cards remain available.","Для новых тестов нужен интернет. Сохранённые карточки доступны."), Modifier.weight(1f))
-                                    TextButton(onClick = vm::retryNetwork) { Text(tr(lang,"Retry","Повторить")) }
+                                    Text(tr(lang, TextKey.INTERNET_REQUIRED_FOR_NEW_TESTS_SAVED_CARDS_REMAIN_AVAI), Modifier.weight(1f))
+                                    TextButton(onClick = vm::retryNetwork) { Text(tr(lang, TextKey.RETRY)) }
                                 }
                             }
                         }
-                        if (state.error != null) Text(tr(lang, "Could not save or restore the test. Please try again.", "Не удалось сохранить или восстановить тест. Попробуйте снова."), color = MaterialTheme.colorScheme.error)
+                        if (state.error != null) Text(tr(lang, TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
                         when (state.page) {
                             Page.HOME -> {
                                 Text(greeting(lang, settings.name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                                 Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF402677), Color(0xFF225D81))), RoundedCornerShape(24.dp)).padding(24.dp)) {
                                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Text(tr(lang,"Who are you in another universe?","Кто ты в другой вселенной?"), fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
-                                        Text("Discover your other selves.", color = Color(0xFFDCE0FF))
-                                        Button(onClick = { vm.navigate(Page.UNIVERSES) }, enabled = !state.busy) { Text(tr(lang,"Choose a universe","Выбрать вселенную")) }
+                                        Text(tr(lang, TextKey.WHO_ARE_YOU_IN_ANOTHER_UNIVERSE), fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
+                                        Text(tr(lang, TextKey.SLOGAN), color = Color(0xFFDCE0FF))
+                                        Button(onClick = { vm.navigate(Page.UNIVERSES) }, enabled = !state.busy) { Text(tr(lang, TextKey.CHOOSE_A_UNIVERSE)) }
                                     }
                                 }
                                 if (state.session != null) {
-                                    Button(onClick = vm::resume, modifier = Modifier.fillMaxWidth(), enabled = !state.busy) { Text(tr(lang,"Resume test","Продолжить тест")) }
+                                    Button(onClick = vm::resume, modifier = Modifier.fillMaxWidth(), enabled = !state.busy) { Text(tr(lang, TextKey.RESUME_TEST)) }
                                 }
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    MenuTile("✧", tr(lang,"Random test","Случайный тест"), Modifier.weight(1f), !state.busy, vm::random)
-                                    MenuTile("▧", tr(lang,"My collection","Моя коллекция"), Modifier.weight(1f), !state.busy) { vm.navigate(Page.COLLECTION) }
+                                    MenuTile("✧", tr(lang, TextKey.RANDOM_TEST), Modifier.weight(1f), !state.busy, vm::random)
+                                    MenuTile("▧", tr(lang, TextKey.MY_COLLECTION), Modifier.weight(1f), !state.busy) { vm.navigate(Page.COLLECTION) }
                                 }
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    MenuTile("◈", tr(lang,"Compare characters","Сравнить персонажей"), Modifier.weight(1f), !state.busy) { vm.navigate(Page.COMPARE) }
-                                    MenuTile("🏆", tr(lang,"Achievements","Достижения"), Modifier.weight(1f), !state.busy) { vm.navigate(Page.ACHIEVEMENTS) }
+                                    MenuTile("◈", tr(lang, TextKey.COMPARE_CHARACTERS_2), Modifier.weight(1f), !state.busy) { vm.navigate(Page.COMPARE) }
+                                    MenuTile("🏆", tr(lang, TextKey.ACHIEVEMENTS), Modifier.weight(1f), !state.busy) { vm.navigate(Page.ACHIEVEMENTS) }
                                 }
                                 Card(onClick = vm::openAvatarStudio, enabled = !state.busy,
                                     colors = CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.primaryContainer)) {
                                     Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
                                         Text("✧",fontSize=34.sp)
-                                        Column(Modifier.weight(1f)){Text("Avatar Studio",fontWeight=FontWeight.Bold);Text(tr(lang,"Create or edit your appearance","Создай или измени внешность"),style=MaterialTheme.typography.bodyMedium)}
+                                        Column(Modifier.weight(1f)){Text(tr(lang, TextKey.AVATAR_STUDIO),fontWeight=FontWeight.Bold);Text(tr(lang, TextKey.CREATE_OR_EDIT_YOUR_APPEARANCE),style=MaterialTheme.typography.bodyMedium)}
                                         Text("›",fontSize=26.sp)
                                     }
                                 }
@@ -179,15 +182,15 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 }
                                 val total = vm.catalog.universes.sumOf { it.characters.size }
                                 val collected = results.map { it.characterId }.distinct().size
-                                Text(tr(lang, "Collection: $collected / $total", "Коллекция: $collected / $total"), fontWeight = FontWeight.Bold)
+                                Text(tr(lang, TextKey.COLLECTION_2, collected, total), fontWeight = FontWeight.Bold)
                                 LinearProgressIndicator(progress = { collected.toFloat() / total.coerceAtLeast(1) }, modifier = Modifier.fillMaxWidth())
-                                Text(tr(lang,"Fictional entertainment only. Not a psychological test.","Только развлечение. Не психологический тест."), style = MaterialTheme.typography.bodySmall)
+                                Text(tr(lang, TextKey.FICTIONAL_ENTERTAINMENT_ONLY_NOT_A_PSYCHOLOGICAL_TEST), style = MaterialTheme.typography.bodySmall)
                             }
                             Page.UNIVERSES -> {
-                                Text(tr(lang,"Choose your universe","Выбери свою вселенную"), style = MaterialTheme.typography.headlineSmall)
+                                Text(tr(lang, TextKey.CHOOSE_YOUR_UNIVERSE), style = MaterialTheme.typography.headlineSmall)
                                 if (state.session != null) {
-                                    Button(onClick = vm::resume, enabled = !state.busy) { Text(tr(lang,"Resume current test","Продолжить текущий тест")) }
-                                    OutlinedButton(onClick = { discardDialog = true }, enabled = !state.busy) { Text(tr(lang,"Discard unfinished test","Удалить незавершённый тест")) }
+                                    Button(onClick = vm::resume, enabled = !state.busy) { Text(tr(lang, TextKey.RESUME_CURRENT_TEST)) }
+                                    OutlinedButton(onClick = { discardDialog = true }, enabled = !state.busy) { Text(tr(lang, TextKey.DISCARD_UNFINISHED_TEST)) }
                                 }
                                 vm.catalog.universes.forEach { u ->
                                     Card(onClick = { vm.start(u.id) }, enabled = !state.busy,
@@ -196,7 +199,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                             WorldArt(u, Modifier.size(82.dp).clip(RoundedCornerShape(14.dp)))
                                             Column(Modifier.weight(1f)) {
                                                 Text(u.title.inLanguage(lang), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                                Text(tr(lang,"${u.characters.size} characters","Персонажей: ${u.characters.size}"))
+                                                Text(tr(lang, TextKey.CHARACTERS, u.characters.size))
                                             }
                                             Text("›", fontSize = 30.sp)
                                         }
@@ -213,7 +216,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     if (index < questions.size) {
                                         val q = questions[index]
                                         Text(universe.title.inLanguage(lang), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                                        Text(tr(lang,"Question ${index+1} of ${questions.size}","Вопрос ${index+1} из ${questions.size}"))
+                                        Text(tr(lang, TextKey.QUESTION_OF, index+1, questions.size))
                                         LinearProgressIndicator(progress = { index.toFloat() / questions.size }, modifier = Modifier.fillMaxWidth())
                                         Text(q.text.inLanguage(lang), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                                         QuizEngine.displayedAnswers(q, session).forEach { answer ->
@@ -222,12 +225,12 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                             }
                                         }
                                         if(index>0) OutlinedButton(onClick=vm::previousAnswer,enabled=!state.busy,modifier=Modifier.fillMaxWidth()) {
-                                            Text(tr(lang,"Previous question","Предыдущий вопрос"))
+                                            Text(tr(lang, TextKey.PREVIOUS_QUESTION))
                                         }
-                                        if (!online) Text(tr(lang,"Connection lost. You can finish this saved test.","Связь потеряна. Можно закончить этот тест."), style = MaterialTheme.typography.bodySmall)
+                                        if (!online) Text(tr(lang, TextKey.CONNECTION_LOST_YOU_CAN_FINISH_THIS_SAVED_TEST), style = MaterialTheme.typography.bodySmall)
                                     } else if (!state.busy) {
-                                        Text(tr(lang,"Your answers are saved.","Ответы сохранены."))
-                                        Button(onClick = vm::retryResult) { Text(tr(lang,"Retry result","Повторить получение результата")) }
+                                        Text(tr(lang, TextKey.YOUR_ANSWERS_ARE_SAVED))
+                                        Button(onClick = vm::retryResult) { Text(tr(lang, TextKey.RETRY_RESULT)) }
                                     }
                                 }
                             }
@@ -241,12 +244,12 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                             CharacterCard(character, lang, settings.name, result.avatarScene())
                                             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                                                Text(if(character.id in settings.favorites) tr(lang,"In favorites","В избранном") else tr(lang,"Add to favorites","Добавить в избранное"),Modifier.weight(1f))
+                                                Text(if(character.id in settings.favorites) tr(lang, TextKey.IN_FAVORITES) else tr(lang, TextKey.ADD_TO_FAVORITES_2),Modifier.weight(1f))
                                                 FavoriteButton(character.id in settings.favorites,state.busy,lang){vm.toggleFavorite(character.id)}
                                             }
                                             CardExportControls(character, lang, settings.name, result.avatarScene())
                                             if(result.avatarScene()!=null) OutlinedButton(onClick=vm::reuseResultAppearance,enabled=!state.busy,modifier=Modifier.fillMaxWidth()){
-                                                Text(tr(lang,"Reuse this appearance","Использовать эту внешность снова"))
+                                                Text(tr(lang, TextKey.REUSE_THIS_APPEARANCE))
                                             }
                                         }
                                     }
@@ -255,35 +258,35 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                             CircularProgressIndicator()
                                         }
                                     }
-                                    Button(onClick = { goHome() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(if(state.returnPage==Page.HOME)tr(lang,"Back to home","На главную")else tr(lang,"Back","Назад")) }
-                                    Text(tr(lang,"Saved automatically. All statistics are fictional.","Сохранено автоматически. Все характеристики вымышлены."), style = MaterialTheme.typography.bodySmall)
+                                    Button(onClick = { goHome() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(if(state.returnPage==Page.HOME)tr(lang, TextKey.BACK_TO_HOME)else tr(lang, TextKey.BACK)) }
+                                    Text(tr(lang, TextKey.SAVED_AUTOMATICALLY_ALL_STATISTICS_ARE_FICTIONAL), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                             Page.COLLECTION -> {
-                                Text(tr(lang,"My collection","Моя коллекция"),style=MaterialTheme.typography.headlineSmall)
+                                Text(tr(lang, TextKey.MY_COLLECTION),style=MaterialTheme.typography.headlineSmall)
                                 var showProgress by rememberSaveable { mutableStateOf(false) }
                                 val total=vm.catalog.universes.sumOf{it.characters.size}
                                 val distinct=CollectionFeatures.unlocked(vm.catalog,results).size
                                 Card {
                                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                                        Text(tr(lang,"Collected: $distinct / $total","Собрано: $distinct / $total"),fontWeight=FontWeight.Bold)
+                                        Text(tr(lang, TextKey.COLLECTED_2, distinct, total),fontWeight=FontWeight.Bold)
                                         LinearProgressIndicator(progress={distinct.toFloat()/total.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth())
                                         TextButton(onClick={showProgress=!showProgress}){
-                                            Text(if(showProgress)tr(lang,"Hide statistics","Скрыть статистику")else tr(lang,"Collection statistics","Статистика коллекции"))
+                                            Text(if(showProgress)tr(lang, TextKey.HIDE_STATISTICS)else tr(lang, TextKey.COLLECTION_STATISTICS))
                                         }
                                     }
                                 }
                                 if(showProgress) ProgressSummary(vm.catalog,results,lang)
                                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                                    OutlinedButton(onClick={vm.navigate(Page.COMPARE)},modifier=Modifier.weight(1f),enabled=!state.busy){Text(tr(lang,"Compare","Сравнить"))}
-                                    OutlinedButton(onClick={vm.navigate(Page.ACHIEVEMENTS)},modifier=Modifier.weight(1f),enabled=!state.busy){Text(tr(lang,"Achievements","Достижения"))}
+                                    OutlinedButton(onClick={vm.navigate(Page.COMPARE)},modifier=Modifier.weight(1f),enabled=!state.busy){Text(tr(lang, TextKey.COMPARE))}
+                                    OutlinedButton(onClick={vm.navigate(Page.ACHIEVEMENTS)},modifier=Modifier.weight(1f),enabled=!state.busy){Text(tr(lang, TextKey.ACHIEVEMENTS))}
                                 }
                                 pageState.SaveableStateProvider("collection-browser") {
                                     CollectionBrowserScreen(vm.catalog,results,settings.favorites,lang,state.busy,vm::showResult,vm::toggleFavorite,vm::start)
                                 }
                             }
                             Page.HISTORY -> {
-                                Text(tr(lang,"Test history","История тестов"),style=MaterialTheme.typography.headlineSmall)
+                                Text(tr(lang, TextKey.TEST_HISTORY),style=MaterialTheme.typography.headlineSmall)
                                 pageState.SaveableStateProvider("history-browser") {
                                     HistoryBrowser(vm.catalog,results,lang,state.busy,vm::showResult)
                                 }
@@ -291,46 +294,53 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                             Page.COMPARE -> CompareScreen(vm.catalog, results, lang)
                             Page.ACHIEVEMENTS -> AchievementsScreen(vm.catalog, results, lang)
                             Page.SETTINGS -> {
-                                Text(tr(lang,"Settings","Настройки"), style = MaterialTheme.typography.headlineSmall)
+                                Text(tr(lang, TextKey.SETTINGS), style = MaterialTheme.typography.headlineSmall)
                                 var name by remember(settings.name) { mutableStateOf(settings.name) }
-                                OutlinedTextField(name, { name = it.take(40) }, label = { Text(tr(lang,"Name","Имя")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                                Button(onClick = { vm.setName(name) }) { Text(tr(lang,"Save name","Сохранить имя")) }
-                                Text(tr(lang,"Language","Язык"), fontWeight = FontWeight.Bold)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Languages.active.forEach { (code, label) ->
-                                        FilterChip(selected = lang == code, onClick = { vm.setLanguage(code) }, label = { Text(label) })
+                                OutlinedTextField(name, { name = it.take(40) }, label = { Text(tr(lang, TextKey.NAME)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                                Button(onClick = { vm.setName(name) }) { Text(tr(lang, TextKey.SAVE_NAME)) }
+                                Text(tr(lang, TextKey.LANGUAGE), fontWeight = FontWeight.Bold)
+                                var languageMenu by remember { mutableStateOf(false) }
+                                Box(Modifier.fillMaxWidth()) {
+                                    OutlinedButton(onClick={languageMenu=true},modifier=Modifier.fillMaxWidth(),enabled=!state.busy) {
+                                        Text(Languages.active[lang] ?: "English",Modifier.weight(1f))
+                                        Text("▾")
+                                    }
+                                    DropdownMenu(expanded=languageMenu,onDismissRequest={languageMenu=false}) {
+                                        Languages.active.forEach { (code,label) ->
+                                            DropdownMenuItem(text={Text(label)},onClick={languageMenu=false;vm.setLanguage(code)})
+                                        }
                                     }
                                 }
-                                Text(tr(lang,"Appearance","Оформление"), fontWeight = FontWeight.Bold)
-                                listOf("system" to tr(lang,"System","Системное"), "light" to tr(lang,"Light","Светлое"), "dark" to tr(lang,"Dark","Тёмное")).forEach { (key, text) ->
+                                Text(tr(lang, TextKey.APPEARANCE), fontWeight = FontWeight.Bold)
+                                listOf("system" to tr(lang, TextKey.SYSTEM), "light" to tr(lang, TextKey.LIGHT), "dark" to tr(lang, TextKey.DARK)).forEach { (key, text) ->
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         RadioButton(selected = settings.theme == key, onClick = { vm.setTheme(key) })
                                         Text(text)
                                     }
                                 }
                                 HorizontalDivider()
-                                Text("Avatar Studio", fontWeight = FontWeight.Bold)
+                                Text(tr(lang, TextKey.AVATAR_STUDIO), fontWeight = FontWeight.Bold)
                                 OutlinedButton(onClick=vm::openAvatarStudio,enabled=!state.busy,modifier=Modifier.fillMaxWidth()){
-                                    Text(tr(lang,"Edit personal appearance","Редактировать личную внешность"))
+                                    Text(tr(lang, TextKey.EDIT_PERSONAL_APPEARANCE))
                                 }
                                 var removeAll by rememberSaveable { mutableStateOf(false) }
                                 if(settings.appearance!=null) OutlinedButton(onClick=vm::forgetRememberedAvatar,enabled=!state.busy,modifier=Modifier.fillMaxWidth()){
-                                    Text(tr(lang,"Forget saved appearance","Забыть сохранённую внешность"))
+                                    Text(tr(lang, TextKey.FORGET_SAVED_APPEARANCE))
                                 }
                                 if(settings.appearance!=null || results.any{it.appearanceSnapshot!=null} || state.session?.appearance!=null) {
                                     TextButton(onClick={removeAll=true},enabled=!state.busy){
-                                        Text(tr(lang,"Remove all stored personal appearances","Удалить все сохранённые параметры внешности"))
+                                        Text(tr(lang, TextKey.REMOVE_ALL_STORED_PERSONAL_APPEARANCES))
                                     }
                                 }
                                 if(removeAll) AlertDialog(onDismissRequest={removeAll=false},
-                                    title={Text(tr(lang,"Remove personal appearances?","Удалить персональные параметры?"))},
-                                    text={Text(tr(lang,"Your saved avatar and personalized portraits in the collection and current test will revert to the original illustrations. Quiz results remain. Files you previously exported are not changed.","Личный аватар и персональные портреты в коллекции и текущем тесте заменятся обычными иллюстрациями. Результаты тестов сохранятся. Ранее экспортированные файлы не изменятся."))},
-                                    confirmButton={TextButton(onClick={removeAll=false;vm.removeAllPersonalPortraits()}){Text(tr(lang,"Remove","Удалить"))}},
-                                    dismissButton={TextButton(onClick={removeAll=false}){Text(tr(lang,"Cancel","Отмена"))}})
-                                if (ads.privacyRequired) OutlinedButton(onClick = ads::privacy) { Text(tr(lang,"Advertising privacy","Конфиденциальность рекламы")) }
+                                    title={Text(tr(lang, TextKey.REMOVE_PERSONAL_APPEARANCES))},
+                                    text={Text(tr(lang, TextKey.YOUR_SAVED_AVATAR_AND_PERSONALIZED_PORTRAITS_IN_THE_COL))},
+                                    confirmButton={TextButton(onClick={removeAll=false;vm.removeAllPersonalPortraits()}){Text(tr(lang, TextKey.REMOVE))}},
+                                    dismissButton={TextButton(onClick={removeAll=false}){Text(tr(lang, TextKey.CANCEL))}})
+                                if (ads.privacyRequired) OutlinedButton(onClick = ads::privacy) { Text(tr(lang, TextKey.ADVERTISING_PRIVACY)) }
                                 BackupControls(vm.catalog, lang)
                                 Text("VersoMe ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall)
-                                Text(tr(lang,"Development prototype · Fictional entertainment only", "Тестовая версия · Только развлечение"), style = MaterialTheme.typography.bodySmall)
+                                Text(tr(lang, TextKey.DEVELOPMENT_PROTOTYPE_FICTIONAL_ENTERTAINMENT_ONLY), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -339,22 +349,22 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
             }
             if (state.offlineNotice) AlertDialog(
                 onDismissRequest = vm::dismissOffline,
-                title = { Text(tr(lang,"Internet connection required","Нужен интернет")) },
-                text = { Text(tr(lang,"Connect to the internet to start a new test. Your collection is safe.","Подключитесь к интернету, чтобы начать новый тест. Коллекция в безопасности.")) },
-                confirmButton = { TextButton(onClick = vm::retryNetwork) { Text(tr(lang,"Retry","Повторить")) } },
-                dismissButton = { Row { TextButton(onClick = vm::dismissOffline) { Text(tr(lang,"Back","Назад")) }; TextButton(onClick = onExit) { Text(tr(lang,"Exit","Выход")) } } }
+                title = { Text(tr(lang, TextKey.INTERNET_CONNECTION_REQUIRED)) },
+                text = { Text(tr(lang, TextKey.CONNECT_TO_THE_INTERNET_TO_START_A_NEW_TEST_YOUR_COLLEC)) },
+                confirmButton = { TextButton(onClick = vm::retryNetwork) { Text(tr(lang, TextKey.RETRY)) } },
+                dismissButton = { Row { TextButton(onClick = vm::dismissOffline) { Text(tr(lang, TextKey.BACK)) }; TextButton(onClick = onExit) { Text(tr(lang, TextKey.EXIT)) } } }
             )
             if (discardDialog) AlertDialog(
                 onDismissRequest = { discardDialog = false },
-                title = { Text(tr(lang,"Discard this unfinished test?","Удалить этот незавершённый тест?")) },
-                confirmButton = { TextButton(onClick = { discardDialog = false; vm.discard() }) { Text(tr(lang,"Discard","Удалить")) } },
-                dismissButton = { TextButton(onClick = { discardDialog = false }) { Text(tr(lang,"Cancel","Отмена")) } }
+                title = { Text(tr(lang, TextKey.DISCARD_THIS_UNFINISHED_TEST)) },
+                confirmButton = { TextButton(onClick = { discardDialog = false; vm.discard() }) { Text(tr(lang, TextKey.DISCARD)) } },
+                dismissButton = { TextButton(onClick = { discardDialog = false }) { Text(tr(lang, TextKey.CANCEL)) } }
             )
         }
     }
 }
 
-private fun greeting(lang: String, name: String) = if (name.isBlank()) tr(lang,"Hello!","Привет!") else tr(lang,"Hello, $name!","Привет, $name!")
+private fun greeting(lang: String, name: String) = if (name.isBlank()) tr(lang, TextKey.HELLO) else tr(lang, TextKey.HELLO_2, name)
 
 @Composable
 private fun MenuTile(symbol: String, title: String, modifier: Modifier, enabled: Boolean, click: () -> Unit) {
@@ -373,26 +383,26 @@ private fun CharacterCard(c: Character, lang: String, user: String, scene: Avata
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("VersoMe", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
         Portrait(c, Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(18.dp)),scene,900)
-        if(scene!=null) Text(tr(lang,"Personal avatar","Персональный аватар"),color=Color.White,style=MaterialTheme.typography.labelMedium)
+        if(scene!=null) Text(tr(lang, TextKey.PERSONAL_AVATAR),color=Color.White,style=MaterialTheme.typography.labelMedium)
         Text(c.name, color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
         Text(rarity(lang,c.rarity), color = color, fontWeight = FontWeight.ExtraBold)
-        if (user.isNotBlank()) Text(tr(lang,"Alternate self of $user","Альтернативное я: $user"), color = Color.White)
+        if (user.isNotBlank()) Text(tr(lang, TextKey.ALTERNATE_SELF_OF, user), color = Color.White)
         listOf(
-            tr(lang,"Type","Тип") to c.type,
-            tr(lang,"Origin","Происхождение") to c.origin,
-            tr(lang,"Biography","Биография") to c.biography,
-            tr(lang,"Power","Суперспособность") to c.power,
-            tr(lang,"Strength","Сильная сторона") to c.strength,
-            tr(lang,"Weakness","Слабая сторона") to c.weakness,
-            tr(lang,"Mission","Миссия") to c.mission
+            tr(lang, TextKey.TYPE) to c.type,
+            tr(lang, TextKey.ORIGIN) to c.origin,
+            tr(lang, TextKey.BIOGRAPHY) to c.biography,
+            tr(lang, TextKey.POWER) to c.power,
+            tr(lang, TextKey.STRENGTH) to c.strength,
+            tr(lang, TextKey.WEAKNESS) to c.weakness,
+            tr(lang, TextKey.MISSION) to c.mission
         ).forEach { (label, text) ->
             Column(Modifier.fillMaxWidth()) {
                 Text(label, color = color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                 Text(text.inLanguage(lang), color = Color.White, style = MaterialTheme.typography.bodyMedium)
             }
         }
-        val labels = listOf(tr(lang,"Curiosity","Любопытство"),tr(lang,"Courage","Смелость"),tr(lang,"Ingenuity","Изобретательность"),
-            tr(lang,"Diplomacy","Дипломатичность"),tr(lang,"Independence","Независимость"),tr(lang,"Chaos","Хаос"))
+        val labels = listOf(tr(lang, TextKey.CURIOSITY),tr(lang, TextKey.COURAGE),tr(lang, TextKey.INGENUITY),
+            tr(lang, TextKey.DIPLOMACY),tr(lang, TextKey.INDEPENDENCE),tr(lang, TextKey.CHAOS))
         c.traits.forEachIndexed { index, value ->
             Column(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth()) {

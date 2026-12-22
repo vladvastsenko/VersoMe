@@ -1,5 +1,8 @@
 package fi.vladi.versome.ui
 
+import fi.vladi.versome.i18n.TextKey
+import fi.vladi.versome.i18n.tr
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -36,7 +39,7 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
             try { action() }
             catch (e: CancellationException) { throw e }
             catch (_: Exception) {
-                status = tr(lang, "Backup could not be read or saved. Check its format and available storage.", "Не удалось прочитать или сохранить копию. Проверьте формат файла и свободное место.")
+                status = tr(lang, TextKey.BACKUP_COULD_NOT_BE_READ_OR_SAVED_CHECK_ITS_FORMAT_AND)
             }
             finally { busy = false }
         }
@@ -44,47 +47,44 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) perform {
             val count = files.export(uri,pendingAppearance)
-            status = tr(lang,"Backup saved: $count results.", "Копия сохранена: $count результатов.")
+            status = tr(lang, TextKey.BACKUP_SAVED_RESULTS, count)
         }
     }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) perform { restoreAppearance = false; preview = files.preview(uri) }
     }
     HorizontalDivider()
-    Text(tr(lang,"Collection backup","Резервная копия коллекции"), fontWeight = FontWeight.Bold)
-    Text(tr(lang,"Save your collection, favorites and test history to a local JSON file. Restore merges missing results and favorites without replacing existing cards.",
-        "Сохрани коллекцию, избранное и историю тестов в локальный файл JSON. При восстановлении добавляются недостающие результаты и избранное без перезаписи карточек."),
+    Text(tr(lang, TextKey.COLLECTION_BACKUP), fontWeight = FontWeight.Bold)
+    Text(tr(lang, TextKey.SAVE_YOUR_COLLECTION_FAVORITES_AND_TEST_HISTORY_TO_A_LO),
         style = MaterialTheme.typography.bodySmall)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(tr(lang,"Include saved avatar and personal portraits","Включить сохранённый аватар и персональные портреты"),Modifier.weight(1f))
+        Text(tr(lang, TextKey.INCLUDE_SAVED_AVATAR_AND_PERSONAL_PORTRAITS),Modifier.weight(1f))
         Switch(checked = includeAppearance,onCheckedChange = { includeAppearance = it },enabled = !busy)
     }
-    Text(tr(lang,"Off by default. No selfies or original photographs are included.","По умолчанию выключено. Селфи и исходные фотографии не включаются."),style=MaterialTheme.typography.bodySmall)
+    Text(tr(lang, TextKey.OFF_BY_DEFAULT_NO_SELFIES_OR_ORIGINAL_PHOTOGRAPHS_ARE_I),style=MaterialTheme.typography.bodySmall)
     OutlinedButton(onClick = { pendingAppearance=includeAppearance; export.launch("VersoMe_collection_${LocalDate.now()}.json") }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-        Text(tr(lang,"Create backup","Создать резервную копию"))
+        Text(tr(lang, TextKey.CREATE_BACKUP))
     }
     OutlinedButton(onClick = { restore.launch(arrayOf("application/json","text/plain","application/octet-stream")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-        Text(tr(lang,"Restore from file","Восстановить из файла"))
+        Text(tr(lang, TextKey.RESTORE_FROM_FILE))
     }
     if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
     preview?.let { payload ->
         AlertDialog(
             onDismissRequest = { preview = null },
-            title = { Text(tr(lang,"Merge collection?","Объединить коллекции?")) },
+            title = { Text(tr(lang, TextKey.MERGE_COLLECTION)) },
             text = {
                 Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                    Text(tr(lang,"Results: ${payload.results.size}. Favorites: ${payload.favorites.size}. Existing cards will not be overwritten.",
-                        "Результатов: ${payload.results.size}. Избранных: ${payload.favorites.size}. Имеющиеся карточки не будут перезаписаны."))
+                    Text(tr(lang, TextKey.RESULTS_FAVORITES_EXISTING_CARDS_WILL_NOT_BE_OVERWRITTE, payload.results.size, payload.favorites.size))
                     val personalCount = payload.results.count { it.appearance != null }
                     if(personalCount>0 || payload.savedAppearance!=null) {
-                        Text(tr(lang,"Personal portraits: $personalCount","Персональных портретов: $personalCount"))
+                        Text(tr(lang, TextKey.PERSONAL_PORTRAITS, personalCount))
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Checkbox(checked=restoreAppearance,onCheckedChange={restoreAppearance=it})
-                            Text(tr(lang,"Restore personal appearance","Восстановить персональную внешность"))
+                            Text(tr(lang, TextKey.RESTORE_PERSONAL_APPEARANCE))
                         }
-                        Text(tr(lang,"A saved avatar is restored only if none is already saved. Previously opened cards are never overwritten.",
-                            "Личный аватар восстанавливается, только если его ещё нет. Уже открытые карточки не перезаписываются."),
+                        Text(tr(lang, TextKey.A_SAVED_AVATAR_IS_RESTORED_ONLY_IF_NONE_IS_ALREADY_SAVE),
                             style=MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -94,12 +94,11 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
                     preview = null
                     perform {
                         val report = files.merge(payload,restoreAppearance)
-                        status = tr(lang,"Added: ${report.added}. Already present: ${report.duplicates}.",
-                            "Добавлено: ${report.added}. Уже существует: ${report.duplicates}.")
+                        status = tr(lang, TextKey.ADDED_ALREADY_PRESENT, report.added, report.duplicates)
                     }
-                }, enabled = !busy) { Text(tr(lang,"Restore","Восстановить")) }
+                }, enabled = !busy) { Text(tr(lang, TextKey.RESTORE)) }
             },
-            dismissButton = { TextButton(onClick = { preview = null }) { Text(tr(lang,"Cancel","Отмена")) } }
+            dismissButton = { TextButton(onClick = { preview = null }) { Text(tr(lang, TextKey.CANCEL)) } }
         )
     }
 }

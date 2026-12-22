@@ -1,5 +1,8 @@
 package fi.vladi.versome.ui
 
+import fi.vladi.versome.i18n.TextKey
+import fi.vladi.versome.i18n.tr
+
 import android.graphics.Bitmap
 import android.util.Size
 import androidx.camera.core.CameraSelector
@@ -70,12 +73,11 @@ internal fun SelfieCamera(lang:String, onPhoto:(Bitmap)->Unit, onCancel:()->Unit
             if(useCases.isNotEmpty()) provider?.unbind(*useCases.toTypedArray())
         }
     }
-    Text(tr(lang,"Center one face in the frame and look straight at the camera.",
-        "Расположи одно лицо по центру кадра и смотри прямо в камеру."),style=MaterialTheme.typography.bodyMedium)
+    Text(tr(lang, TextKey.CENTER_ONE_FACE_IN_THE_FRAME_AND_LOOK_STRAIGHT_AT_THE_C),style=MaterialTheme.typography.bodyMedium)
     if(!error) AndroidView(factory={view},modifier=Modifier.fillMaxWidth().height(300.dp))
-    if(error) Text(tr(lang,"Camera unavailable. Try selecting a photo or edit manually.","Камера недоступна. Выбери фото или настрой вручную."),color=MaterialTheme.colorScheme.error)
+    if(error) Text(tr(lang, TextKey.CAMERA_UNAVAILABLE_TRY_SELECTING_A_PHOTO_OR_EDIT_MANUAL),color=MaterialTheme.colorScheme.error)
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-        OutlinedButton(onClick=onCancel,modifier=Modifier.weight(1f)){Text(tr(lang,"Cancel","Отмена"))}
+        OutlinedButton(onClick=onCancel,modifier=Modifier.weight(1f)){Text(tr(lang, TextKey.CANCEL))}
         Button(enabled=capture!=null && !capturing.value && !error,modifier=Modifier.weight(1f),onClick={
             val current=capture ?: return@Button
             capturing.value=true
@@ -95,7 +97,7 @@ internal fun SelfieCamera(lang:String, onPhoto:(Bitmap)->Unit, onCancel:()->Unit
                     override fun onError(exception:ImageCaptureException){main.execute{if(alive.get()){capturing.value=false;error=true}}}
                 })
             } catch(_:Exception){capturing.value=false;error=true}
-        }){Text(tr(lang,"Take selfie","Сделать селфи"))}
+        }){Text(tr(lang, TextKey.TAKE_SELFIE_2))}
     }
     if(capturing.value) LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
 }
