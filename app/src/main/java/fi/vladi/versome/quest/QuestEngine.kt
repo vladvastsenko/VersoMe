@@ -4,10 +4,12 @@ import fi.vladi.versome.i18n.TextKey
 
 /** Scene descriptors refer to existing themed art, not pre-rendered comic panels. */
 enum class Shot { ESTABLISHING, EXPLORATION, CLOSE_UP }
-data class QuestChoice(val id: String, val text: TextKey, val next: String)
+data class QuestChoice(val id: String, val text: TextKey, val next: String, val requiredReward: StoryReward? = null)
 data class QuestNode(val id: String, val narration: TextKey, val shot: Shot, val alternate: Boolean,
                      val choices: List<QuestChoice> = emptyList())
-data class QuestDefinition(val id: String, val title: TextKey, val intro: TextKey, val nodes: List<QuestNode>) {
+data class QuestDefinition(val id: String, val title: TextKey, val intro: TextKey, val nodes: List<QuestNode>,
+                           val worldId: String? = null, val maxDecisions: Int = 3) {
+    fun supportsWorld(world: String) = worldId==null || worldId==world
     fun node(id: String) = nodes.firstOrNull { it.id == id } ?: error("Unknown quest node")
 }
 data class QuestPanel(val node: QuestNode, val action: QuestChoice? = null)
@@ -16,7 +18,7 @@ object QuestEngine {
     private fun c(id: String, text: TextKey, next: String) = QuestChoice(id,text,next)
     private fun n(id: String, text: TextKey, shot: Shot, alt: Boolean, vararg choices: QuestChoice) =
         QuestNode(id,text,shot,alt,choices.toList())
-    val quests = listOf(
+    private val sharedQuests = listOf(
         QuestDefinition("misaddressed-portal-v1",TextKey.QUEST_PORTAL_TITLE,TextKey.QUEST_PORTAL_INTRO,listOf(
             n("start",TextKey.QP_START,Shot.ESTABLISHING,false,
                 c("inspect",TextKey.QP_INSPECT,"map"),c("enter",TextKey.QP_ENTER,"courier")),
@@ -93,13 +95,14 @@ object QuestEngine {
             n("end-story",TextKey.QH_END_STORY,Shot.EXPLORATION,false)
         ))
     )
-    fun definition(id: String) = quests.firstOrNull { it.id == id }
+    val quests: List<QuestDefinition> get() = sharedQuests + WorldAdventures.quests
+    fun definition(id: String) = sharedQuests.firstOrNull { it.id == id } ?: WorldAdventures.quests.firstOrNull { it.id == id }
     /** The path is persisted as stable choice identifiers. Presentation language, appearance
      * and random numbers never enter the branching logic. */
     fun trace(quest: QuestDefinition, path: String): List<QuestPanel> {
         require(path.length <= 120)
         val choices = if(path.isEmpty()) emptyList() else path.split(',')
-        require(choices.size <= 3 && choices.all { it.isNotBlank() })
+        require(choices.size <= quest.maxDecisions && choices.all { it.isNotBlank() })
         var node = quest.node("start")
         val panels = mutableListOf<QuestPanel>()
         for(id in choices) {
@@ -115,6 +118,19 @@ object QuestEngine {
         require(trace(quest,path).last().node.choices.any { it.id == choiceId })
         return if(path.isEmpty()) choiceId else "$path,$choiceId"
     }
+    fun available(choice: QuestChoice, rewards: Set<StoryReward>) =
+        choice.requiredReward==null || choice.requiredReward in rewards
+
+    fun advanceWithRewards(quest: QuestDefinition,path: String,choiceId: String,rewards: Set<StoryReward>): String {
+        val choice=trace(quest,path).last().node.choices.firstOrNull { it.id==choiceId }
+            ?: throw IllegalArgumentException("Invalid adventure choice")
+        require(available(choice,rewards)) { "Required story reward not found" }
+        return advance(quest,path,choiceId)
+    }
+
+    fun validForWorld(questId: String,path: String,worldId: String) =
+        definition(questId)?.supportsWorld(worldId)==true && valid(questId,path)
+
     fun valid(questId: String, path: String) = definition(questId)?.let {
         runCatching { trace(it,path); true }.getOrDefault(false)
     } ?: false

@@ -17,6 +17,9 @@ data class QuestRun(
     val path: String = "",
     val createdAt: Long
 ) {
+    fun belongsTo(result: ResultRow): Boolean = resultId==result.id && characterId==result.characterId &&
+        valid() && QuestEngine.validForWorld(questId,path,result.universeId)
+
     fun valid(): Boolean = runCatching {
         UUID.fromString(id).toString() == id && UUID.fromString(resultId).toString() == resultId &&
             createdAt in 1..4_102_444_800_000L && QuestEngine.valid(questId,path)

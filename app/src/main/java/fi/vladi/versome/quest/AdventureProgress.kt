@@ -22,10 +22,34 @@ enum class StoryReward(val title: TextKey, val detail: TextKey, val companion: B
     TIK(TextKey.REWARD_TIK,TextKey.REWARD_TIK_INFO,true),
     LIBRARY_CARD(TextKey.REWARD_LIBRARY,TextKey.REWARD_LIBRARY_INFO),
     FUTURE_LETTER(TextKey.REWARD_LETTER,TextKey.REWARD_LETTER_INFO),
-    BLANK_BOOK(TextKey.REWARD_BOOK,TextKey.REWARD_BOOK_INFO)
+    BLANK_BOOK(TextKey.REWARD_BOOK,TextKey.REWARD_BOOK_INFO),
+    ALI_TAG(TextKey.REWARD_ALI_TAG,TextKey.REWARD_ALI_TAG_INFO),
+    ALI_SOUVENIR(TextKey.REWARD_ALI_SOUVENIR,TextKey.REWARD_ALI_SOUVENIR_INFO),
+    ALI_ATLAS(TextKey.REWARD_ALI_ATLAS,TextKey.REWARD_ALI_ATLAS_INFO),
+    HER_WHISTLE(TextKey.REWARD_HER_WHISTLE,TextKey.REWARD_HER_WHISTLE_INFO),
+    HER_PASS(TextKey.REWARD_HER_PASS,TextKey.REWARD_HER_PASS_INFO),
+    HER_RIBBON(TextKey.REWARD_HER_RIBBON,TextKey.REWARD_HER_RIBBON_INFO),
+    VIL_RULES(TextKey.REWARD_VIL_RULES,TextKey.REWARD_VIL_RULES_INFO),
+    VIL_GADGET(TextKey.REWARD_VIL_GADGET,TextKey.REWARD_VIL_GADGET_INFO),
+    VIL_MENU(TextKey.REWARD_VIL_MENU,TextKey.REWARD_VIL_MENU_INFO),
+    ROB_ROSTER(TextKey.REWARD_ROB_ROSTER,TextKey.REWARD_ROB_ROSTER_INFO),
+    ROB_TOAST(TextKey.REWARD_ROB_TOAST,TextKey.REWARD_ROB_TOAST_INFO),
+    ROB_TIMER(TextKey.REWARD_ROB_TIMER,TextKey.REWARD_ROB_TIMER_INFO),
+    MYT_LAMP(TextKey.REWARD_MYT_LAMP,TextKey.REWARD_MYT_LAMP_INFO),
+    MYT_STONE(TextKey.REWARD_MYT_STONE,TextKey.REWARD_MYT_STONE_INFO),
+    MYT_BLOOM(TextKey.REWARD_MYT_BLOOM,TextKey.REWARD_MYT_BLOOM_INFO),
+    FAN_TOLL(TextKey.REWARD_FAN_TOLL,TextKey.REWARD_FAN_TOLL_INFO),
+    FAN_TALE(TextKey.REWARD_FAN_TALE,TextKey.REWARD_FAN_TALE_INFO),
+    FAN_ROAD(TextKey.REWARD_FAN_ROAD,TextKey.REWARD_FAN_ROAD_INFO),
+    WIZ_CHALK(TextKey.REWARD_WIZ_CHALK,TextKey.REWARD_WIZ_CHALK_INFO),
+    WIZ_HAT(TextKey.REWARD_WIZ_HAT,TextKey.REWARD_WIZ_HAT_INFO),
+    WIZ_RIDDLE(TextKey.REWARD_WIZ_RIDDLE,TextKey.REWARD_WIZ_RIDDLE_INFO),
+    TRA_TICKET(TextKey.REWARD_TRA_TICKET,TextKey.REWARD_TRA_TICKET_INFO),
+    TRA_TOKEN(TextKey.REWARD_TRA_TOKEN,TextKey.REWARD_TRA_TOKEN_INFO),
+    TRA_ADDRESS(TextKey.REWARD_TRA_ADDRESS,TextKey.REWARD_TRA_ADDRESS_INFO)
 }
 
-data class StoryProgress(val rewards: Set<StoryReward>, val completedEpisodes: Set<String>) {
+data class StoryProgress(val rewards: Set<StoryReward>, val completedEpisodes: Set<String>,val possibleEndingCount: Int = 15) {
     val items get() = rewards.filterNot { it.companion }
     val companions get() = rewards.filter { it.companion }
     val endingCount get() = rewards.size
@@ -44,7 +68,7 @@ object AdventureProgress {
     )
 
     fun rewardForNode(quest: QuestDefinition,node: QuestNode): StoryReward? =
-        if(node.choices.isEmpty()) byEnding[quest.id]?.get(node.id) else null
+        if(node.choices.isEmpty()) byEnding[quest.id]?.get(node.id) ?: WorldAdventures.reward(quest.id,node.id) else null
 
     fun reward(quest: QuestDefinition,path: String): StoryReward? =
         rewardForNode(quest,QuestEngine.trace(quest,path).last().node)
@@ -61,14 +85,16 @@ object AdventureProgress {
     fun forResult(result: ResultRow,runs: List<QuestRun>): StoryProgress {
         val rewards=linkedSetOf<StoryReward>()
         val completed=linkedSetOf<String>()
-        runs.filter { it.resultId==result.id && it.characterId==result.characterId && it.valid() }.forEach { run ->
+        runs.filter { it.belongsTo(result) }.forEach { run ->
             val quest=QuestEngine.definition(run.questId) ?: return@forEach
             reward(quest,run.path)?.let { trophy -> rewards+=trophy; completed+=quest.id }
         }
         // Canonical order, independent of DB order or backup import order.
-        return StoryProgress(StoryReward.entries.filter { it in rewards }.toSet(),completed.toSet())
+        return StoryProgress(StoryReward.entries.filter { it in rewards }.toSet(),completed.toSet(),
+            byEnding.values.sumOf { it.size }+WorldAdventures.rewardsForWorld(result.universeId).size)
     }
 
-    fun canStart(questId: String,progress: StoryProgress): Boolean =
-        questId in QuestSeries.mainEpisodeIds || (questId==QuestSeries.secretId && progress.secretUnlocked)
+    fun canStart(questId: String,progress: StoryProgress,worldId: String? = null): Boolean =
+        questId in QuestSeries.mainEpisodeIds || (questId==QuestSeries.secretId && progress.secretUnlocked) ||
+            (worldId!=null && WorldAdventures.forWorld(worldId)?.id==questId)
 }

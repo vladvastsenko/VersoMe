@@ -147,7 +147,7 @@ object ComicBookRenderer {
             for(plan in plans)for(indices in plan.pages)page { c,owned ->
                 c.drawColor(PAPER)
                 text(c,layout(tr(lang,plan.request.quest.title),17f,INK,BODY,true),M.toFloat(),25f)
-                text(c,layout(tr(lang,TextKey.SERIES_EPISODE,plan.episode)+" · "+first.character.name,10.5f,ACCENT),M.toFloat(),52f)
+                text(c,layout((if(plan.request.quest.worldId!=null)tr(lang,TextKey.WORLD_ADVENTURE) else tr(lang,TextKey.SERIES_EPISODE,plan.episode))+" · "+first.character.name,10.5f,ACCENT),M.toFloat(),52f)
                 line(c,68f)
                 val used=indices.sumOf{plan.text[it].height}+(indices.size-1)*GAP
                 var y=TOP+(BOTTOM-TOP-used)/2f

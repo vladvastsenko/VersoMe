@@ -67,7 +67,9 @@ object QuestIllustration {
 }
 
 data class ComicRequest(val worldId: String, val character: Character, val avatar: AvatarScene?,
-                        val quest: QuestDefinition, val path: String, val language: String)
+                        val quest: QuestDefinition, val path: String, val language: String) {
+    init { require(quest.supportsWorld(worldId)) }
+}
 
 object ComicRenderer {
     private const val WIDTH = 1080

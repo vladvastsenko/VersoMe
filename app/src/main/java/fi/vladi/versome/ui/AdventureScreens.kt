@@ -94,6 +94,34 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
             }
         }
         StoryInventory(progress,lang)
+        WorldAdventures.forWorld(selected.universeId)?.let { quest ->
+            val ownRuns=remember(selected,runs,quest.id){runs.filter{it.questId==quest.id && it.belongsTo(selected)}}
+            val latest=ownRuns.filter{QuestEngine.complete(quest,it.path)}
+                .maxWithOrNull(compareBy<QuestRun>{it.createdAt}.thenBy{it.id})
+            val draft=ownRuns.filterNot{QuestEngine.complete(quest,it.path)}
+                .maxWithOrNull(compareBy<QuestRun>{it.createdAt}.thenBy{it.id})
+            Card {
+                Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Text(tr(lang,TextKey.WORLD_ADVENTURE),color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
+                    Text(tr(lang,quest.title),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                    QuestImage(selected.universeId,selectedCharacter,selected.avatarScene(),quest.node("start"),lang)
+                    Text(tr(lang,quest.intro))
+                    WorldAdventures.requiredReward(quest)?.let { reward ->
+                        Text(tr(lang,if(reward in progress.rewards)TextKey.WORLD_BRANCH_OPEN else TextKey.WORLD_BRANCH_LOCK,tr(lang,reward.title)),
+                            style=MaterialTheme.typography.bodySmall)
+                    }
+                    if(draft!=null) Button(onClick={resume(draft.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+                        Text(tr(lang,TextKey.SERIES_RESUME))
+                    }
+                    OutlinedButton(onClick={start(selected.id,quest.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+                        Text(tr(lang,if(latest!=null)TextKey.SERIES_REPLAY else TextKey.QUEST_START))
+                    }
+                    if(latest!=null) TextButton(onClick={resume(latest.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+                        Text(tr(lang,TextKey.WORLD_OPEN_LAST))
+                    }
+                }
+            }
+        }
         Card {
             Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                 Text(tr(lang,TextKey.BOOK_TITLE),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
@@ -146,7 +174,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
     HorizontalDivider()
     Text(tr(lang,TextKey.QUEST_SAVED),fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleLarge)
     val rowsById = remember(results){results.associateBy { it.id }}
-    val valid = remember(runs,rowsById){runs.filter{it.valid() && rowsById[it.resultId]?.characterId==it.characterId}}
+    val valid = remember(runs,rowsById){runs.filter{run->rowsById[run.resultId]?.let{run.belongsTo(it)}==true}}
     Text(tr(lang,TextKey.QUEST_BACKUP_COUNT,valid.size),style=MaterialTheme.typography.bodySmall)
     var page by rememberSaveable { mutableIntStateOf(0) }
     val maxPage=((valid.size-1).coerceAtLeast(0))/12
@@ -160,7 +188,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                     Text(tr(lang,quest.title),fontWeight=FontWeight.Bold)
                     Text(catalog.character(run.characterId)?.name.orEmpty())
-                    Text(if(completed)tr(lang,TextKey.QUEST_FINISHED) else tr(lang,TextKey.QUEST_IN_PROGRESS)+" · "+tr(lang,TextKey.QUEST_SCENE_OF,QuestEngine.trace(quest,run.path).size,4),
+                    Text(if(completed)tr(lang,TextKey.QUEST_FINISHED) else tr(lang,TextKey.QUEST_IN_PROGRESS)+" · "+(if(quest.worldId!=null)tr(lang,TextKey.WORLD_FRAME,QuestEngine.trace(quest,run.path).size) else tr(lang,TextKey.QUEST_SCENE_OF,QuestEngine.trace(quest,run.path).size,4)),
                         style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.primary)
                 }
                 TextButton(onClick={removing=run.id},enabled=!busy) { Text(tr(lang,TextKey.REMOVE)) }
@@ -184,7 +212,7 @@ private fun StoryInventory(progress:StoryProgress,lang:String) {
     Card {
         Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text(tr(lang,TextKey.STORY_JOURNAL),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-            Text(tr(lang,TextKey.STORY_LEVEL,progress.level,progress.endingCount,StoryReward.entries.size))
+            Text(tr(lang,TextKey.STORY_LEVEL,progress.level,progress.endingCount,progress.possibleEndingCount))
             Text(tr(lang,TextKey.STORY_ITEMS_COUNT,progress.items.size)+" · "+tr(lang,TextKey.STORY_COMPANIONS_COUNT,progress.companions.size))
             if(progress.rewards.isEmpty()) Text(tr(lang,TextKey.STORY_EMPTY),style=MaterialTheme.typography.bodySmall)
             else {
@@ -223,15 +251,16 @@ private fun QuestImage(world: String, character: Character, avatar: AvatarScene?
 }
 
 @Composable
-internal fun AdventureScene(run: QuestRun, result: ResultRow, character: Character, lang: String, busy: Boolean,
+internal fun AdventureScene(run: QuestRun, result: ResultRow, character: Character, lang: String, busy: Boolean,runs: List<QuestRun>,
                             choose: (String)->Unit, comic: ()->Unit) {
     val quest=QuestEngine.definition(run.questId) ?: return
     val panels=QuestEngine.trace(quest,run.path)
     val node=panels.last().node
     Text(tr(lang,quest.title),style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     Text(character.name,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
-    Text(tr(lang,TextKey.QUEST_SCENE_OF,panels.size,4))
-    LinearProgressIndicator(progress={panels.size/4f},modifier=Modifier.fillMaxWidth())
+    val progress=remember(result,runs){AdventureProgress.forResult(result,runs)}
+    Text(if(quest.worldId!=null)tr(lang,TextKey.WORLD_FRAME,panels.size) else tr(lang,TextKey.QUEST_SCENE_OF,panels.size,4))
+    LinearProgressIndicator(progress={if(node.choices.isEmpty())1f else panels.size.toFloat()/(quest.maxDecisions+1)},modifier=Modifier.fillMaxWidth())
     QuestImage(result.universeId,character,result.avatarScene(),node,lang)
     Card {
         Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -247,8 +276,15 @@ internal fun AdventureScene(run: QuestRun, result: ResultRow, character: Charact
     } else {
         Text(tr(lang,TextKey.QUEST_CHOOSE_ACTION),fontWeight=FontWeight.Bold)
         node.choices.forEach { c ->
-            OutlinedCard(onClick={choose(c.id)},enabled=!busy) {
-                Text(tr(lang,c.text),Modifier.fillMaxWidth().padding(18.dp),style=MaterialTheme.typography.bodyLarge)
+            val available=QuestEngine.available(c,progress.rewards)
+            OutlinedCard(onClick={choose(c.id)},enabled=!busy && available) {
+                Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                    Text(tr(lang,c.text),style=MaterialTheme.typography.bodyLarge)
+                    c.requiredReward?.let { reward ->
+                        Text(tr(lang,if(available)TextKey.WORLD_BRANCH_OPEN else TextKey.WORLD_BRANCH_LOCK,tr(lang,reward.title)),
+                            style=MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
         }
     }
@@ -261,11 +297,12 @@ internal fun ComicScreen(run: QuestRun,result: ResultRow,character: Character,la
     Text(tr(lang,TextKey.QUEST_COMIC),style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     Text(tr(lang,quest.title),style=MaterialTheme.typography.titleLarge)
     Text(character.name,fontWeight=FontWeight.Bold)
-    QuestEngine.trace(quest,run.path).forEachIndexed { index,panel ->
+    val panels=QuestEngine.trace(quest,run.path)
+    panels.forEachIndexed { index,panel ->
         key(panel.node.id) {
             Card {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text(tr(lang,TextKey.QUEST_SCENE_OF,index+1,4),style=MaterialTheme.typography.labelMedium)
+                    Text(tr(lang,TextKey.QUEST_SCENE_OF,index+1,panels.size),style=MaterialTheme.typography.labelMedium)
                     QuestImage(result.universeId,character,result.avatarScene(),panel.node,lang)
                     Text(AdventureProgress.caption(lang,quest,panel.node))
                     panel.action?.let {

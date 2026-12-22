@@ -61,7 +61,7 @@ object BackupCodec {
         require(backup.adventures.size <= MAX_RESULTS)
         require(backup.adventures.map { it.id }.distinct().size == backup.adventures.size)
         val resultsById = backup.results.associateBy { it.id }
-        require(backup.adventures.all { it.valid() && resultsById[it.resultId]?.characterId == it.characterId }) { "Invalid saved adventure" }
+        require(backup.adventures.all { it.valid() && resultsById[it.resultId]?.let { row -> row.characterId==it.characterId && fi.vladi.versome.quest.QuestEngine.validForWorld(it.questId,it.path,row.universeId) }==true }) { "Invalid saved adventure" }
         require(backup.favorites.size <= catalog.universes.sumOf { it.characters.size })
         require(backup.favorites.distinct().size == backup.favorites.size) { "Duplicate favorite" }
         val backedUpCards = backup.results.map { it.characterId }.toSet()

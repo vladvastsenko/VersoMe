@@ -20,20 +20,20 @@ class QuestEngineTest {
                 val node=trace.last().node
                 visited+=node.id
                 if(node.choices.isEmpty()) {
-                    assertEquals(4,trace.size)
+                    assertTrue(trace.size in 4..quest.maxDecisions+1)
                     assertTrue(trace.dropLast(1).all { it.action!=null })
                     assertNull(trace.last().action)
                     assertTrue(QuestEngine.complete(quest,path))
                     endings+=node.id; paths+=path
                 } else {
-                    assertTrue(trace.size<4)
+                    assertTrue(trace.size<quest.maxDecisions+1)
                     assertFalse(QuestEngine.complete(quest,path))
                     assertEquals(node.choices.size,node.choices.map{it.id}.distinct().size)
                     for(choice in node.choices)walk(QuestEngine.advance(quest,path,choice.id))
                 }
             }
             walk("")
-            assertEquals(8,paths.size)
+            assertEquals(if(quest.worldId==null)8 else 12,paths.size)
             assertEquals(3,endings.size)
             assertEquals(quest.nodes.map{it.id}.toSet(),visited)
         }
@@ -68,6 +68,7 @@ class QuestEngineTest {
     @Test fun everyWorldHasBothExistingSceneAssets() {
         val assets=listOf(File("src/main/assets"),File("app/src/main/assets")).first{File(it,"catalog.json").isFile}
         val catalog=Json.decodeFromString(Catalog.serializer(),File(assets,"catalog.json").readText())
+        assertEquals(catalog.universes.map{it.id}.toSet(),WorldAdventures.quests.map{it.worldId}.toSet())
         for(u in catalog.universes) for(alternate in listOf(false,true)) {
             assertTrue(File(assets,"worlds/${QuestEngine.setting(u.id,alternate)}.webp").isFile)
         }

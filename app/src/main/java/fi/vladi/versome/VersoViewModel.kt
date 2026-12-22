@@ -202,7 +202,7 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
             val result = dao.byId(resultId) ?: return@runOperation
             if (catalog.character(result.characterId) == null) return@runOperation
             // Revalidate against durable choices before opening a locked bonus adventure.
-            if(!AdventureProgress.canStart(questId,AdventureProgress.forResult(result,questDao.snapshot()))) return@runOperation
+            if(!AdventureProgress.canStart(questId,AdventureProgress.forResult(result,questDao.snapshot()),result.universeId)) return@runOperation
             val run = QuestRun(UUID.randomUUID().toString(),result.id,result.characterId,questId,createdAt=System.currentTimeMillis())
             check(questDao.insert(run) != -1L)
             _state.update { it.copy(page=Page.QUEST,questRunId=run.id,questResultId=resultId, freshResult=false,offlineNotice=false) }
@@ -211,14 +211,17 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
     fun openQuest(id: String) = runOperation {
         val run = questDao.byId(id) ?: return@runOperation
         val result = dao.byId(run.resultId) ?: return@runOperation
-        require(result.characterId == run.characterId && run.valid())
+        require(run.belongsTo(result))
         _state.update { it.copy(page=Page.QUEST,questRunId=id,questResultId=result.id, error=null, freshResult=false) }
     }
     fun chooseQuest(id: String, expected: String, choice: String) = runOperation {
         val run = questDao.byId(id) ?: return@runOperation
         if(run.path != expected || _state.value.questRunId != id || _state.value.page != Page.QUEST) return@runOperation
         val definition = QuestEngine.definition(run.questId) ?: error("Unknown quest")
-        val next = QuestEngine.advance(definition,run.path,choice)
+        val result=dao.byId(run.resultId) ?: return@runOperation
+        require(run.belongsTo(result))
+        val rewards=AdventureProgress.forResult(result,questDao.snapshot()).rewards
+        val next = QuestEngine.advanceWithRewards(definition,run.path,choice,rewards)
         check(questDao.advance(id,expected,next)==1)
     }
     fun showComic() = runOperation {
