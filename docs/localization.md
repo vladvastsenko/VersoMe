@@ -23,4 +23,4 @@ Translation-only changes must not change catalog version, identifiers, rarity, t
 
 Run `python3 scripts/validate_localization.py` from the repository root. CI checks the registry, duplicates, unknown or unused keys, nonblank text, placeholder contracts and complete coverage for every enabled locale. Runtime also validates loaded packs. Draft packs may be incomplete while their locale remains disabled. When adding a world or interface message, keep every currently enabled locale complete.
 
-Current state: EN/RU active. Finnish UI 274/274; Finnish catalog 272/1372 (all eight world titles and complete aliens, robots and wizards content). Review remaining Finnish content, language naturalness, long strings and card layouts before activating Finnish. Device language and export checks remain required.
+Current state: EN/FI/RU active in development. All three cover 274/274 UI messages and 1,372/1,372 catalog fields for eight playable worlds. Finnish translations are prepared; native-language review, long-string layout, real-device language switching, and PNG export verification are still required before publication.

@@ -14,7 +14,7 @@ object Languages {
     )
     val target = names.keys.toSet()
     // The CI localization gate checks every enabled language against both dictionaries and content.
-    private val enabledCodes = setOf("en", "ru")
+    private val enabledCodes = setOf("en", "fi", "ru")
     val active = names.filterKeys { it in enabledCodes }
     fun normalize(code: String): String {
         val language = code.trim().lowercase(Locale.ROOT).replace('_','-').substringBefore('-')

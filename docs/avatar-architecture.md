@@ -33,6 +33,7 @@ Per-rig manifest: stable rig ID/version, available poses, expression maps, outfi
 Persist scene descriptors and panel order, not a series of captured selfies. Add localization-independent story IDs, dialogue keys, layout and speech-bubble anchors; produce reusable poses, costumes, locations and expressions through the same rig. Quiz character properties remain the narrative identity; personal appearance controls are never used to infer personality.
 
 ## Release verification gates for the feature
+- Review future art and avatar controls against [appearance diversity requirements](appearance-diversity.md). Do not assign quiz identity or rarity based on appearance. Include every skin palette and hairstyle in regression tests; check representation and actual rig rendering separately on devices.
 - Validate one-face, bad lighting, orientation/mirroring, glasses, occlusion, multiple faces, large/corrupt photos, permission refusal, cancellation/process death, manual-only and photo-free paths.
 - Instrumented Android tests verify no uploaded image, no retained app-owned temporary photo, no photo in backup, no raw points in logs; audit camera and photo picker permissions, SDK behavior and privacy/Data safety statements. A locally running model does not imply the unrelated AdMob/UMP SDK has no network traffic.
 - Validate appearance serialization bounds, asset coverage & clipping, rig interpolation with extreme settings, deterministic card export and collection restoration after upgrade.

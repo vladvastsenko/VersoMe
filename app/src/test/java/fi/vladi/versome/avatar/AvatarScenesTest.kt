@@ -47,6 +47,25 @@ class AvatarScenesTest {
             assertEquals(withAvatar,Json.decodeFromString(Session.serializer(),Json.encodeToString(Session.serializer(),withAvatar)))
         }
     }
+    @Test fun skinAndHairChoicesNeverChangeQuizIdentityOrRarity() {
+        for (u in catalog.universes) {
+            var session = QuizEngine.newSession(catalog,u,108)
+            for (q in QuizEngine.questions(u,session)) session = QuizEngine.append(u,session,q.answers.last().id)
+            val baseline = QuizEngine.profile(u,session)
+            val expected = QuizEngine.match(u,baseline)
+            for (palette in SkinPalette.entries) for (hair in Hair.entries) {
+                val look = Appearance(palette=palette,hair=hair)
+                val personalized = session.copy(appearance=look)
+                assertEquals(baseline,QuizEngine.profile(u,personalized))
+                val actual = QuizEngine.match(u,QuizEngine.profile(u,personalized))
+                assertEquals(expected.id,actual.id)
+                assertEquals(expected.rarity,actual.rarity)
+                val scene = AvatarScenes.create(u.id,actual.id,look)
+                assertEquals(look,AvatarScenes.decode(AvatarScenes.encode(scene),u.id,actual.id)?.appearance)
+            }
+        }
+    }
+
     @Test fun allAnchorExtremesStayInsideFace() {
         for(face in listOf(0,100))for(spacing in listOf(0,100))for(eye in listOf(0,100)){
             val g=AvatarLayout.from(FaceShape(faceWidth=face,eyeSpacing=spacing,eyeWidth=eye,jawWidth=100))

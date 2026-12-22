@@ -17,8 +17,9 @@ class LanguagesTest {
     }
     @Test fun incompleteLocalesRemainUnavailable() {
         assertEquals(25,Languages.target.size)
-        assertEquals(setOf("en","ru"),Languages.active.keys)
-        assertEquals("en",Languages.availableOrEnglish("fi-FI"))
+        assertEquals(setOf("en","fi","ru"),Languages.active.keys)
+        assertEquals("fi",Languages.availableOrEnglish("fi-FI"))
+        assertEquals("en",Languages.availableOrEnglish("et-EE"))
         assertEquals("ru",Languages.availableOrEnglish("ru-RU"))
         assertEquals("en",Languages.availableOrEnglish("unsupported"))
     }

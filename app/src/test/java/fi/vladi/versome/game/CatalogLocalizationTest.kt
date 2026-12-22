@@ -10,7 +10,7 @@ class CatalogLocalizationTest {
     private val directory = listOf(File("src/main/assets"), File("app/src/main/assets")).first { File(it, "catalog.json").isFile }
     private val original = Json.decodeFromString(Catalog.serializer(), File(directory,"catalog.json").readText())
     private val finnish = Json.decodeFromString<Map<String,String>>(File(directory,"catalog-i18n/fi.json").readText())
-    private val translated = CatalogLocalization.withPacks(original, mapOf("fi" to finnish), setOf("en","ru"))
+    private val translated = CatalogLocalization.withPacks(original, mapOf("fi" to finnish), Languages.active.keys)
 
     @Test fun overlaysPreserveIdentityAndMatching() {
         assertEquals(original.version, translated.version)
@@ -30,19 +30,32 @@ class CatalogLocalizationTest {
         }
     }
 
-    @Test fun translatedAndUntranslatedFieldsAreIndependent() {
-        for (u in translated.universes) {
-            assertEquals(finnish.getValue("${u.id}.title"),u.title.inLanguage("fi-FI"))
-            val c = u.characters.first()
-            assertEquals(finnish["${c.id}.biography"] ?: c.biography.en,c.biography.inLanguage("fi"))
-            assertEquals(original.character(c.id)!!.biography.ru,c.biography.inLanguage("ru"))
-            assertEquals(c.biography.en,c.biography.inLanguage("unknown"))
+    @Test fun allFinnishFieldsAndOriginalLanguagesArePreserved() {
+        var count = 0
+        fun verify(key: String, value: LocalText, base: LocalText) {
+            assertEquals(finnish.getValue(key), value.inLanguage("fi-FI"))
+            assertEquals(base.en,value.inLanguage("en"))
+            assertEquals(base.ru,value.inLanguage("ru"))
+            assertEquals(base.en,value.inLanguage("unknown"))
+            count++
         }
-        for (id in listOf("aliens","robots","wizards")) {
-            val u = translated.universe(id)
-            assertTrue(u.characters.all { "fi" in it.biography.extra })
-            assertTrue(u.questions.all { "fi" in it.text.extra && it.answers.all { answer -> "fi" in answer.text.extra } })
+        for ((u,base) in translated.universes.zip(original.universes)) {
+            verify("${u.id}.title",u.title,base.title)
+            for ((c,b) in u.characters.zip(base.characters)) {
+                verify("${c.id}.type",c.type,b.type)
+                verify("${c.id}.origin",c.origin,b.origin)
+                verify("${c.id}.biography",c.biography,b.biography)
+                verify("${c.id}.power",c.power,b.power)
+                verify("${c.id}.strength",c.strength,b.strength)
+                verify("${c.id}.weakness",c.weakness,b.weakness)
+                verify("${c.id}.mission",c.mission,b.mission)
+            }
+            for ((q,b) in u.questions.zip(base.questions)) {
+                verify("${q.id}.text",q.text,b.text)
+                for ((a,ba) in q.answers.zip(b.answers)) verify("${a.id}.text",a.text,ba.text)
+            }
         }
+        assertEquals(finnish.size,count)
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -58,6 +71,6 @@ class CatalogLocalizationTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun incompleteContentCannotBecomeActive() {
-        CatalogLocalization.withPacks(original,mapOf("fi" to finnish),setOf("en","ru","fi"))
+        CatalogLocalization.withPacks(original,mapOf("fi" to finnish.minus("${original.universes.first().id}.title")),setOf("en","ru","fi"))
     }
 }
