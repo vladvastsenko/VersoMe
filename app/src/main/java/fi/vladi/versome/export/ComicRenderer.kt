@@ -93,7 +93,7 @@ object ComicRenderer {
         val title=layout("VersoMe · "+tr(lang,req.quest.title),43f,light,true)
         val name=layout(req.character.name,32f,light)
         val captions=panels.mapIndexed { i,p ->
-            layout("${i+1}. "+tr(lang,p.node.narration),32f,ink) to p.action?.let {
+            layout("${i+1}. "+AdventureProgress.caption(lang,req.quest,p.node),32f,ink) to p.action?.let {
                 layout(tr(lang,TextKey.QUEST_ACTION,tr(lang,it.text)),31f,accent,true)
             }
         }

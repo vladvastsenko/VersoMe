@@ -43,7 +43,10 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
     Text(tr(lang,TextKey.ADVENTURES), style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     val available = results.filter { catalog.character(it.characterId)!=null }
     val selected = available.firstOrNull { it.id==selectedId } ?: available.firstOrNull()
-    val heroes = (listOfNotNull(selected)+available.distinctBy { it.characterId }).distinctBy { it.id }
+    // Include every saved result with a different look or its own adventure history.
+    val withHistory = runs.map { it.resultId }.toSet()
+    val heroes = (listOfNotNull(selected)+available.filter { it.id in withHistory || it.avatarScene()!=null }+
+        available.distinctBy { it.characterId }).distinctBy { it.id }
     if (selected==null) {
         Text(tr(lang,TextKey.QUEST_NO_HERO))
         Button(onClick=discover,enabled=!busy) { Text(tr(lang,TextKey.CHOOSE_A_UNIVERSE)) }
@@ -58,7 +61,14 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
             }
             DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}) {
                 heroes.forEach { row ->
-                    DropdownMenuItem(text={ Text(catalog.character(row.characterId)!!.name) },
+                    DropdownMenuItem(text={
+                        Column {
+                            Text(catalog.character(row.characterId)!!.name)
+                            Text(java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT,java.util.Locale.forLanguageTag(lang))
+                                .format(java.util.Date(row.createdAt)) + if(row.avatarScene()!=null) " · "+tr(lang,TextKey.PERSONAL_AVATAR) else "",
+                                style=MaterialTheme.typography.bodySmall)
+                        }
+                    },
                         onClick={expanded=false;select(row.id)})
                 }
             }
@@ -66,11 +76,13 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
         val selectedCharacter=catalog.character(selected.characterId)!!
         val chapters=remember(selected,runs){QuestSeries.chapters(selected,runs)}
         val next=remember(selected,runs){QuestSeries.nextEpisode(selected,runs)}
+        val progress=remember(selected,runs){AdventureProgress.forResult(selected,runs)}
+        val mainCompleted=progress.completedEpisodes.count{it in QuestSeries.mainEpisodeIds}
         Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.primaryContainer)) {
             Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 Text(tr(lang,TextKey.SERIES_TITLE),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-                Text(tr(lang,TextKey.SERIES_PROGRESS,chapters.size,QuestSeries.episodeIds.size))
-                LinearProgressIndicator(progress={chapters.size.toFloat()/QuestSeries.episodeIds.size},modifier=Modifier.fillMaxWidth())
+                Text(tr(lang,TextKey.SERIES_PROGRESS,mainCompleted,QuestSeries.mainEpisodeIds.size))
+                LinearProgressIndicator(progress={mainCompleted.toFloat()/QuestSeries.mainEpisodeIds.size},modifier=Modifier.fillMaxWidth())
                 if(next!=null) {
                     Text(tr(lang,TextKey.SERIES_NEXT,tr(lang,next.title)),fontWeight=FontWeight.Medium)
                     val unfinished=QuestSeries.unfinished(selected,runs,next.id)
@@ -81,6 +93,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
                 } else Text(tr(lang,TextKey.SERIES_COMPLETE),fontWeight=FontWeight.Bold)
             }
         }
+        StoryInventory(progress,lang)
         Card {
             Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                 Text(tr(lang,TextKey.BOOK_TITLE),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
@@ -99,17 +112,31 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
         QuestSeries.episodes.forEachIndexed { index,quest ->
             val completed=chapters.any { it.questId==quest.id }
             val unfinished=QuestSeries.unfinished(selected,runs,quest.id)
+            val secret=quest.id==QuestSeries.secretId
+            val unlocked=AdventureProgress.canStart(quest.id,progress)
+            val reveal=unlocked || completed || unfinished!=null
             Card {
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                    Text(tr(lang,TextKey.SERIES_EPISODE,index+1),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
-                    Text(tr(lang,quest.title),fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleLarge)
-                    QuestImage(selected.universeId,selectedCharacter,selected.avatarScene(),quest.node("start"),lang)
-                    Text(tr(lang,quest.intro))
+                    Text(if(secret)tr(lang,TextKey.STORY_SECRET) else tr(lang,TextKey.SERIES_EPISODE,index+1),
+                        style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+                    if(reveal) {
+                        Text(tr(lang,quest.title),fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleLarge)
+                        QuestImage(selected.universeId,selectedCharacter,selected.avatarScene(),quest.node("start"),lang)
+                        Text(tr(lang,quest.intro))
+                    }
+                    if(!unlocked) {
+                        Text(tr(lang,TextKey.STORY_SECRET_HINT))
+                        for(trophy in listOf(StoryReward.PIKO,StoryReward.STAR_LANTERN)){
+                            Text(tr(lang,trophy.title)+" · "+tr(lang,if(trophy in progress.rewards)TextKey.UNLOCKED else TextKey.NOT_UNLOCKED),
+                                style=MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    if(secret && unlocked) Text(tr(lang,TextKey.STORY_SECRET_OPEN),color=MaterialTheme.colorScheme.primary)
                     if(completed) Text(tr(lang,TextKey.QUEST_FINISHED),color=MaterialTheme.colorScheme.primary)
                     if(unfinished!=null) Button(onClick={resume(unfinished.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
                         Text(tr(lang,TextKey.SERIES_RESUME))
                     }
-                    OutlinedButton(onClick={start(selected.id,quest.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+                    if(unlocked) OutlinedButton(onClick={start(selected.id,quest.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()) {
                         Text(tr(lang,if(completed)TextKey.SERIES_REPLAY else TextKey.QUEST_START))
                     }
                 }
@@ -152,6 +179,33 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
 }
 
 @Composable
+private fun StoryInventory(progress:StoryProgress,lang:String) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Card {
+        Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Text(tr(lang,TextKey.STORY_JOURNAL),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+            Text(tr(lang,TextKey.STORY_LEVEL,progress.level,progress.endingCount,StoryReward.entries.size))
+            Text(tr(lang,TextKey.STORY_ITEMS_COUNT,progress.items.size)+" · "+tr(lang,TextKey.STORY_COMPANIONS_COUNT,progress.companions.size))
+            if(progress.rewards.isEmpty()) Text(tr(lang,TextKey.STORY_EMPTY),style=MaterialTheme.typography.bodySmall)
+            else {
+                TextButton(onClick={expanded=!expanded}){Text(tr(lang,if(expanded)TextKey.STORY_HIDE else TextKey.STORY_SHOW))}
+                if(expanded) {
+                    for((title,rewards) in listOf(TextKey.STORY_ITEMS to progress.items, TextKey.STORY_COMPANIONS to progress.companions)){
+                        Text(tr(lang,title),fontWeight=FontWeight.Bold)
+                        if(rewards.isEmpty())Text(tr(lang,TextKey.STORY_EMPTY_SECTION),style=MaterialTheme.typography.bodySmall)
+                        for(reward in rewards) {
+                            Text(tr(lang,reward.title),fontWeight=FontWeight.Medium,color=MaterialTheme.colorScheme.primary)
+                            Text(tr(lang,reward.detail),style=MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    Text(tr(lang,TextKey.STORY_REPLAY_HINT),style=MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun QuestImage(world: String, character: Character, avatar: AvatarScene?, node: QuestNode, lang: String) {
     val context=LocalContext.current.applicationContext
     val art by produceState<ImageBitmap?>(null,world,character.id,avatar,node.id,node.shot,node.alternate) {
@@ -181,7 +235,7 @@ internal fun AdventureScene(run: QuestRun, result: ResultRow, character: Charact
     QuestImage(result.universeId,character,result.avatarScene(),node,lang)
     Card {
         Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(tr(lang,node.narration),style=MaterialTheme.typography.bodyLarge)
+            Text(AdventureProgress.caption(lang,quest,node),style=MaterialTheme.typography.bodyLarge)
             panels.getOrNull(panels.size-2)?.action?.let {
                 Text(tr(lang,TextKey.QUEST_ACTION,tr(lang,it.text)),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.primary)
             }
@@ -213,7 +267,7 @@ internal fun ComicScreen(run: QuestRun,result: ResultRow,character: Character,la
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text(tr(lang,TextKey.QUEST_SCENE_OF,index+1,4),style=MaterialTheme.typography.labelMedium)
                     QuestImage(result.universeId,character,result.avatarScene(),panel.node,lang)
-                    Text(tr(lang,panel.node.narration))
+                    Text(AdventureProgress.caption(lang,quest,panel.node))
                     panel.action?.let {
                         Surface(color=MaterialTheme.colorScheme.primaryContainer,shape=RoundedCornerShape(16.dp)) {
                             Text(tr(lang,TextKey.QUEST_ACTION,tr(lang,it.text)),Modifier.fillMaxWidth().padding(12.dp),fontWeight=FontWeight.Medium)

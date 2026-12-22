@@ -84,7 +84,7 @@ internal fun ComicBookControls(result:ResultRow,character:Character,chapters:Lis
                 val book=request(includeAvatar)
                 val uri=ComicBookFiles.forSharing(context,book)
                 context.startActivity(Intent.createChooser(ComicBookFiles.shareIntent(uri),tr(lang,TextKey.BOOK_TITLE)))
-                tr(lang,TextKey.CHOOSE_WHERE_TO_SHARE_YOUR_IMAGE)
+                ""
             }
         }){Text(tr(lang,TextKey.BOOK_SHARE_PDF))}
     }

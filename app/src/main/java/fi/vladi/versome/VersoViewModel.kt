@@ -8,6 +8,7 @@ import fi.vladi.versome.avatar.Appearance
 import fi.vladi.versome.avatar.AvatarScenes
 import fi.vladi.versome.game.*
 import fi.vladi.versome.quest.QuestEngine
+import fi.vladi.versome.quest.AdventureProgress
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
@@ -200,6 +201,8 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         runOperation {
             val result = dao.byId(resultId) ?: return@runOperation
             if (catalog.character(result.characterId) == null) return@runOperation
+            // Revalidate against durable choices before opening a locked bonus adventure.
+            if(!AdventureProgress.canStart(questId,AdventureProgress.forResult(result,questDao.snapshot()))) return@runOperation
             val run = QuestRun(UUID.randomUUID().toString(),result.id,result.characterId,questId,createdAt=System.currentTimeMillis())
             check(questDao.insert(run) != -1L)
             _state.update { it.copy(page=Page.QUEST,questRunId=run.id,questResultId=resultId, freshResult=false,offlineNotice=false) }

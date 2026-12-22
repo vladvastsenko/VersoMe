@@ -61,6 +61,36 @@ object QuestEngine {
             n("end-bridge",TextKey.QM_END_BRIDGE,Shot.ESTABLISHING,true),
             n("end-surprise",TextKey.QM_END_SURPRISE,Shot.EXPLORATION,true),
             n("end-friends",TextKey.QM_END_FRIENDS,Shot.CLOSE_UP,true)
+        )),
+        QuestDefinition("borrowed-minutes-v1",TextKey.QUEST_MINUTES_TITLE,TextKey.QUEST_MINUTES_INTRO,listOf(
+            n("start",TextKey.QT_START,Shot.ESTABLISHING,false,
+                c("bell",TextKey.QT_BELL,"counter"),c("clock",TextKey.QT_CLOCK,"workshop")),
+            n("counter",TextKey.QT_COUNTER,Shot.EXPLORATION,true,
+                c("sort",TextKey.QT_SORT,"queue"),c("trade",TextKey.QT_TRADE,"vault")),
+            n("workshop",TextKey.QT_WORKSHOP,Shot.CLOSE_UP,true,
+                c("adjust",TextKey.QT_ADJUST,"vault"),c("talk",TextKey.QT_TALK,"queue")),
+            n("queue",TextKey.QT_QUEUE,Shot.EXPLORATION,false,
+                c("gift",TextKey.QT_GIFT,"end-tea"),c("balance",TextKey.QT_BALANCE,"end-clock")),
+            n("vault",TextKey.QT_VAULT,Shot.CLOSE_UP,false,
+                c("return",TextKey.QT_RETURN,"end-clock"),c("invent",TextKey.QT_INVENT,"end-minute")),
+            n("end-tea",TextKey.QT_END_TEA,Shot.EXPLORATION,true),
+            n("end-clock",TextKey.QT_END_CLOCK,Shot.ESTABLISHING,true),
+            n("end-minute",TextKey.QT_END_MINUTE,Shot.CLOSE_UP,true)
+        )),
+        QuestDefinition("secret-hour-v1",TextKey.QUEST_HOUR_TITLE,TextKey.QUEST_HOUR_INTRO,listOf(
+            n("start",TextKey.QH_START,Shot.ESTABLISHING,true,
+                c("piko",TextKey.QH_PIKO,"shelf"),c("lantern",TextKey.QH_LANTERN,"mirror")),
+            n("shelf",TextKey.QH_SHELF,Shot.EXPLORATION,false,
+                c("listen",TextKey.QH_LISTEN,"door"),c("read",TextKey.QH_READ,"desk")),
+            n("mirror",TextKey.QH_MIRROR,Shot.CLOSE_UP,false,
+                c("reflect",TextKey.QH_REFLECT,"desk"),c("light",TextKey.QH_LIGHT,"door")),
+            n("door",TextKey.QH_DOOR,Shot.EXPLORATION,true,
+                c("open",TextKey.QH_OPEN,"end-library"),c("leave",TextKey.QH_LEAVE,"end-letter")),
+            n("desk",TextKey.QH_DESK,Shot.CLOSE_UP,true,
+                c("write",TextKey.QH_WRITE,"end-story"),c("stamp",TextKey.QH_STAMP,"end-letter")),
+            n("end-library",TextKey.QH_END_LIBRARY,Shot.ESTABLISHING,false),
+            n("end-letter",TextKey.QH_END_LETTER,Shot.CLOSE_UP,false),
+            n("end-story",TextKey.QH_END_STORY,Shot.EXPLORATION,false)
         ))
     )
     fun definition(id: String) = quests.firstOrNull { it.id == id }

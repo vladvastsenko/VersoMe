@@ -49,7 +49,9 @@ class QuestSeriesTest {
         assertEquals(unfinished,QuestSeries.unfinished(r,all,unfinished.questId))
         val finish=run(r,1,true,1700000000006L)
         assertEquals(listOf(replay,finish,p3),QuestSeries.chapters(r,all+finish))
-        assertNull(QuestSeries.nextEpisode(r,all+finish))
+        assertEquals(QuestSeries.episodes[3],QuestSeries.nextEpisode(r,all+finish))
+        val fourth=run(r,3,true,1700000000007L)
+        assertNull(QuestSeries.nextEpisode(r,all+finish+fourth))
     }
     @Test fun bookRequiresCompletedPathsAndConsistentCharacterAppearance() {
         val first=QuestSeries.episodes[0];val second=QuestSeries.episodes[1]
@@ -57,6 +59,9 @@ class QuestSeriesTest {
         val b=ComicRequest(world.id,character,null,second,path(second),"ru")
         assertEquals(listOf(a,b),ComicBookRequest(listOf(a,b),true).chapters)
         assertEquals(listOf(a),ComicBookRequest(listOf(a),false).chapters)
+        val full=QuestSeries.episodes.map { ComicRequest(world.id,character,null,it,path(it),"ru") }
+        assertEquals(5,ComicBookRequest(full,true).chapters.size)
+        assertEquals(listOf(full.last()),ComicBookRequest(listOf(full.last()),false).chapters)
         assertThrows(IllegalArgumentException::class.java){ComicBookRequest(listOf(a.copy(path="")),true)}
         assertThrows(IllegalArgumentException::class.java){ComicBookRequest(listOf(b,a),true)}
         assertThrows(IllegalArgumentException::class.java){ComicBookRequest(listOf(a,a),true)}

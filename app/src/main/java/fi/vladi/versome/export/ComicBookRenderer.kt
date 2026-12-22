@@ -10,6 +10,7 @@ import fi.vladi.versome.game.Languages
 import fi.vladi.versome.i18n.TextKey
 import fi.vladi.versome.i18n.tr
 import fi.vladi.versome.quest.QuestEngine
+import fi.vladi.versome.quest.AdventureProgress
 import fi.vladi.versome.quest.QuestPanel
 import fi.vladi.versome.quest.QuestSeries
 import java.io.OutputStream
@@ -75,7 +76,7 @@ object ComicBookRenderer {
         val plans=book.chapters.map { chapter ->
             val panels=QuestEngine.trace(chapter.quest,chapter.path)
             val captions=panels.map { p ->
-                val narration=layout(tr(lang,p.node.narration),12.8f,INK,BODY-32)
+                val narration=layout(AdventureProgress.caption(lang,chapter.quest,p.node),12.8f,INK,BODY-32)
                 val action=p.action?.let { layout(tr(lang,TextKey.QUEST_ACTION,tr(lang,it.text)),12.5f,ACCENT,BODY-48,true) }
                 val height=8+ART_HEIGHT+10+narration.height+(action?.let{it.height+16}?:0)+12
                 PanelText(narration,action,height)
@@ -87,7 +88,7 @@ object ComicBookRenderer {
         }
         val total=nextPage-1
         val doc=PdfDocument()
-        // Keep at most thirteen bounded scene bitmaps alive until PDF serialization is finished,
+        // Keep at most 1 + 4 per chapter bounded bitmaps alive until PDF serialization is finished,
         // so native PDF drawing can retain image references safely.
         val images=mutableListOf<Bitmap>()
         try {
@@ -137,8 +138,9 @@ object ComicBookRenderer {
                     val title=layout(tr(lang,plan.request.quest.title),19f,INK,BODY-70,true)
                     text(c,title,M.toFloat(),y+20f)
                     text(c,layout(plan.firstPage.toString(),20f,ACCENT,60,true,Layout.Alignment.ALIGN_OPPOSITE),W-M-60f,y+20f)
-                    y+=title.height+47f
-                    line(c,y);y+=22f
+                    y+=title.height+38f
+                    line(c,y);y+=14f
+                    check(y<795f) { "Contents exceeds page" }
                 }
                 line(c,795f);footer(c)
             }
@@ -153,7 +155,7 @@ object ComicBookRenderer {
                     checkActive()
                     val panel=plan.panels[i];val caption=plan.text[i]
                     c.drawRoundRect(RectF(M.toFloat(),y,(W-M).toFloat(),y+caption.height),11f,11f,paint(WHITE))
-                    val img=QuestIllustration.render(context,plan.request.worldId,plan.request.character,plan.request.avatar,panel.node,960)
+                    val img=QuestIllustration.render(context,plan.request.worldId,plan.request.character,plan.request.avatar,panel.node,800)
                     owned+=img
                     val left=(W-ART_WIDTH)/2f
                     c.drawBitmap(img,null,RectF(left,y+8,left+ART_WIDTH,y+8+ART_HEIGHT),

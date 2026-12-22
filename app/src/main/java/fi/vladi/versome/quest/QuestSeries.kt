@@ -6,7 +6,9 @@ import fi.vladi.versome.data.ResultRow
 /** Derives a volume from saved choices; no second copy of avatars, chapters or progress. */
 object QuestSeries {
     // Explicit, stable episode order. New episodes are appended, not reordered.
-    val episodeIds = listOf("misaddressed-portal-v1","missing-star-v1","map-of-tomorrow-v1")
+    val mainEpisodeIds = listOf("misaddressed-portal-v1","missing-star-v1","map-of-tomorrow-v1","borrowed-minutes-v1")
+    const val secretId = "secret-hour-v1"
+    val episodeIds = mainEpisodeIds + secretId
     val episodes get() = episodeIds.map { checkNotNull(QuestEngine.definition(it)) }
 
     private fun owned(result: ResultRow, runs: List<QuestRun>) = runs.filter {
@@ -24,7 +26,8 @@ object QuestSeries {
 
     fun nextEpisode(result: ResultRow, runs: List<QuestRun>): QuestDefinition? {
         val completed=chapters(result,runs).map { it.questId }.toSet()
-        return episodeIds.firstOrNull { it !in completed }?.let(QuestEngine::definition)
+        val progress=AdventureProgress.forResult(result,runs)
+        return episodeIds.firstOrNull { it !in completed && AdventureProgress.canStart(it,progress) }?.let(QuestEngine::definition)
     }
 
     fun unfinished(result: ResultRow, runs: List<QuestRun>, questId: String): QuestRun? =
