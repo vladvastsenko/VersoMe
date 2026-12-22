@@ -51,7 +51,9 @@ class Preferences(private val context: Context) {
             it.remove(appearance)
             val active = it[session]?.let { raw -> runCatching { codec.decodeFromString(Session.serializer(), raw) }.getOrNull() }
             cleaned = active?.copy(appearance = null)
-            if (cleaned != null) it[session] = codec.encodeToString(Session.serializer(), cleaned!!)
+            val sanitized = cleaned
+            if (sanitized != null) it[session] = codec.encodeToString(Session.serializer(), sanitized)
+            else it.remove(session)
         }
         return cleaned
     }
