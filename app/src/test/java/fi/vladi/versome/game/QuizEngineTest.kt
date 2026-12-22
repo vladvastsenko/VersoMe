@@ -70,4 +70,48 @@ class QuizEngineTest {
         val u = catalog.universes.first()
         QuizEngine.append(u,QuizEngine.newSession(catalog,u,1),"invalid-answer")
     }
+
+    @Test fun catalogIntegrity() {
+        assertEquals(catalog.universes.size, catalog.universes.map { it.id }.toSet().size)
+        val characters = catalog.universes.flatMap { it.characters }
+        assertEquals(characters.size, characters.map { it.id }.toSet().size)
+        for (u in catalog.universes) {
+            assertTrue(u.characters.any { it.rarity == "common" })
+            assertEquals(u.questions.size, u.questions.map { it.id }.toSet().size)
+            for (c in u.characters) {
+                assertTrue(c.rarity in setOf("common", "rare", "epic", "legendary"))
+                assertEquals(6, c.traits.size)
+                assertTrue(c.traits.all { it in 0..100 })
+            }
+            for (q in u.questions) {
+                assertEquals(4, q.answers.size)
+                assertEquals(4, q.answers.map { it.id }.toSet().size)
+                assertTrue(q.answers.all { it.weights.size == 6 })
+            }
+        }
+    }
+
+    @Test fun damagedSessionsCannotResume() {
+        val u = catalog.universes.first()
+        val s = QuizEngine.newSession(catalog, u, 42)
+        assertFalse(QuizEngine.canResume(catalog, s.copy(universeId = "missing")))
+        assertFalse(QuizEngine.canResume(catalog, s.copy(questionIds = List(10) { s.questionIds.first() })))
+        assertFalse(QuizEngine.canResume(catalog, s.copy(answers = List(11) { "invalid" })))
+        assertFalse(QuizEngine.canResume(catalog, s.copy(questionIds = s.questionIds.dropLast(1) + "missing")))
+    }
+
+    @Test fun rarityGateHoldsAtProfileExtremes() {
+        for (u in catalog.universes) for (mask in 0 until 64) {
+            val p = List(6) { if ((mask and (1 shl it)) == 0) 0 else 100 }
+            val c = QuizEngine.match(u, p)
+            val distance = c.traits.zip(p).sumOf { (a,b) -> kotlin.math.abs(a-b) }
+            val limit = when(c.rarity) {
+                "legendary" -> 100
+                "epic" -> 180
+                "rare" -> 250
+                else -> 600
+            }
+            assertTrue(distance <= limit)
+        }
+    }
 }
