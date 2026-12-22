@@ -4,7 +4,7 @@ VersoMe is a free, purely fictional entertainment app by Vladi MTV; no registrat
 
 ## Content
 
-Target: 12 worlds × 10 original characters = 120 cards; at least 30 questions per world. Four answer options, balanced 7–12-question sessions; current development catalog uses 10 out of 12. Planned worlds: aliens, superheroes, supervillains, robots, mythic creatures, fantasy heroes, space travelers, post-apocalypse, wizards, space pirates, time travelers, spirits. 0.3.0 includes aliens, robots, wizards, superheroes and supervillains (32 characters, 96 questions), EN/RU only.
+Target: 12 worlds × 10 original characters = 120 cards; at least 30 questions per world. Four answer options, balanced 7–12-question sessions; current development catalog uses 10 out of 12. Planned worlds: aliens, superheroes, supervillains, robots, mythic creatures, fantasy heroes, space travelers, post-apocalypse, wizards, space pirates, time travelers, spirits. 0.4.0 includes aliens, robots, wizards, superheroes and supervillains (32 characters, 96 questions), EN/RU only.
 
 Rarity thresholds are provisional: legendary requires an especially close profile; epic and rare have looser thresholds; common is always eligible. No ads or payments are needed to open any ordinary collection character. Use deterministic fit checks and simulations when introducing new packs.
 
@@ -12,7 +12,7 @@ Each full character contains a stable ID, translated type/origin/biography/power
 
 ## Remaining release gates
 
-- Original portraits and universe artwork (no existing franchise characters), app icon, welcome artwork, result animations and promo materials. 32 original WebP character portraits and four world scenes are integrated; remaining worlds and promotional artwork are pending. New portrait sheets have 512 × 512 cells; higher-resolution art and layered rigs remain release work.
+- Original portraits and universe artwork (no existing franchise characters), app icon, welcome artwork, result animations and promo materials. 32 original WebP character portraits and ten world scenes are integrated; remaining worlds and promotional artwork are pending. New portrait sheets have 512 × 512 cells; higher-resolution art and layered rigs remain release work.
 - Remaining 7 worlds, expand initial 3 packs to 10 characters and 30 questions each, complete card sets, balanced questionnaire bank, further algorithm tuning.
 - Daily character, comparison, fictional compatibility stories, achievements, collection statistics and per-world set-completion achievement implemented in 0.2.0. Further collection sets and polish remain.
 - Versioned portable collection/history backup and merge restore using user-selected JSON files, validation before applying changes, no automatic cloud backup. Device verification and optional settings backup remain.
@@ -24,4 +24,4 @@ Each full character contains a stable ID, translated type/origin/biography/power
 
 ## Personal appearance and comics
 
-Optional on-device selfie or gallery analysis is now part of the product scope; standard cards remain available. Quiz identity and appearance are separate. See [avatar architecture](avatar-architecture.md) for the versioned artistic controls, Android/Swift boundaries, privacy lifecycle, layered rigs, result snapshot storage, editor and future comics. The data model and local detector adapter are in 0.3.0; the camera/photo picker, editor, actual rig renderer and persisted appearance snapshots are subsequent implementation and release gates.
+Optional on-device selfie or gallery analysis is now part of the product scope; standard cards remain available. Quiz identity and appearance are separate. See [avatar architecture](avatar-architecture.md) for the versioned artistic controls, Android/Swift boundaries, privacy lifecycle, layered rigs, result snapshot storage, editor and future comics. 0.4.0 implements in-memory CameraX capture, system photo picker, editable Appearance controls, five thematic front-facing bust rigs, saved reusable profile, per-result scene snapshots, optional backup and PNG export. Phone/tablet visual quality, permissions, camera behavior, migration and likeness must be verified on devices. Bespoke costume art, richer rigs, pose and expression packs and comics are later work.

@@ -16,7 +16,7 @@ sealed interface FaceAnalysis {
 }
 
 /**
- * Bundled model, no network calls. Caller owns the upright, bounded bitmap and
+ * Bundled model; photo processing is on-device (SDK may send technical usage metrics). Caller owns the upright, bounded bitmap and
  * must release it after analysis. This adapter does not read/write photo files.
  * No classification, tracking, identity matching or raw landmark persistence.
  */

@@ -17,20 +17,23 @@ import fi.vladi.versome.export.CardFiles
 import fi.vladi.versome.export.CardFormat
 import fi.vladi.versome.export.CardRequest
 import fi.vladi.versome.game.Character
+import fi.vladi.versome.avatar.AvatarScene
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun CardExportControls(character: Character, lang: String, user: String) {
+internal fun CardExportControls(character: Character, lang: String, user: String, avatar: AvatarScene? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var formatName by rememberSaveable { mutableStateOf(CardFormat.FULL.name) }
     var includeName by rememberSaveable { mutableStateOf(true) }
+    var includeAvatar by rememberSaveable { mutableStateOf(true) }
+    var pendingAvatar by rememberSaveable { mutableStateOf(true) }
     var pendingFormat by rememberSaveable { mutableStateOf(CardFormat.FULL.name) }
     var pendingName by rememberSaveable { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    fun request() = CardRequest(character, lang, if (includeName) user else "", CardFormat.valueOf(formatName))
+    fun request() = CardRequest(character, lang, if (includeName) user else "", CardFormat.valueOf(formatName), avatar?.takeIf { includeAvatar })
     fun perform(action: suspend () -> String) {
         if (busy) return
         busy = true; status = ""
@@ -43,7 +46,7 @@ internal fun CardExportControls(character: Character, lang: String, user: String
     }
     val document = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         if (uri != null) {
-            val req = CardRequest(character, lang, pendingName, CardFormat.valueOf(pendingFormat))
+            val req = CardRequest(character, lang, pendingName, CardFormat.valueOf(pendingFormat),avatar?.takeIf { pendingAvatar })
             perform {
                 CardFiles.toDocument(context, req, uri)
                 tr(lang, "Image saved.", "Изображение сохранено.")
@@ -61,6 +64,12 @@ internal fun CardExportControls(character: Character, lang: String, user: String
         CardFormat.SOCIAL -> tr(lang,"Compact 1080 × 1350 image.","Компактное изображение 1080 × 1350.")
         CardFormat.STORY -> tr(lang,"Vertical 1080 × 1920 image.","Вертикальное изображение 1080 × 1920.")
     }, style = MaterialTheme.typography.bodySmall)
+    if (avatar != null) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(tr(lang,"Include my avatar","Использовать персональный портрет"),Modifier.weight(1f))
+            Switch(checked=includeAvatar,onCheckedChange={includeAvatar=it},enabled=!busy)
+        }
+    }
     if (user.isNotBlank()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(tr(lang,"Include my name","Указать моё имя"), Modifier.weight(1f))
@@ -79,7 +88,7 @@ internal fun CardExportControls(character: Character, lang: String, user: String
                         tr(lang,"Saved to Pictures/VersoMe.","Сохранено в Pictures/VersoMe.")
                     }
                 } else {
-                    pendingFormat = req.format.name; pendingName = req.name
+                    pendingFormat = req.format.name; pendingName = req.name; pendingAvatar=req.avatar!=null
                     document.launch(CardFiles.filename(req))
                 }
             }

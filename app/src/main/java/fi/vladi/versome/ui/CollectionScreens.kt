@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fi.vladi.versome.data.ResultRow
 import fi.vladi.versome.game.Catalog
+import fi.vladi.versome.avatar.AvatarScene
 import fi.vladi.versome.game.Character
 import fi.vladi.versome.game.CollectionFeatures
 import fi.vladi.versome.game.DailyCharacter
@@ -102,8 +103,8 @@ internal fun CompareScreen(catalog: Catalog, results: List<ResultRow>, lang: Str
     val first = unlocked.find { it.id == firstId } ?: unlocked.first()
     val second = unlocked.find { it.id == secondId && it.id != first.id } ?: unlocked.first { it.id != first.id }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        CompareChoice(tr(lang,"Character 1","Персонаж 1"), first, unlocked.filter { it.id != second.id }, Modifier.weight(1f)) { firstId = it }
-        CompareChoice(tr(lang,"Character 2","Персонаж 2"), second, unlocked.filter { it.id != first.id }, Modifier.weight(1f)) { secondId = it }
+        CompareChoice(tr(lang,"Character 1","Персонаж 1"), first, unlocked.filter { it.id != second.id }, Modifier.weight(1f), results.firstOrNull{ it.characterId==first.id }?.avatarScene()) { firstId = it }
+        CompareChoice(tr(lang,"Character 2","Персонаж 2"), second, unlocked.filter { it.id != first.id }, Modifier.weight(1f), results.firstOrNull{ it.characterId==second.id }?.avatarScene()) { secondId = it }
     }
     val labels = listOf(tr(lang,"Curiosity","Любопытство"),tr(lang,"Courage","Смелость"),tr(lang,"Ingenuity","Изобретательность"),
         tr(lang,"Diplomacy","Дипломатичность"),tr(lang,"Independence","Независимость"),tr(lang,"Chaos","Хаос"))
@@ -126,11 +127,11 @@ internal fun CompareScreen(catalog: Catalog, results: List<ResultRow>, lang: Str
 }
 
 @Composable
-private fun CompareChoice(label: String, chosen: Character, options: List<Character>, modifier: Modifier, select: (String) -> Unit) {
+private fun CompareChoice(label: String, chosen: Character, options: List<Character>, modifier: Modifier, scene:AvatarScene?, select: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
-        Portrait(chosen, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)))
+        Portrait(chosen, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)),scene,420)
         Box {
             OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(chosen.name) }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

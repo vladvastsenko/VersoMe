@@ -1,6 +1,7 @@
 package fi.vladi.versome.game
 
 import kotlinx.serialization.Serializable
+import fi.vladi.versome.avatar.Appearance
 
 @Serializable
 data class LocalText(val en: String, val ru: String) {
@@ -37,5 +38,6 @@ data class Catalog(val version: Int, val universes: List<Universe>) {
 data class Session(
     val id: String, val catalogVersion: Int, val universeId: String,
     val questionIds: List<String>, val answers: List<String> = emptyList(),
-    val seed: Int
+    val seed: Int,
+    val appearance: Appearance? = null
 )

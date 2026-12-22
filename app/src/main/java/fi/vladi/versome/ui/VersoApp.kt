@@ -35,6 +35,7 @@ import fi.vladi.versome.BuildConfig
 import fi.vladi.versome.ads.*
 import fi.vladi.versome.data.ResultRow
 import fi.vladi.versome.game.*
+import fi.vladi.versome.avatar.AvatarScene
 import kotlinx.coroutines.delay
 import java.text.DateFormat
 import java.util.Date
@@ -84,6 +85,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
             }
         } else {
             fun goHome() {
+                if(state.page == Page.AVATAR) { vm.cancelAvatar(); return }
                 val new = state.page == Page.RESULT && state.freshResult
                 vm.navigate(Page.HOME)
                 if (new && !state.busy) ads.afterResult(online)
@@ -124,6 +126,12 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                 }
             ) { inset ->
                 Box(Modifier.fillMaxSize().padding(inset), contentAlignment = Alignment.TopCenter) {
+                    if (state.page == Page.AVATAR && state.avatarDraft != null) {
+                        val draft=state.avatarDraft!!
+                        val world=vm.catalog.universe(draft.previewWorldId ?: draft.worldId ?: "heroes")
+                        AvatarStudio(draft,draft.previewCharacterId ?: world.characters.first().id,world.id,settings.appearance,lang,state.busy,state.error!=null,
+                            vm::editAppearance,vm::continueAvatar,vm::cancelAvatar)
+                    } else {
                     val scroll = rememberScrollState()
                     LaunchedEffect(state.page, state.session?.answers?.size) { scroll.scrollTo(0) }
                     Column(Modifier.widthIn(max = 880.dp).fillMaxWidth().verticalScroll(scroll).padding(16.dp),
@@ -158,6 +166,14 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     MenuTile("◈", tr(lang,"Compare characters","Сравнить персонажей"), Modifier.weight(1f), !state.busy) { vm.navigate(Page.COMPARE) }
                                     MenuTile("🏆", tr(lang,"Achievements","Достижения"), Modifier.weight(1f), !state.busy) { vm.navigate(Page.ACHIEVEMENTS) }
                                 }
+                                Card(onClick = vm::openAvatarStudio, enabled = !state.busy,
+                                    colors = CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.primaryContainer)) {
+                                    Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                                        Text("✧",fontSize=34.sp)
+                                        Column(Modifier.weight(1f)){Text("Avatar Studio",fontWeight=FontWeight.Bold);Text(tr(lang,"Create or edit your appearance","Создай или измени внешность"),style=MaterialTheme.typography.bodyMedium)}
+                                        Text("›",fontSize=26.sp)
+                                    }
+                                }
                                 CollectionFeatures.daily(vm.catalog,LocalDate.now())?.let { daily ->
                                     DailyCard(daily, lang, !state.busy && state.session == null) { vm.start(daily.universe.id) }
                                 }
@@ -187,6 +203,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     }
                                 }
                             }
+                            Page.AVATAR -> Unit // Studio has its own responsive layout above.
                             Page.QUIZ -> {
                                 val session = state.session
                                 if (session != null) {
@@ -219,8 +236,11 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     LaunchedEffect(result.id) { delay(420); revealed = true }
                                     AnimatedVisibility(visible = revealed) {
                                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                            CharacterCard(character, lang, settings.name)
-                                            CardExportControls(character, lang, settings.name)
+                                            CharacterCard(character, lang, settings.name, result.avatarScene())
+                                            CardExportControls(character, lang, settings.name, result.avatarScene())
+                                            if(result.avatarScene()!=null) OutlinedButton(onClick=vm::reuseResultAppearance,enabled=!state.busy,modifier=Modifier.fillMaxWidth()){
+                                                Text(tr(lang,"Reuse this appearance","Использовать эту внешность снова"))
+                                            }
                                         }
                                     }
                                     if (!revealed) {
@@ -259,10 +279,11 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     vm.catalog.character(row.characterId)?.let { c ->
                                         Card(onClick = { vm.showResult(row) }) {
                                             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                Portrait(c, Modifier.size(66.dp).clip(RoundedCornerShape(10.dp)))
+                                                Portrait(c, Modifier.size(66.dp).clip(RoundedCornerShape(10.dp)), row.avatarScene(),192)
                                                 Column(Modifier.weight(1f)) {
                                                     Text(c.name, fontWeight = FontWeight.Bold)
                                                     Text(rarity(lang, c.rarity))
+                                                    if(row.avatarScene()!=null) Text(tr(lang,"Personal avatar","Персональный аватар"),style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary)
                                                     if (!collection) Text(DateFormat.getDateTimeInstance().format(Date(row.createdAt)), style = MaterialTheme.typography.bodySmall)
                                                 }
                                             }
@@ -289,12 +310,32 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                         Text(text)
                                     }
                                 }
+                                HorizontalDivider()
+                                Text("Avatar Studio", fontWeight = FontWeight.Bold)
+                                OutlinedButton(onClick=vm::openAvatarStudio,enabled=!state.busy,modifier=Modifier.fillMaxWidth()){
+                                    Text(tr(lang,"Edit personal appearance","Редактировать личную внешность"))
+                                }
+                                var removeAll by rememberSaveable { mutableStateOf(false) }
+                                if(settings.appearance!=null) OutlinedButton(onClick=vm::forgetRememberedAvatar,enabled=!state.busy,modifier=Modifier.fillMaxWidth()){
+                                    Text(tr(lang,"Forget saved appearance","Забыть сохранённую внешность"))
+                                }
+                                if(settings.appearance!=null || results.any{it.appearanceSnapshot!=null} || state.session?.appearance!=null) {
+                                    TextButton(onClick={removeAll=true},enabled=!state.busy){
+                                        Text(tr(lang,"Remove all stored personal appearances","Удалить все сохранённые параметры внешности"))
+                                    }
+                                }
+                                if(removeAll) AlertDialog(onDismissRequest={removeAll=false},
+                                    title={Text(tr(lang,"Remove personal appearances?","Удалить персональные параметры?"))},
+                                    text={Text(tr(lang,"Your saved avatar and personalized portraits in the collection and current test will revert to the original illustrations. Quiz results remain. Files you previously exported are not changed.","Личный аватар и персональные портреты в коллекции и текущем тесте заменятся обычными иллюстрациями. Результаты тестов сохранятся. Ранее экспортированные файлы не изменятся."))},
+                                    confirmButton={TextButton(onClick={removeAll=false;vm.removeAllPersonalPortraits()}){Text(tr(lang,"Remove","Удалить"))}},
+                                    dismissButton={TextButton(onClick={removeAll=false}){Text(tr(lang,"Cancel","Отмена"))}})
                                 if (ads.privacyRequired) OutlinedButton(onClick = ads::privacy) { Text(tr(lang,"Advertising privacy","Конфиденциальность рекламы")) }
                                 BackupControls(vm.catalog, lang)
                                 Text("VersoMe ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall)
                                 Text(tr(lang,"Development prototype · Fictional entertainment only", "Тестовая версия · Только развлечение"), style = MaterialTheme.typography.bodySmall)
                             }
                         }
+                    }
                     }
                 }
             }
@@ -328,12 +369,13 @@ private fun MenuTile(symbol: String, title: String, modifier: Modifier, enabled:
 }
 
 @Composable
-private fun CharacterCard(c: Character, lang: String, user: String) {
+private fun CharacterCard(c: Character, lang: String, user: String, scene: AvatarScene?) {
     val color = when (c.rarity) { "rare"-> Color(0xFF52E7F2); "epic" -> Color(0xFFE893FF); "legendary" -> Color(0xFFFFC65C); else -> Color(0xFFB8BACB) }
     Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF272248), Night)), RoundedCornerShape(24.dp)).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("VersoMe", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
-        Portrait(c, Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(18.dp)))
+        Portrait(c, Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(18.dp)),scene,900)
+        if(scene!=null) Text(tr(lang,"Personal avatar","Персональный аватар"),color=Color.White,style=MaterialTheme.typography.labelMedium)
         Text(c.name, color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
         Text(rarity(lang,c.rarity), color = color, fontWeight = FontWeight.ExtraBold)
         if (user.isNotBlank()) Text(tr(lang,"Alternate self of $user","Альтернативное я: $user"), color = Color.White)
@@ -368,7 +410,8 @@ private fun CharacterCard(c: Character, lang: String, user: String) {
 
 
 @Composable
-internal fun Portrait(character: Character, modifier: Modifier) {
+internal fun Portrait(character: Character, modifier: Modifier, scene:AvatarScene?=null, avatarSize:Int=600) {
+    if(scene!=null) { AvatarImage(scene,modifier,character.name,avatarSize);return }
     val context = LocalContext.current
     val image = remember(context, character.id) {
         runCatching { context.assets.open("portraits/${character.id}.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()

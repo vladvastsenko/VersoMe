@@ -1,6 +1,7 @@
 package fi.vladi.versome.data
 
 import fi.vladi.versome.game.Catalog
+import fi.vladi.versome.avatar.*
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Test
@@ -44,5 +45,29 @@ class BackupCodecTest {
     }
     @Test fun rejectsOversizedFile() {
         assertThrows(IllegalArgumentException::class.java) { BackupCodec.decode(ByteArray(BackupCodec.MAX_BYTES+1),catalog) }
+    }
+    @Test fun oldBackupWithoutAvatarRemainsReadable() {
+        val p=payload().copy(schemaVersion=1)
+        val oldJson=Json.encodeToString(CollectionBackup.serializer(),p)
+        val decoded=BackupCodec.decode(oldJson.toByteArray(),catalog)
+        assertEquals(1,decoded.schemaVersion)
+        assertNull(decoded.results.first().toRow().appearanceSnapshot)
+    }
+    @Test fun portableAvatarRequiresOptInAndCorrectCharacter() {
+        val p=payload()
+        val r=p.results.first()
+        val scene=AvatarScenes.create(r.universeId,r.characterId,Appearance(hair=Hair.WAVY))
+        val personalized=r.copy(appearance=scene)
+        val roundtrip=BackupCodec.decode(BackupCodec.encode(p.copy(results=listOf(personalized)),catalog).toByteArray(),catalog)
+        val row=roundtrip.results.first().toRow()
+        assertEquals(scene,row.avatarScene())
+        assertNull(BackupResult.fromRow(row).appearance)
+        assertEquals(scene,BackupResult.fromRow(row,true).appearance)
+        assertThrows(IllegalArgumentException::class.java){
+            BackupCodec.validate(p.copy(results=listOf(r.copy(appearance=scene.copy(characterId="wrong")))),catalog)
+        }
+        assertThrows(IllegalArgumentException::class.java){
+            BackupCodec.validate(p.copy(schemaVersion=1,results=listOf(personalized)),catalog)
+        }
     }
 }

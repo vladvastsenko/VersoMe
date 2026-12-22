@@ -4,16 +4,22 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import fi.vladi.versome.data.*
+import fi.vladi.versome.avatar.Appearance
+import fi.vladi.versome.avatar.AvatarScenes
 import fi.vladi.versome.game.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-enum class Page { HOME, UNIVERSES, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS }
+enum class Page { HOME, UNIVERSES, AVATAR, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS }
+
+data class AvatarDraft(val worldId: String?, val origin: Page, val appearance: Appearance = Appearance(),
+    val previewWorldId: String? = null, val previewCharacterId: String? = null)
 
 data class GameState(
     val page: Page = Page.HOME, val session: Session? = null, val result: ResultRow? = null,
-    val busy: Boolean = false, val error: String? = null, val offlineNotice: Boolean = false, val freshResult: Boolean = false
+    val busy: Boolean = false, val error: String? = null, val offlineNotice: Boolean = false, val freshResult: Boolean = false,
+    val avatarDraft: AvatarDraft? = null
 )
 
 class VersoViewModel(application: Application) : AndroidViewModel(application) {
@@ -43,7 +49,7 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
     fun navigate(page: Page) {
-        if (!_state.value.busy) _state.update { it.copy(page = page, error = null, offlineNotice = false, freshResult = false) }
+        if (!_state.value.busy) _state.update { it.copy(page = page, error = null, offlineNotice = false, freshResult = false, avatarDraft = if(page == Page.AVATAR) it.avatarDraft else null) }
     }
     fun retryNetwork() { _state.update { it.copy(offlineNotice = !internet.online()) } }
     fun dismissOffline() { _state.update { it.copy(offlineNotice = false) } }
@@ -51,11 +57,61 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         if (_state.value.busy) return
         if (!internet.online()) { _state.update { it.copy(offlineNotice = true) }; return }
         if (_state.value.session != null) { _state.update { it.copy(page = Page.QUIZ) }; return }
+        // A fresh test always offers a stock-card path; saved appearance is opt-in per test.
+        _state.update { it.copy(page=Page.AVATAR, avatarDraft=AvatarDraft(universeId,it.page),error=null,offlineNotice=false) }
+    }
+    fun openAvatarStudio() {
+        if (_state.value.busy) return
+        _state.update { it.copy(page=Page.AVATAR, avatarDraft=AvatarDraft(null,it.page,settings.value.appearance ?: Appearance()),error=null) }
+    }
+    fun reuseResultAppearance() {
+        val current=_state.value
+        if(current.busy) return
+        val row=current.result ?: return
+        val avatar=row.avatarScene() ?: return
+        _state.update { it.copy(page=Page.AVATAR,freshResult=false,error=null,avatarDraft=
+            AvatarDraft(null,Page.RESULT,avatar.appearance,row.universeId,row.characterId)) }
+    }
+    fun cancelAvatar() {
+        if (_state.value.busy) return
+        _state.update { it.copy(page=it.avatarDraft?.origin ?: Page.HOME, avatarDraft=null,error=null,offlineNotice=false) }
+    }
+    fun editAppearance(value: Appearance) {
+        if (!_state.value.busy) _state.update { old ->
+            old.copy(avatarDraft=old.avatarDraft?.copy(appearance=value))
+        }
+    }
+    fun continueAvatar(useAppearance: Boolean, remember: Boolean = false) {
+        val draft = _state.value.avatarDraft ?: return
+        if (_state.value.busy) return
+        val world = draft.worldId
+        if (world == null) {
+            if (!useAppearance) { cancelAvatar(); return }
+            runOperation {
+                prefs.saveAppearance(draft.appearance)
+                _state.update { it.copy(page=draft.origin,avatarDraft=null) }
+            }
+            return
+        }
+        // Check the connection again after time spent editing or taking a selfie.
+        if (!internet.online()) { _state.update { it.copy(offlineNotice=true) }; return }
+        if (_state.value.session != null) {
+            _state.update { it.copy(page=Page.QUIZ,avatarDraft=null) }
+            return
+        }
         runOperation {
-            val session = QuizEngine.newSession(catalog, catalog.universe(universeId))
-            prefs.saveSession(session)
+            val appearance = draft.appearance.takeIf { useAppearance }
+            val session = QuizEngine.newSession(catalog, catalog.universe(world)).copy(appearance=appearance)
+            prefs.saveSession(session,appearance?.takeIf { remember })
             _state.value = GameState(page = Page.QUIZ, session = session)
         }
+    }
+    fun forgetRememberedAvatar() = runOperation { prefs.saveAppearance(null) }
+    fun removeAllPersonalPortraits() = runOperation {
+        val session = prefs.removeAllAppearance()
+        _state.update { it.copy(session=session,avatarDraft=null) }
+        dao.removeAppearance()
+        _state.update { old -> old.copy(result=old.result?.copy(appearanceSnapshot=null)) }
     }
     fun resume() { if (_state.value.session != null) navigate(Page.QUIZ) }
     fun discard() = runOperation { prefs.saveSession(null); _state.value = GameState(page = Page.UNIVERSES) }
@@ -80,7 +136,8 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         val result = existing ?: run {
             val profile = QuizEngine.profile(universe, session)
             val chosen = QuizEngine.match(universe, profile, dao.unlocked().toSet())
-            ResultRow(session.id, universe.id, chosen.id, profile.joinToString(","), System.currentTimeMillis(), catalog.version)
+            ResultRow(session.id, universe.id, chosen.id, profile.joinToString(","), System.currentTimeMillis(), catalog.version,
+                session.appearance?.let { AvatarScenes.encode(AvatarScenes.create(universe.id,chosen.id,it)) })
                 .also { dao.insert(it) }
         }
         prefs.saveSession(null)

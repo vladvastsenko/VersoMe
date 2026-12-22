@@ -13,10 +13,10 @@ class BackupFiles(context: Context, private val catalog: Catalog) {
     private val app = context.applicationContext
     private val dao = VersoDatabase.get(app).results()
 
-    suspend fun export(uri: Uri): Int = withContext(Dispatchers.IO) {
+    suspend fun export(uri: Uri, includeAppearance: Boolean = false): Int = withContext(Dispatchers.IO) {
         val rows = dao.snapshot()
         val payload = CollectionBackup(catalogVersion = catalog.version, exportedAt = System.currentTimeMillis(),
-            results = rows.map { BackupResult.fromRow(it) })
+            results = rows.map { BackupResult.fromRow(it,includeAppearance) })
         val data = BackupCodec.encode(payload, catalog).toByteArray(Charsets.UTF_8)
         checkNotNull(app.contentResolver.openOutputStream(uri, "wt")).use { it.write(data) }
         rows.size

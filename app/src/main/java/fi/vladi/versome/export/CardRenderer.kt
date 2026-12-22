@@ -16,9 +16,11 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import fi.vladi.versome.game.Character
+import fi.vladi.versome.avatar.AvatarScene
+import fi.vladi.versome.avatar.AvatarRenderer
 
 enum class CardFormat { FULL, SOCIAL, STORY }
-data class CardRequest(val character: Character, val language: String, val name: String, val format: CardFormat)
+data class CardRequest(val character: Character, val language: String, val name: String, val format: CardFormat, val avatar: AvatarScene? = null)
 
 /** Renders the card from the localized dataset, not a screen capture. */
 object CardRenderer {
@@ -84,8 +86,11 @@ object CardRenderer {
         val color = rarityColor(character.rarity)
         val full = request.format == CardFormat.FULL
         val story = request.format == CardFormat.STORY
-        val portrait = context.assets.open("portraits/${character.id}.webp").use { BitmapFactory.decodeStream(it) }
-            ?: error("Portrait missing")
+        val portrait = request.avatar?.let {
+            require(it.characterId == character.id)
+            AvatarRenderer.render(context,it,1080)
+        } ?: (context.assets.open("portraits/${character.id}.webp").use { BitmapFactory.decodeStream(it) }
+            ?: error("Portrait missing"))
         try {
             val plan = Plan()
             plan.text("VersoMe", 62f, white, bold = true, center = true, after = 4f)

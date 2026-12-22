@@ -4,7 +4,7 @@
 
 Original entertainment collectible-character quiz app by Vladi MTV. Native Android (Kotlin / Jetpack Compose), package `fi.vladi.versome`. Characters, quizzes and statistics are fictional, not psychological assessments.
 
-## 0.3.0 development prototype
+## 0.4.0 development prototype
 
 - Five playable worlds: Aliens, Future robots, Wizards, Superheroes, Supervillains.
 - 32 original character profiles, 96 questions, 384 answers (English and Russian).
@@ -12,11 +12,11 @@ Original entertainment collectible-character quiz app by Vladi MTV. Native Andro
 - Local Room history and collection, DataStore settings and resumable quiz.
 - Internet required to start a new test; a started test and saved collection remain accessible.
 - Test AdMob IDs, UMP consent, adaptive banner and interstitial at a post-result transition; release explicitly blocked.
-- 32 original bundled WebP portraits, 20 new 512 × 512 portraits and four world scenes; all independent of localized text.
+- 32 original bundled WebP portraits and ten original world scenes; all independent of localized text.
 - Full PNG card export, social 1080 × 1350 and story 1080 × 1920 layouts; native gallery save on Android 10+, document picker on Android 8/9, native sharing and optional user-name removal.
 - Versioned local collection/history JSON backup; validate and confirm before merging, never overwrite existing result IDs. Preferences and unfinished tests are not included.
 - Character of the day, collection and rarity statistics, eight achievements, comparison and fictional compatibility stories. These derive from the local catalog and history.
-- Portable avatar geometry and style controls, layer order, scene descriptor and bundled local ML Kit detector foundation added; selfie capture, editing, scene rendering, snapshot persistence and comics are not yet exposed. See [avatar architecture](docs/avatar-architecture.md).
+- Avatar Studio: optional in-memory front camera capture (CameraX), system photo picker, bundled on-device ML Kit, 11 manual artistic face controls and eight style selectors. Five world-specific original procedural 2.5D portrait rigs; customizable bust preview, result/history/comparison/PNG use the same scene snapshot. Optional remembered profile, erase appearance without erasing results, non-destructive Room migration and optional v2 backup snapshots. Existing stock portraits remain unchanged. Actual device/camera and visual QA, more detailed bespoke rig assets, poses and comics remain release work. See [avatar architecture](docs/avatar-architecture.md).
 - Further artwork, 25 languages, remaining worlds, rewarded cosmetics and store materials are release work, not implemented in this prototype.
 
 ## Build

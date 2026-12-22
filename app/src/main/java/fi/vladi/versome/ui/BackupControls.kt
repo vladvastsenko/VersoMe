@@ -5,6 +5,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -24,6 +26,8 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var preview by remember { mutableStateOf<CollectionBackup?>(null) }
+    var includeAppearance by rememberSaveable { mutableStateOf(false) }
+    var pendingAppearance by rememberSaveable { mutableStateOf(false) }
     fun perform(action: suspend () -> Unit) {
         if (busy) return
         busy = true; status = ""
@@ -38,7 +42,7 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
     }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) perform {
-            val count = files.export(uri)
+            val count = files.export(uri,pendingAppearance)
             status = tr(lang,"Backup saved: $count results.", "Копия сохранена: $count результатов.")
         }
     }
@@ -50,7 +54,12 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
     Text(tr(lang,"Save your collection and test history to a local JSON file. Restore adds only missing results. Your existing results and settings remain unchanged.",
         "Сохрани коллекцию и историю тестов в локальный файл JSON. При восстановлении добавляются только недостающие результаты. Текущие результаты и настройки сохраняются."),
         style = MaterialTheme.typography.bodySmall)
-    OutlinedButton(onClick = { export.launch("VersoMe_collection_${LocalDate.now()}.json") }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(tr(lang,"Include personal avatar settings in backup","Включить параметры внешности карточек в копию"),Modifier.weight(1f))
+        Switch(checked = includeAppearance,onCheckedChange = { includeAppearance = it },enabled = !busy)
+    }
+    Text(tr(lang,"Off by default. No selfies or original photographs are included.","По умолчанию выключено. Селфи и исходные фотографии не включаются."),style=MaterialTheme.typography.bodySmall)
+    OutlinedButton(onClick = { pendingAppearance=includeAppearance; export.launch("VersoMe_collection_${LocalDate.now()}.json") }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
         Text(tr(lang,"Create backup","Создать резервную копию"))
     }
     OutlinedButton(onClick = { restore.launch(arrayOf("application/json","text/plain","application/octet-stream")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
@@ -62,8 +71,8 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
         AlertDialog(
             onDismissRequest = { preview = null },
             title = { Text(tr(lang,"Merge collection?","Объединить коллекции?")) },
-            text = { Text(tr(lang, "The backup contains ${payload.results.size} results. Existing results will not be overwritten.",
-                "В резервной копии ${payload.results.size} результатов. Имеющиеся результаты не будут перезаписаны.")) },
+            text = { Text(tr(lang, "The backup contains ${payload.results.size} results. Existing results will not be overwritten. Personal portraits included: ${payload.results.count { it.appearance != null }}.",
+                "В резервной копии ${payload.results.size} результатов. Имеющиеся результаты не будут перезаписаны. Персональных портретов: ${payload.results.count { it.appearance != null }}.")) },
             confirmButton = {
                 TextButton(onClick = {
                     preview = null
