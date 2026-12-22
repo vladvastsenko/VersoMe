@@ -9,7 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-enum class Page { HOME, UNIVERSES, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS }
+enum class Page { HOME, UNIVERSES, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS }
 
 data class GameState(
     val page: Page = Page.HOME, val session: Session? = null, val result: ResultRow? = null,

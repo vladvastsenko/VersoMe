@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import android.graphics.BitmapFactory
@@ -30,12 +31,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.versome.R
 import fi.vladi.versome.Page
 import fi.vladi.versome.VersoViewModel
+import fi.vladi.versome.BuildConfig
 import fi.vladi.versome.ads.*
 import fi.vladi.versome.data.ResultRow
 import fi.vladi.versome.game.*
 import kotlinx.coroutines.delay
 import java.text.DateFormat
 import java.util.Date
+import java.time.LocalDate
 
 private val Night = Color(0xFF111127)
 private val Violet = Color(0xFF8055E7)
@@ -45,8 +48,8 @@ private val dark = darkColorScheme(primary = Color(0xFFC4AEFF), secondary = Cyan
 private val light = lightColorScheme(primary = Color(0xFF6543BD), secondary = Color(0xFF006B75),
     background = Color(0xFFF8F5FF), surface = Color.White, surfaceVariant = Color(0xFFEDE7FA))
 private fun accent(value: String) = runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(Violet)
-private fun tr(lang: String, en: String, ru: String) = if (lang == "ru") ru else en
-private fun rarity(lang: String, value: String): String = when (value) {
+internal fun tr(lang: String, en: String, ru: String) = if (lang == "ru") ru else en
+internal fun rarity(lang: String, value: String): String = when (value) {
     "rare" -> tr(lang, "Rare", "Редкий")
     "epic" -> tr(lang, "Epic", "Эпический")
     "legendary" -> tr(lang, "Legendary", "Легендарный")
@@ -151,6 +154,13 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     MenuTile("✧", tr(lang,"Random test","Случайный тест"), Modifier.weight(1f), !state.busy, vm::random)
                                     MenuTile("▧", tr(lang,"My collection","Моя коллекция"), Modifier.weight(1f), !state.busy) { vm.navigate(Page.COLLECTION) }
                                 }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    MenuTile("◈", tr(lang,"Compare characters","Сравнить персонажей"), Modifier.weight(1f), !state.busy) { vm.navigate(Page.COMPARE) }
+                                    MenuTile("🏆", tr(lang,"Achievements","Достижения"), Modifier.weight(1f), !state.busy) { vm.navigate(Page.ACHIEVEMENTS) }
+                                }
+                                CollectionFeatures.daily(vm.catalog,LocalDate.now())?.let { daily ->
+                                    DailyCard(daily, lang, !state.busy && state.session == null) { vm.start(daily.universe.id) }
+                                }
                                 val total = vm.catalog.universes.sumOf { it.characters.size }
                                 val collected = results.map { it.characterId }.distinct().size
                                 Text(tr(lang, "Collection: $collected / $total", "Коллекция: $collected / $total"), fontWeight = FontWeight.Bold)
@@ -207,7 +217,12 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 if (result != null && character != null) {
                                     var revealed by remember(result.id) { mutableStateOf(!state.freshResult) }
                                     LaunchedEffect(result.id) { delay(420); revealed = true }
-                                    AnimatedVisibility(visible = revealed) { CharacterCard(character, lang, settings.name) }
+                                    AnimatedVisibility(visible = revealed) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                            CharacterCard(character, lang, settings.name)
+                                            CardExportControls(character, lang, settings.name)
+                                        }
+                                    }
                                     if (!revealed) {
                                         Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
                                             CircularProgressIndicator()
@@ -220,8 +235,26 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                             Page.COLLECTION, Page.HISTORY -> {
                                 val collection = state.page == Page.COLLECTION
                                 Text(if (collection) tr(lang,"My collection","Моя коллекция") else tr(lang,"Test history","История тестов"), style = MaterialTheme.typography.headlineSmall)
-                                val shown = if (collection) results.distinctBy { it.characterId } else results
+                                if (collection) {
+                                    ProgressSummary(vm.catalog, results, lang)
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedButton(onClick = { vm.navigate(Page.COMPARE) }, modifier = Modifier.weight(1f), enabled = !state.busy) { Text(tr(lang,"Compare","Сравнить")) }
+                                        OutlinedButton(onClick = { vm.navigate(Page.ACHIEVEMENTS) }, modifier = Modifier.weight(1f), enabled = !state.busy) { Text(tr(lang,"Achievements","Достижения")) }
+                                    }
+                                }
+                                val all = if (collection) results.distinctBy { it.characterId } else results
+                                var historyPage by rememberSaveable { mutableIntStateOf(0) }
+                                val pageCount = ((all.size + 49)/50).coerceAtLeast(1)
+                                val currentPage = historyPage.coerceIn(0,pageCount-1)
+                                val shown = if (collection) all else all.drop(currentPage*50).take(50)
                                 if (shown.isEmpty()) Text(tr(lang,"Complete your first test to get a card.","Пройди первый тест, чтобы получить карточку."))
+                                if (!collection && pageCount > 1) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                        TextButton(onClick = { historyPage = currentPage-1 }, enabled = currentPage > 0) { Text(tr(lang,"Previous","Назад")) }
+                                        Text("${currentPage+1} / $pageCount")
+                                        TextButton(onClick = { historyPage = currentPage+1 }, enabled = currentPage+1 < pageCount) { Text(tr(lang,"Next","Далее")) }
+                                    }
+                                }
                                 shown.forEach { row ->
                                     vm.catalog.character(row.characterId)?.let { c ->
                                         Card(onClick = { vm.showResult(row) }) {
@@ -237,6 +270,8 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     }
                                 }
                             }
+                            Page.COMPARE -> CompareScreen(vm.catalog, results, lang)
+                            Page.ACHIEVEMENTS -> AchievementsScreen(vm.catalog, results, lang)
                             Page.SETTINGS -> {
                                 Text(tr(lang,"Settings","Настройки"), style = MaterialTheme.typography.headlineSmall)
                                 var name by remember(settings.name) { mutableStateOf(settings.name) }
@@ -255,7 +290,8 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     }
                                 }
                                 if (ads.privacyRequired) OutlinedButton(onClick = ads::privacy) { Text(tr(lang,"Advertising privacy","Конфиденциальность рекламы")) }
-                                Text("VersoMe 0.1.0", style = MaterialTheme.typography.bodySmall)
+                                BackupControls(vm.catalog, lang)
+                                Text("VersoMe ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall)
                                 Text(tr(lang,"Development prototype · Fictional entertainment only", "Тестовая версия · Только развлечение"), style = MaterialTheme.typography.bodySmall)
                             }
                         }
@@ -332,7 +368,7 @@ private fun CharacterCard(c: Character, lang: String, user: String) {
 
 
 @Composable
-private fun Portrait(character: Character, modifier: Modifier) {
+internal fun Portrait(character: Character, modifier: Modifier) {
     val context = LocalContext.current
     val image = remember(context, character.id) {
         runCatching { context.assets.open("portraits/${character.id}.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()

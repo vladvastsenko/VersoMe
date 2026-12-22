@@ -47,9 +47,11 @@ data class ResultRow(
 @Dao
 interface ResultsDao {
     @Query("SELECT * FROM results ORDER BY createdAt DESC") fun observe(): Flow<List<ResultRow>>
+    @Query("SELECT * FROM results ORDER BY createdAt DESC") suspend fun snapshot(): List<ResultRow>
     @Query("SELECT DISTINCT characterId FROM results") suspend fun unlocked(): List<String>
     @Query("SELECT * FROM results WHERE id = :id LIMIT 1") suspend fun byId(id: String): ResultRow?
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(result: ResultRow): Long
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAll(results: List<ResultRow>): List<Long>
 }
 @Database(entities = [ResultRow::class], version = 1, exportSchema = false)
 abstract class VersoDatabase : RoomDatabase() {
