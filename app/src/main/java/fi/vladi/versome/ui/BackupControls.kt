@@ -57,6 +57,7 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
     Text(tr(lang, TextKey.COLLECTION_BACKUP), fontWeight = FontWeight.Bold)
     Text(tr(lang, TextKey.SAVE_YOUR_COLLECTION_FAVORITES_AND_TEST_HISTORY_TO_A_LO),
         style = MaterialTheme.typography.bodySmall)
+    Text(tr(lang, TextKey.QUEST_BACKUP_INFO), style = MaterialTheme.typography.bodySmall)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(tr(lang, TextKey.INCLUDE_SAVED_AVATAR_AND_PERSONAL_PORTRAITS),Modifier.weight(1f))
         Switch(checked = includeAppearance,onCheckedChange = { includeAppearance = it },enabled = !busy)
@@ -77,6 +78,7 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
             text = {
                 Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                     Text(tr(lang, TextKey.RESULTS_FAVORITES_EXISTING_CARDS_WILL_NOT_BE_OVERWRITTE, payload.results.size, payload.favorites.size))
+                    Text(tr(lang, TextKey.QUEST_BACKUP_COUNT, payload.adventures.size))
                     val personalCount = payload.results.count { it.appearance != null }
                     if(personalCount>0 || payload.savedAppearance!=null) {
                         Text(tr(lang, TextKey.PERSONAL_PORTRAITS, personalCount))

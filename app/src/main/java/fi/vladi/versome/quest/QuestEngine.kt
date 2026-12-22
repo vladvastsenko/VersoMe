@@ -1,0 +1,89 @@
+package fi.vladi.versome.quest
+
+import fi.vladi.versome.i18n.TextKey
+
+/** Scene descriptors refer to existing themed art, not pre-rendered comic panels. */
+enum class Shot { ESTABLISHING, EXPLORATION, CLOSE_UP }
+data class QuestChoice(val id: String, val text: TextKey, val next: String)
+data class QuestNode(val id: String, val narration: TextKey, val shot: Shot, val alternate: Boolean,
+                     val choices: List<QuestChoice> = emptyList())
+data class QuestDefinition(val id: String, val title: TextKey, val intro: TextKey, val nodes: List<QuestNode>) {
+    fun node(id: String) = nodes.firstOrNull { it.id == id } ?: error("Unknown quest node")
+}
+data class QuestPanel(val node: QuestNode, val action: QuestChoice? = null)
+
+object QuestEngine {
+    private fun c(id: String, text: TextKey, next: String) = QuestChoice(id,text,next)
+    private fun n(id: String, text: TextKey, shot: Shot, alt: Boolean, vararg choices: QuestChoice) =
+        QuestNode(id,text,shot,alt,choices.toList())
+    val quests = listOf(
+        QuestDefinition("misaddressed-portal-v1",TextKey.QUEST_PORTAL_TITLE,TextKey.QUEST_PORTAL_INTRO,listOf(
+            n("start",TextKey.QP_START,Shot.ESTABLISHING,false,
+                c("inspect",TextKey.QP_INSPECT,"map"),c("enter",TextKey.QP_ENTER,"courier")),
+            n("map",TextKey.QP_MAP,Shot.CLOSE_UP,true,
+                c("decode",TextKey.QP_DECODE,"switch"),c("ask",TextKey.QP_ASK,"parcel")),
+            n("courier",TextKey.QP_COURIER,Shot.EXPLORATION,true,
+                c("follow",TextKey.QP_FOLLOW,"parcel"),c("trace",TextKey.QP_TRACE,"switch")),
+            n("switch",TextKey.QP_SWITCH,Shot.CLOSE_UP,false,
+                c("repair",TextKey.QP_REPAIR,"end-guide"),c("broadcast",TextKey.QP_BROADCAST,"end-party")),
+            n("parcel",TextKey.QP_PARCEL,Shot.EXPLORATION,false,
+                c("deliver",TextKey.QP_DELIVER,"end-guide"),c("unpack",TextKey.QP_UNPACK,"end-cafe")),
+            n("end-guide",TextKey.QP_END_GUIDE,Shot.ESTABLISHING,true),
+            n("end-party",TextKey.QP_END_PARTY,Shot.CLOSE_UP,true),
+            n("end-cafe",TextKey.QP_END_CAFE,Shot.EXPLORATION,true)
+        )),
+        QuestDefinition("missing-star-v1",TextKey.QUEST_STAR_TITLE,TextKey.QUEST_STAR_INTRO,listOf(
+            n("start",TextKey.QS_START,Shot.ESTABLISHING,false,
+                c("search",TextKey.QS_SEARCH,"trail"),c("listen",TextKey.QS_LISTEN,"song")),
+            n("trail",TextKey.QS_TRAIL,Shot.EXPLORATION,true,
+                c("collect",TextKey.QS_COLLECT,"box"),c("project",TextKey.QS_PROJECT,"stage")),
+            n("song",TextKey.QS_SONG,Shot.CLOSE_UP,true,
+                c("hum",TextKey.QS_HUM,"stage"),c("signal",TextKey.QS_SIGNAL,"box")),
+            n("box",TextKey.QS_BOX,Shot.CLOSE_UP,false,
+                c("free",TextKey.QS_FREE,"end-sky"),c("offer",TextKey.QS_OFFER,"end-lantern")),
+            n("stage",TextKey.QS_STAGE,Shot.EXPLORATION,false,
+                c("concert",TextKey.QS_CONCERT,"end-show"),c("rest",TextKey.QS_REST,"end-sky")),
+            n("end-sky",TextKey.QS_END_SKY,Shot.ESTABLISHING,true),
+            n("end-lantern",TextKey.QS_END_LANTERN,Shot.CLOSE_UP,true),
+            n("end-show",TextKey.QS_END_SHOW,Shot.EXPLORATION,true)
+        ))
+    )
+    fun definition(id: String) = quests.firstOrNull { it.id == id }
+    /** The path is persisted as stable choice identifiers. Presentation language, appearance
+     * and random numbers never enter the branching logic. */
+    fun trace(quest: QuestDefinition, path: String): List<QuestPanel> {
+        require(path.length <= 120)
+        val choices = if(path.isEmpty()) emptyList() else path.split(',')
+        require(choices.size <= 3 && choices.all { it.isNotBlank() })
+        var node = quest.node("start")
+        val panels = mutableListOf<QuestPanel>()
+        for(id in choices) {
+            val selected = node.choices.firstOrNull { it.id == id } ?: throw IllegalArgumentException("Invalid quest choice")
+            panels += QuestPanel(node,selected)
+            node = quest.node(selected.next)
+        }
+        panels += QuestPanel(node)
+        return panels
+    }
+    fun complete(quest: QuestDefinition, path: String) = trace(quest,path).last().node.choices.isEmpty()
+    fun advance(quest: QuestDefinition, path: String, choiceId: String): String {
+        require(trace(quest,path).last().node.choices.any { it.id == choiceId })
+        return if(path.isEmpty()) choiceId else "$path,$choiceId"
+    }
+    fun valid(questId: String, path: String) = definition(questId)?.let {
+        runCatching { trace(it,path); true }.getOrDefault(false)
+    } ?: false
+
+    /** Assets already bundled in 0.5.3. No new art or runtime AI is needed. */
+    fun setting(world: String, alternate: Boolean): String = if(!alternate) world else when(world) {
+        "aliens" -> "aliens-canyon"
+        "robots" -> "robots-station"
+        "wizards" -> "wizards-library"
+        "heroes" -> "heroes-lounge"
+        "villains" -> "villains-lair"
+        "mythics" -> "mythics-lake"
+        "fantasy" -> "fantasy-garden"
+        "travelers" -> "travelers-port"
+        else -> world
+    }
+}

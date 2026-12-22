@@ -19,8 +19,8 @@ object CardFiles {
     fun filename(request: CardRequest): String =
         "VersoMe_${request.character.id}_${request.format.name.lowercase()}_${System.currentTimeMillis()}.png"
 
-    private suspend fun encode(context: Context, request: CardRequest, writer: (Bitmap) -> Uri): Uri {
-        val image = withContext(Dispatchers.Default) { CardRenderer.render(context.applicationContext, request) }
+    private suspend fun encode(renderer: () -> Bitmap, writer: (Bitmap) -> Uri): Uri {
+        val image = withContext(Dispatchers.Default) { renderer() }
         return try { withContext(Dispatchers.IO) { writer(image) } } finally { image.recycle() }
     }
 
@@ -31,16 +31,22 @@ object CardFiles {
     }
 
     suspend fun toDocument(context: Context, request: CardRequest, uri: Uri): Uri =
-        encode(context, request) { bitmap ->
+        toDocumentImage(context,uri) { CardRenderer.render(context.applicationContext,request) }
+
+    suspend fun toDocumentImage(context: Context, uri: Uri, renderer: () -> Bitmap): Uri =
+        encode(renderer) { bitmap ->
             write(bitmap, context.contentResolver.openOutputStream(uri, "wt")); uri
         }
 
-    suspend fun toGallery(context: Context, request: CardRequest): Uri {
+    suspend fun toGallery(context: Context, request: CardRequest): Uri =
+        toGalleryImage(context,filename(request)) { CardRenderer.render(context.applicationContext,request) }
+
+    suspend fun toGalleryImage(context: Context, name: String, renderer: () -> Bitmap): Uri {
         require(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-        return encode(context, request) { bitmap ->
+        return encode(renderer) { bitmap ->
             val resolver = context.contentResolver
             val values = ContentValues().apply {
-                put(MediaStore.Images.Media.DISPLAY_NAME, filename(request))
+                put(MediaStore.Images.Media.DISPLAY_NAME, name)
                 put(MediaStore.Images.Media.MIME_TYPE, "image/png")
                 put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/VersoMe")
                 put(MediaStore.Images.Media.IS_PENDING, 1)
@@ -58,10 +64,13 @@ object CardFiles {
     }
 
     suspend fun forSharing(context: Context, request: CardRequest): Uri =
-        encode(context, request) { bitmap ->
+        shareImage(context,filename(request)) { CardRenderer.render(context.applicationContext,request) }
+
+    suspend fun shareImage(context: Context, name: String, renderer: () -> Bitmap): Uri =
+        encode(renderer) { bitmap ->
             val directory = File(context.cacheDir, "shared_cards").apply { mkdirs() }
             directory.listFiles()?.filter { it.isFile && System.currentTimeMillis()-it.lastModified() > 2L*24*60*60*1000 }?.forEach { it.delete() }
-            val file = File(directory, "${UUID.randomUUID()}_${filename(request)}")
+            val file = File(directory, "${UUID.randomUUID()}_$name")
             try {
                 write(bitmap, file.outputStream())
                 FileProvider.getUriForFile(context, "${context.packageName}.cards", file)

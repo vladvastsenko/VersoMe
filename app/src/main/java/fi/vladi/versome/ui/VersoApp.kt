@@ -65,6 +65,8 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val results by vm.results.collectAsStateWithLifecycle()
+    val runs by vm.questRuns.collectAsStateWithLifecycle()
+    val currentRun = runs.firstOrNull { it.id==state.questRunId }
     val online by vm.online.collectAsStateWithLifecycle()
     val lang = settings.language
     var splash by remember { mutableStateOf(true) }
@@ -136,10 +138,10 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                             vm::editAppearance,vm::continueAvatar,vm::cancelAvatar)
                     } else {
                     val scroll = rememberScrollState()
-                    LaunchedEffect(state.page, state.session?.answers?.size) { scroll.scrollTo(0) }
+                    LaunchedEffect(state.page, state.session?.answers?.size,currentRun?.path) { scroll.scrollTo(0) }
                     Column(Modifier.widthIn(max = 880.dp).fillMaxWidth().verticalScroll(scroll).padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        if (!online && state.page != Page.QUIZ && state.page != Page.RESULT) {
+                        if (!online && state.page !in setOf(Page.QUIZ,Page.RESULT,Page.QUEST,Page.COMIC)) {
                             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text(tr(lang, TextKey.INTERNET_REQUIRED_FOR_NEW_TESTS_SAVED_CARDS_REMAIN_AVAI), Modifier.weight(1f))
@@ -147,7 +149,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 }
                             }
                         }
-                        if (state.error != null) Text(tr(lang, TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
+                        if (state.error != null) Text(tr(lang, if(state.page in setOf(Page.ADVENTURES,Page.QUEST,Page.COMIC)) TextKey.COULD_NOT_SAVE_YOUR_CHOICE_PLEASE_RETRY else TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
                         when (state.page) {
                             Page.HOME -> {
                                 Text(greeting(lang, settings.name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -168,6 +170,17 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     MenuTile("◈", tr(lang, TextKey.COMPARE_CHARACTERS_2), Modifier.weight(1f), !state.busy) { vm.navigate(Page.COMPARE) }
                                     MenuTile("🏆", tr(lang, TextKey.ACHIEVEMENTS), Modifier.weight(1f), !state.busy) { vm.navigate(Page.ACHIEVEMENTS) }
+                                }
+                                Card(onClick={vm.openAdventures()},enabled=!state.busy,
+                                    colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.secondaryContainer)) {
+                                    Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
+                                        Text("✦",fontSize=34.sp)
+                                        Column(Modifier.weight(1f)){
+                                            Text(tr(lang,TextKey.ADVENTURES),fontWeight=FontWeight.Bold)
+                                            Text(tr(lang,TextKey.QUEST_BACKUP_COUNT,runs.size),style=MaterialTheme.typography.bodyMedium)
+                                        }
+                                        Text("›",fontSize=26.sp)
+                                    }
                                 }
                                 Card(onClick = vm::openAvatarStudio, enabled = !state.busy,
                                     colors = CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.primaryContainer)) {
@@ -242,6 +255,9 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     LaunchedEffect(result.id) { delay(420); revealed = true }
                                     AnimatedVisibility(visible = revealed) {
                                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                            Button(onClick={vm.openAdventures(result.id)},enabled=!state.busy,modifier=Modifier.fillMaxWidth()){
+                                                Text(tr(lang,TextKey.ADVENTURES))
+                                            }
                                             CharacterCard(character, lang, settings.name, result.avatarScene())
                                             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                                                 Text(if(character.id in settings.favorites) tr(lang, TextKey.IN_FAVORITES) else tr(lang, TextKey.ADD_TO_FAVORITES_2),Modifier.weight(1f))
@@ -289,6 +305,21 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 Text(tr(lang, TextKey.TEST_HISTORY),style=MaterialTheme.typography.headlineSmall)
                                 pageState.SaveableStateProvider("history-browser") {
                                     HistoryBrowser(vm.catalog,results,lang,state.busy,vm::showResult)
+                                }
+                            }
+                            Page.ADVENTURES -> AdventureHub(vm.catalog,results,runs,state.questResultId,lang,state.busy,
+                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,{vm.navigate(Page.UNIVERSES)})
+                            Page.QUEST,Page.COMIC -> {
+                                val run = currentRun
+                                val hero = run?.let { r -> results.firstOrNull { it.id==r.resultId && it.characterId==r.characterId } }
+                                val character = hero?.let { vm.catalog.character(it.characterId) }
+                                if(run!=null && hero!=null && character!=null && run.valid()){
+                                    if(state.page==Page.COMIC) ComicScreen(run,hero,character,lang)
+                                    else AdventureScene(run,hero,character,lang,state.busy,
+                                        {choice->vm.chooseQuest(run.id,run.path,choice)},vm::showComic)
+                                } else {
+                                    CircularProgressIndicator()
+                                    TextButton(onClick=vm::back){Text(tr(lang,TextKey.BACK))}
                                 }
                             }
                             Page.COMPARE -> CompareScreen(vm.catalog, results, lang)
@@ -350,7 +381,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
             if (state.offlineNotice) AlertDialog(
                 onDismissRequest = vm::dismissOffline,
                 title = { Text(tr(lang, TextKey.INTERNET_CONNECTION_REQUIRED)) },
-                text = { Text(tr(lang, TextKey.CONNECT_TO_THE_INTERNET_TO_START_A_NEW_TEST_YOUR_COLLEC)) },
+                text = { Text(tr(lang, if(state.questOfflineNotice) TextKey.QUEST_NEW_INTERNET else TextKey.CONNECT_TO_THE_INTERNET_TO_START_A_NEW_TEST_YOUR_COLLEC)) },
                 confirmButton = { TextButton(onClick = vm::retryNetwork) { Text(tr(lang, TextKey.RETRY)) } },
                 dismissButton = { Row { TextButton(onClick = vm::dismissOffline) { Text(tr(lang, TextKey.BACK)) }; TextButton(onClick = onExit) { Text(tr(lang, TextKey.EXIT)) } } }
             )

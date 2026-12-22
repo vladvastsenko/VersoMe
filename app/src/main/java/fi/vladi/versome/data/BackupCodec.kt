@@ -22,12 +22,13 @@ data class BackupResult(
 @Serializable
 data class CollectionBackup(
     val format: String = "VersoMe.collection",
-    val schemaVersion: Int = 3,
+    val schemaVersion: Int = 4,
     val catalogVersion: Int,
     val exportedAt: Long,
     val results: List<BackupResult>,
     val favorites: List<String> = emptyList(),
-    val savedAppearance: Appearance? = null
+    val savedAppearance: Appearance? = null,
+    val adventures: List<QuestRun> = emptyList()
 )
 
 object BackupCodec {
@@ -51,11 +52,16 @@ object BackupCodec {
     }
 
     fun validate(backup: CollectionBackup, catalog: Catalog) {
-        require(backup.format == "VersoMe.collection" && backup.schemaVersion in 1..3) { "Unsupported backup format" }
+        require(backup.format == "VersoMe.collection" && backup.schemaVersion in 1..4) { "Unsupported backup format" }
         require(backup.catalogVersion in 1..catalog.version) { "Catalog version not supported" }
         require(backup.results.size <= MAX_RESULTS)
         require(backup.exportedAt in 1..4_102_444_800_000L)
         require(backup.schemaVersion >= 3 || (backup.favorites.isEmpty() && backup.savedAppearance == null)) { "New fields require schema 3" }
+        require(backup.schemaVersion >= 4 || backup.adventures.isEmpty())
+        require(backup.adventures.size <= MAX_RESULTS)
+        require(backup.adventures.map { it.id }.distinct().size == backup.adventures.size)
+        val resultsById = backup.results.associateBy { it.id }
+        require(backup.adventures.all { it.valid() && resultsById[it.resultId]?.characterId == it.characterId }) { "Invalid saved adventure" }
         require(backup.favorites.size <= catalog.universes.sumOf { it.characters.size })
         require(backup.favorites.distinct().size == backup.favorites.size) { "Duplicate favorite" }
         val backedUpCards = backup.results.map { it.characterId }.toSet()

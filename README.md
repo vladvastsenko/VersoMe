@@ -4,7 +4,7 @@
 
 Original entertainment collectible-character quiz app by Vladi MTV. Native Android (Kotlin / Jetpack Compose), package `fi.vladi.versome`. Characters, quizzes and statistics are fictional, not psychological assessments.
 
-## 0.5.3 development prototype
+## 0.6.0 development prototype
 
 - Eight playable worlds: Aliens, Future robots, Wizards, Superheroes, Supervillains, Mythical creatures, Fantasy realms, Space travelers.
 - 62 original character profiles, 186 questions, 744 answers (English, Finnish and Russian).
@@ -14,10 +14,11 @@ Original entertainment collectible-character quiz app by Vladi MTV. Native Andro
 - Test AdMob IDs, UMP consent, adaptive banner and interstitial at a post-result transition; release explicitly blocked.
 - 62 original bundled WebP portraits and sixteen original world scenes; all independent of localized text.
 - Full PNG card export, social 1080 × 1350 and story 1080 × 1920 layouts; native gallery save on Android 10+, document picker on Android 8/9, native sharing and optional user-name removal.
-- Versioned local collection/history JSON backup (v3, reads v1/v2); favorites included. Optional saved appearance and per-card appearance snapshots, explicit opt-in on export and restore, never include the original photo or overwrite existing results/remembered appearance. Unfinished tests and other settings are not included.
+- Versioned local collection/history JSON backup (v4, reads v1/v2/v3); favorites and saved adventures included. Optional saved appearance and per-card appearance snapshots, explicit opt-in on export and restore, never include the original photo or overwrite existing results/remembered appearance. Unfinished tests and other settings are not included.
 - Character of the day, collection and rarity statistics, eight achievements, comparison and fictional compatibility stories. Collection browser supports unopened mystery cards, favorites, world/rarity filtering, search and sorting, paginated history and localized dates. Return to the previous quiz question while the test is unfinished; session is saved after every edit.
 - Avatar Studio: optional in-memory front camera capture (CameraX), system photo picker, bundled on-device ML Kit, 11 manual artistic face controls and eight style selectors. Eight world-specific original procedural 2.5D portrait rigs; customizable bust preview, result/history/comparison/PNG use the same scene snapshot. Optional remembered profile, erase appearance without erasing results, non-destructive Room migration and optional v2 backup snapshots. Existing stock portraits remain unchanged. Actual device/camera and visual QA, more detailed bespoke rig assets, poses and comics remain release work. See [avatar architecture](docs/avatar-architecture.md).
-- Central typed localization keys for all app-owned UI, avatar controls, achievements and card export (274 messages); complete EN/FI/RU UI dictionaries and all 1,372 catalog text fields per language. Stable per-content-ID overlays support 25 target locales; EN/FI/RU are selectable in the development build. Other languages remain unavailable until their complete translations pass the [completeness gate](docs/localization.md). Finnish language and export layout require device testing and native-language review.
+- Central typed localization keys for all app-owned UI, avatar controls, achievements and card export (332 messages); complete EN/FI/RU UI dictionaries and all 1,372 catalog text fields per language. Stable per-content-ID overlays support 25 target locales; EN/FI/RU are selectable in the development build. Other languages remain unavailable until their complete translations pass the [completeness gate](docs/localization.md). Finnish language and export layout require device testing and native-language review.
+- Illustrated Adventures: two original reusable branching quests (three decisions, four panels, three alternate endings each). Play as an unlocked stock or personalized character, continue a saved quest offline, read and export the completed comic as a PNG. Local database and v4 backup persist choice IDs and the source result reference; no additional illustrations or AI calls. See [quest architecture](docs/adventures.md).
 - Further artwork, the remaining 22 languages and worlds, rewarded cosmetics and store materials are release work, not implemented in this prototype. Future art packs must follow the [appearance diversity requirements](docs/appearance-diversity.md); the existing illustrations are unchanged.
 
 ## Build

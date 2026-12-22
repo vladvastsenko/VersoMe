@@ -29,8 +29,8 @@ background → rear effects → rear hair → body → outfit → neck → head 
 
 Per-rig manifest: stable rig ID/version, available poses, expression maps, outfit IDs, body & head transforms, feature anchors, path/texture masks, layer order, asset references and fallback to stock portrait. Keep complete pack dependencies local. Renderer takes an AvatarScene (stable character ID, Appearance, rig, pose, outfit, setting, expression), not a photo; same renderer returns bitmap for UI and PNG export. Scene/location artwork is separate from portrait. 0.5.0 includes two original location images per world; they are illustrated backgrounds, not rig textures. The first is used in the current front-facing portrait; alternate scenes are reserved for later scene choices.
 
-## Later: personal comics
-Persist scene descriptors and panel order, not a series of captured selfies. Add localization-independent story IDs, dialogue keys, layout and speech-bubble anchors; produce reusable poses, costumes, locations and expressions through the same rig. Quiz character properties remain the narrative identity; personal appearance controls are never used to infer personality.
+## Personal comics: initial implementation and future scope
+0.6.0 persists versioned quest IDs, stable choice paths and a result reference. Each completed adventure composes four panels using existing stock or personalized portraits and existing locations, with localized narrative and selected lines. See [quests](adventures.md). Later, add full action poses, costumes, richer scene and speech-bubble anchors, and bespoke narrative art through the same rig. Quiz character properties remain the narrative identity; personal appearance controls are never used to infer personality.
 
 ## Release verification gates for the feature
 - Review future art and avatar controls against [appearance diversity requirements](appearance-diversity.md). Do not assign quiz identity or rarity based on appearance. Include every skin palette and hairstyle in regression tests; check representation and actual rig rendering separately on devices.

@@ -7,11 +7,13 @@ import fi.vladi.versome.data.*
 import fi.vladi.versome.avatar.Appearance
 import fi.vladi.versome.avatar.AvatarScenes
 import fi.vladi.versome.game.*
+import fi.vladi.versome.quest.QuestEngine
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-enum class Page { HOME, UNIVERSES, AVATAR, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS }
+enum class Page { HOME, UNIVERSES, AVATAR, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS, ADVENTURES, QUEST, COMIC }
 
 data class AvatarDraft(val worldId: String?, val origin: Page, val appearance: Appearance = Appearance(),
     val previewWorldId: String? = null, val previewCharacterId: String? = null)
@@ -19,13 +21,16 @@ data class AvatarDraft(val worldId: String?, val origin: Page, val appearance: A
 data class GameState(
     val page: Page = Page.HOME, val session: Session? = null, val result: ResultRow? = null,
     val busy: Boolean = false, val error: String? = null, val offlineNotice: Boolean = false, val freshResult: Boolean = false,
-    val avatarDraft: AvatarDraft? = null, val returnPage: Page = Page.HOME
+    val avatarDraft: AvatarDraft? = null, val returnPage: Page = Page.HOME,
+    val questResultId: String? = null, val questRunId: String? = null, val questOfflineNotice: Boolean = false
 )
 
 class VersoViewModel(application: Application) : AndroidViewModel(application) {
     val catalog = loadCatalog(application)
     private val prefs = Preferences(application)
     private val dao = VersoDatabase.get(application).results()
+    private val questDao = VersoDatabase.get(application).quests()
+    val questRuns = questDao.observe().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     private val internet = Internet(application)
     val settings = prefs.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
     val results = dao.observe().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -55,7 +60,7 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
     fun navigate(page: Page) {
         if (!_state.value.busy) _state.update {
             val parent = when (page) {
-                Page.COMPARE, Page.ACHIEVEMENTS, Page.SETTINGS -> if (it.page == page) it.returnPage else it.page
+                Page.COMPARE, Page.ACHIEVEMENTS, Page.SETTINGS, Page.ADVENTURES -> if (it.page == page) it.returnPage else it.page
                 else -> Page.HOME
             }
             it.copy(page = page, returnPage = parent, error = null, offlineNotice = false, freshResult = false,
@@ -66,17 +71,22 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         val current = _state.value
         if(current.busy) return
         if(current.page == Page.AVATAR) { cancelAvatar(); return }
-        val parent = if(current.page in setOf(Page.RESULT,Page.COMPARE,Page.ACHIEVEMENTS,Page.SETTINGS)) current.returnPage else Page.HOME
+        val parent = when(current.page) {
+            Page.COMIC -> Page.QUEST
+            Page.QUEST -> Page.ADVENTURES
+            Page.RESULT,Page.COMPARE,Page.ACHIEVEMENTS,Page.SETTINGS,Page.ADVENTURES -> current.returnPage
+            else -> Page.HOME
+        }
         _state.update { it.copy(page = parent, returnPage = Page.HOME, freshResult = false, error = null, offlineNotice = false, avatarDraft = null) }
     }
     fun toggleFavorite(characterId: String) = runOperation {
         if (catalog.character(characterId) != null && characterId in dao.unlocked()) prefs.toggleFavorite(characterId)
     }
     fun retryNetwork() { _state.update { it.copy(offlineNotice = !internet.online()) } }
-    fun dismissOffline() { _state.update { it.copy(offlineNotice = false) } }
+    fun dismissOffline() { _state.update { it.copy(offlineNotice = false, questOfflineNotice = false) } }
     fun start(universeId: String) {
         if (_state.value.busy) return
-        if (!internet.online()) { _state.update { it.copy(offlineNotice = true) }; return }
+        if (!internet.online()) { _state.update { it.copy(offlineNotice = true, questOfflineNotice = false) }; return }
         if (_state.value.session != null) { _state.update { it.copy(page = Page.QUIZ) }; return }
         // A fresh test always offers a stock-card path; saved appearance is opt-in per test.
         _state.update { it.copy(page=Page.AVATAR, avatarDraft=AvatarDraft(universeId,it.page),error=null,offlineNotice=false) }
@@ -115,7 +125,7 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         // Check the connection again after time spent editing or taking a selfie.
-        if (!internet.online()) { _state.update { it.copy(offlineNotice=true) }; return }
+        if (!internet.online()) { _state.update { it.copy(offlineNotice=true,questOfflineNotice=false) }; return }
         if (_state.value.session != null) {
             _state.update { it.copy(page=Page.QUIZ,avatarDraft=null) }
             return
@@ -175,6 +185,48 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun showResult(result: ResultRow) {
         if (!_state.value.busy) _state.update { it.copy(page = Page.RESULT, result = result, freshResult = false, returnPage = it.page.takeIf { page -> page == Page.COLLECTION || page == Page.HISTORY } ?: Page.HOME) }
+    }
+    fun openAdventures(resultId: String? = null) {
+        if (_state.value.busy) return
+        _state.update { it.copy(page=Page.ADVENTURES, questResultId=resultId, questRunId=null,
+            returnPage=Page.HOME, freshResult=false, error=null, offlineNotice=false) }
+    }
+    fun selectQuestHero(id: String) {
+        if (!_state.value.busy) _state.update { it.copy(questResultId=id) }
+    }
+    fun startQuest(resultId: String, questId: String) {
+        if (_state.value.busy || QuestEngine.definition(questId) == null) return
+        if (!internet.online()) { _state.update { it.copy(offlineNotice=true, questOfflineNotice=true) }; return }
+        runOperation {
+            val result = dao.byId(resultId) ?: return@runOperation
+            if (catalog.character(result.characterId) == null) return@runOperation
+            val run = QuestRun(UUID.randomUUID().toString(),result.id,result.characterId,questId,createdAt=System.currentTimeMillis())
+            check(questDao.insert(run) != -1L)
+            _state.update { it.copy(page=Page.QUEST,questRunId=run.id,questResultId=resultId, freshResult=false,offlineNotice=false) }
+        }
+    }
+    fun openQuest(id: String) = runOperation {
+        val run = questDao.byId(id) ?: return@runOperation
+        val result = dao.byId(run.resultId) ?: return@runOperation
+        require(result.characterId == run.characterId && run.valid())
+        _state.update { it.copy(page=Page.QUEST,questRunId=id,questResultId=result.id, error=null, freshResult=false) }
+    }
+    fun chooseQuest(id: String, expected: String, choice: String) = runOperation {
+        val run = questDao.byId(id) ?: return@runOperation
+        if(run.path != expected || _state.value.questRunId != id || _state.value.page != Page.QUEST) return@runOperation
+        val definition = QuestEngine.definition(run.questId) ?: error("Unknown quest")
+        val next = QuestEngine.advance(definition,run.path,choice)
+        check(questDao.advance(id,expected,next)==1)
+    }
+    fun showComic() = runOperation {
+        val id = _state.value.questRunId ?: return@runOperation
+        val run = questDao.byId(id) ?: return@runOperation
+        val quest = QuestEngine.definition(run.questId) ?: return@runOperation
+        if (QuestEngine.complete(quest,run.path)) _state.update { it.copy(page=Page.COMIC) }
+    }
+    fun deleteQuest(id: String) = runOperation {
+        questDao.delete(id)
+        if (_state.value.questRunId == id) _state.update { it.copy(page=Page.ADVENTURES,questRunId=null) }
     }
     fun setName(name: String) { viewModelScope.launch { prefs.name(name) } }
     fun setLanguage(language: String) { viewModelScope.launch { prefs.language(language) } }

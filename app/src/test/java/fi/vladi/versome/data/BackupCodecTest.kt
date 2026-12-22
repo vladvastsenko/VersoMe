@@ -96,4 +96,17 @@ class BackupCodecTest {
             BackupCodec.validate(p.copy(schemaVersion=2,savedAppearance=Appearance()),catalog)
         }
     }
+    @Test fun adventuresArePortableWithoutExtraPersonalData() {
+        val p=payload()
+        val r=p.results.single()
+        val quest=fi.vladi.versome.quest.QuestEngine.quests.first()
+        val adventure=QuestRun(UUID.randomUUID().toString(),r.id,r.characterId,quest.id,
+            quest.node("start").choices.first().id,1700000000000L)
+        val withQuest=p.copy(adventures=listOf(adventure))
+        assertEquals(withQuest,BackupCodec.decode(BackupCodec.encode(withQuest,catalog).toByteArray(),catalog))
+        assertThrows(IllegalArgumentException::class.java){BackupCodec.validate(withQuest.copy(schemaVersion=3),catalog)}
+        assertThrows(IllegalArgumentException::class.java){BackupCodec.validate(withQuest.copy(adventures=listOf(adventure.copy(path="unknown"))),catalog)}
+        assertThrows(IllegalArgumentException::class.java){BackupCodec.validate(withQuest.copy(adventures=listOf(adventure.copy(resultId=UUID.randomUUID().toString()))),catalog)}
+        assertThrows(IllegalArgumentException::class.java){BackupCodec.validate(withQuest.copy(adventures=listOf(adventure,adventure)),catalog)}
+    }
 }

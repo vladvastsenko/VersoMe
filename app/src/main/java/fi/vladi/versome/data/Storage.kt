@@ -97,19 +97,26 @@ interface ResultsDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(result: ResultRow): Long
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAll(results: List<ResultRow>): List<Long>
 }
-@Database(entities = [ResultRow::class], version = 2, exportSchema = false)
+@Database(entities = [ResultRow::class, QuestRun::class], version = 3, exportSchema = false)
 abstract class VersoDatabase : RoomDatabase() {
     abstract fun results(): ResultsDao
+    abstract fun quests(): QuestDao
     companion object {
         internal val MIGRATION_1_2 = object : Migration(1,2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE results ADD COLUMN appearanceSnapshot TEXT")
             }
         }
+        internal val MIGRATION_2_3 = object : Migration(2,3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS quest_runs (id TEXT NOT NULL PRIMARY KEY, resultId TEXT NOT NULL, characterId TEXT NOT NULL, questId TEXT NOT NULL, path TEXT NOT NULL, createdAt INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_quest_runs_resultId ON quest_runs(resultId)")
+            }
+        }
         @Volatile private var instance: VersoDatabase? = null
         fun get(context: Context): VersoDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, VersoDatabase::class.java, "versome.db")
-                .addMigrations(MIGRATION_1_2).build().also { instance = it }
+                .addMigrations(MIGRATION_1_2,MIGRATION_2_3).build().also { instance = it }
         }
     }
 }
