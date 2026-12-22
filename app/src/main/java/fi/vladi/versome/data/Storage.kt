@@ -3,6 +3,7 @@ package fi.vladi.versome.data
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.*
 import androidx.room.migration.Migration
@@ -20,7 +21,7 @@ import java.util.Locale
 private val Context.settingsStore by preferencesDataStore("versome_settings")
 private val codec = Json { ignoreUnknownKeys = true }
 
-data class Settings(val name: String = "", val language: String = deviceLanguage(), val theme: String = "system", val appearance: Appearance? = null)
+data class Settings(val name: String = "", val language: String = deviceLanguage(), val theme: String = "system", val appearance: Appearance? = null, val favorites: Set<String> = emptySet())
 fun deviceLanguage(): String = Languages.availableOrEnglish(Locale.getDefault().language)
 
 class Preferences(private val context: Context) {
@@ -29,8 +30,22 @@ class Preferences(private val context: Context) {
     private val theme = stringPreferencesKey("theme")
     private val session = stringPreferencesKey("active_session")
     private val appearance = stringPreferencesKey("appearance_v1")
+    private val favorites = stringSetPreferencesKey("favorite_character_ids")
     val settings: Flow<Settings> = context.settingsStore.data.map {
-        Settings(it[name].orEmpty(), it[language]?.let(Languages::availableOrEnglish) ?: deviceLanguage(), it[theme] ?: "system", AvatarScenes.decodeAppearance(it[appearance]))
+        Settings(it[name].orEmpty(), it[language]?.let(Languages::availableOrEnglish) ?: deviceLanguage(), it[theme] ?: "system", AvatarScenes.decodeAppearance(it[appearance]), it[favorites].orEmpty().toSet())
+    }
+    suspend fun toggleFavorite(id: String) {
+        context.settingsStore.edit { state ->
+            val current = state[favorites].orEmpty()
+            state[favorites] = if (id in current) current - id else current + id
+        }
+    }
+    suspend fun mergeCollectionPreferences(ids: Set<String>, saved: Appearance?) {
+        context.settingsStore.edit { state ->
+            if (ids.isNotEmpty()) state[favorites] = state[favorites].orEmpty() + ids
+            if (saved != null && AvatarScenes.decodeAppearance(state[appearance]) == null)
+                state[appearance] = AvatarScenes.encodeAppearance(saved)
+        }
     }
     suspend fun name(value: String) { context.settingsStore.edit { it[name] = value.trim().take(40) } }
     suspend fun language(value: String) { require(value in Languages.active); context.settingsStore.edit { it[language] = value } }

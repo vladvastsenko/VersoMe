@@ -1,6 +1,7 @@
 package fi.vladi.versome.data
 
 import fi.vladi.versome.game.Catalog
+import fi.vladi.versome.avatar.Appearance
 import fi.vladi.versome.avatar.AvatarScene
 import fi.vladi.versome.avatar.AvatarScenes
 import kotlinx.serialization.Serializable
@@ -12,7 +13,7 @@ data class BackupResult(
     val id: String, val universeId: String, val characterId: String, val profile: String,
     val createdAt: Long, val catalogVersion: Int, val appearance: AvatarScene? = null
 ) {
-    fun toRow() = ResultRow(id, universeId, characterId, profile, createdAt, catalogVersion, appearance?.let(AvatarScenes::encode))
+    fun toRow(includeAppearance: Boolean = true) = ResultRow(id, universeId, characterId, profile, createdAt, catalogVersion, appearance?.takeIf { includeAppearance }?.let(AvatarScenes::encode))
     companion object {
         fun fromRow(row: ResultRow, includeAppearance: Boolean = false) = BackupResult(row.id, row.universeId, row.characterId, row.profile, row.createdAt, row.catalogVersion, if (includeAppearance) row.avatarScene() else null)
     }
@@ -21,10 +22,12 @@ data class BackupResult(
 @Serializable
 data class CollectionBackup(
     val format: String = "VersoMe.collection",
-    val schemaVersion: Int = 2,
+    val schemaVersion: Int = 3,
     val catalogVersion: Int,
     val exportedAt: Long,
-    val results: List<BackupResult>
+    val results: List<BackupResult>,
+    val favorites: List<String> = emptyList(),
+    val savedAppearance: Appearance? = null
 )
 
 object BackupCodec {
@@ -41,16 +44,22 @@ object BackupCodec {
 
     fun decode(bytes: ByteArray, catalog: Catalog): CollectionBackup {
         require(bytes.size <= MAX_BYTES) { "Backup too large" }
-        val payload = json.decodeFromString(CollectionBackup.serializer(), bytes.decodeToString(throwOnInvalidSequence = true))
+        val text = bytes.decodeToString(throwOnInvalidSequence = true)
+        val payload = json.decodeFromString(CollectionBackup.serializer(), text)
         validate(payload, catalog)
         return payload
     }
 
     fun validate(backup: CollectionBackup, catalog: Catalog) {
-        require(backup.format == "VersoMe.collection" && backup.schemaVersion in 1..2) { "Unsupported backup format" }
+        require(backup.format == "VersoMe.collection" && backup.schemaVersion in 1..3) { "Unsupported backup format" }
         require(backup.catalogVersion in 1..catalog.version) { "Catalog version not supported" }
         require(backup.results.size <= MAX_RESULTS)
         require(backup.exportedAt in 1..4_102_444_800_000L)
+        require(backup.schemaVersion >= 3 || (backup.favorites.isEmpty() && backup.savedAppearance == null)) { "New fields require schema 3" }
+        require(backup.favorites.size <= catalog.universes.sumOf { it.characters.size })
+        require(backup.favorites.distinct().size == backup.favorites.size) { "Duplicate favorite" }
+        val backedUpCards = backup.results.map { it.characterId }.toSet()
+        require(backup.favorites.all { it in backedUpCards }) { "Favorite must belong to backed-up collection" }
         val seen = hashSetOf<String>()
         val characters = catalog.universes.flatMap { u -> u.characters.map { c -> c.id to u.id } }.toMap()
         for (row in backup.results) {

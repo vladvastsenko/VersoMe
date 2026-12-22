@@ -40,6 +40,12 @@ object QuizEngine {
         return session.copy(answers = session.answers + answerId)
     }
 
+    /** Edits the active session only; completed and already persisted results are immutable. */
+    fun undoLast(session: Session): Session {
+        require(session.answers.isNotEmpty() && session.answers.size < session.questionIds.size)
+        return session.copy(answers = session.answers.dropLast(1))
+    }
+
     fun profile(universe: Universe, session: Session): List<Int> {
         val questions = questions(universe, session)
         require(questions.isNotEmpty() && session.answers.size == questions.size)

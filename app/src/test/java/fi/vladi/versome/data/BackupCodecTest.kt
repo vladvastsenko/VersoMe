@@ -70,4 +70,30 @@ class BackupCodecTest {
             BackupCodec.validate(p.copy(schemaVersion=1,results=listOf(personalized)),catalog)
         }
     }
+    @Test fun schemaThreeFavoritesAndReusableAvatarRoundTrip() {
+        val p=payload()
+        val favorite=p.results.single().characterId
+        val custom=Appearance(hair=Hair.CURLY,eyeColor=EyeColor.GREEN)
+        val extended=p.copy(favorites=listOf(favorite),savedAppearance=custom)
+        assertEquals(extended,BackupCodec.decode(BackupCodec.encode(extended,catalog).toByteArray(),catalog))
+        val r=p.results.single()
+        val snapshot=AvatarScenes.create(r.universeId,r.characterId,custom)
+        assertNull(r.copy(appearance=snapshot).toRow(includeAppearance=false).appearanceSnapshot)
+    }
+    @Test fun rejectsFavoritesWithoutOwnedCardAndNewFieldsInOldArchives() {
+        val p=payload()
+        val favorite=p.results.single().characterId
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(p.copy(favorites=listOf("not-a-card")),catalog)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(p.copy(favorites=listOf(favorite,favorite)),catalog)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(p.copy(schemaVersion=2,favorites=listOf(favorite)),catalog)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.validate(p.copy(schemaVersion=2,savedAppearance=Appearance()),catalog)
+        }
+    }
 }

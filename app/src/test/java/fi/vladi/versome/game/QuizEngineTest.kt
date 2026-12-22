@@ -114,4 +114,19 @@ class QuizEngineTest {
             assertTrue(distance <= limit)
         }
     }
+    @Test fun undoLastAnswerRetainsSessionAndOrder() {
+        val u=catalog.universes.first()
+        val original=QuizEngine.newSession(catalog,u,43).copy(appearance=fi.vladi.versome.avatar.Appearance())
+        val first=QuizEngine.questions(u,original)[0]
+        val answered=QuizEngine.append(u,original,first.answers[0].id)
+        val undone=QuizEngine.undoLast(answered)
+        assertEquals(original,undone)
+        val revised=QuizEngine.append(u,undone,first.answers[1].id)
+        assertEquals(listOf(first.answers[1].id),revised.answers)
+        assertTrue(QuizEngine.canResume(catalog,revised))
+        assertThrows(IllegalArgumentException::class.java){QuizEngine.undoLast(original)}
+        var complete=original
+        for(q in QuizEngine.questions(u,original))complete=QuizEngine.append(u,complete,q.answers.first().id)
+        assertThrows(IllegalArgumentException::class.java){QuizEngine.undoLast(complete)}
+    }
 }

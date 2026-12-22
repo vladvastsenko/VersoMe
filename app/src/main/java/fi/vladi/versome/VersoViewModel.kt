@@ -19,7 +19,7 @@ data class AvatarDraft(val worldId: String?, val origin: Page, val appearance: A
 data class GameState(
     val page: Page = Page.HOME, val session: Session? = null, val result: ResultRow? = null,
     val busy: Boolean = false, val error: String? = null, val offlineNotice: Boolean = false, val freshResult: Boolean = false,
-    val avatarDraft: AvatarDraft? = null
+    val avatarDraft: AvatarDraft? = null, val returnPage: Page = Page.HOME
 )
 
 class VersoViewModel(application: Application) : AndroidViewModel(application) {
@@ -40,16 +40,37 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
                 if (session != null) {
                     val valid = QuizEngine.canResume(catalog, session)
                     if (valid) {
-                        if (session.answers.size == session.questionIds.size) finish(session)
+                        if (session.answers.size == session.questionIds.size) {
+                            // Keep the durable session visible so a failed result write is retryable.
+                            _state.value = GameState(page = Page.QUIZ, session = session, busy = true)
+                            finish(session)
+                        }
                         else _state.value = GameState(session = session)
                     } else { prefs.saveSession(null); _state.value = GameState() }
                 } else _state.value = GameState()
             } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { _state.value = GameState(error = "restore") }
+            catch (_: Exception) { _state.update { it.copy(busy = false, error = "restore") } }
         }
     }
     fun navigate(page: Page) {
-        if (!_state.value.busy) _state.update { it.copy(page = page, error = null, offlineNotice = false, freshResult = false, avatarDraft = if(page == Page.AVATAR) it.avatarDraft else null) }
+        if (!_state.value.busy) _state.update {
+            val parent = when (page) {
+                Page.COMPARE, Page.ACHIEVEMENTS, Page.SETTINGS -> if (it.page == page) it.returnPage else it.page
+                else -> Page.HOME
+            }
+            it.copy(page = page, returnPage = parent, error = null, offlineNotice = false, freshResult = false,
+                avatarDraft = if(page == Page.AVATAR) it.avatarDraft else null)
+        }
+    }
+    fun back() {
+        val current = _state.value
+        if(current.busy) return
+        if(current.page == Page.AVATAR) { cancelAvatar(); return }
+        val parent = if(current.page in setOf(Page.RESULT,Page.COMPARE,Page.ACHIEVEMENTS,Page.SETTINGS)) current.returnPage else Page.HOME
+        _state.update { it.copy(page = parent, returnPage = Page.HOME, freshResult = false, error = null, offlineNotice = false, avatarDraft = null) }
+    }
+    fun toggleFavorite(characterId: String) = runOperation {
+        if (catalog.character(characterId) != null && characterId in dao.unlocked()) prefs.toggleFavorite(characterId)
     }
     fun retryNetwork() { _state.update { it.copy(offlineNotice = !internet.online()) } }
     fun dismissOffline() { _state.update { it.copy(offlineNotice = false) } }
@@ -126,6 +147,15 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
             else _state.value = GameState(page = Page.QUIZ, session = updated)
         }
     }
+    fun previousAnswer() {
+        val session = _state.value.session ?: return
+        if (session.answers.isEmpty() || session.answers.size == session.questionIds.size) return
+        runOperation {
+            val edited = QuizEngine.undoLast(session)
+            prefs.saveSession(edited)
+            _state.value = GameState(page = Page.QUIZ, session = edited)
+        }
+    }
     fun retryResult() {
         val session = _state.value.session ?: return
         if (session.answers.size == session.questionIds.size) runOperation { finish(session) }
@@ -144,7 +174,7 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         _state.value = GameState(page = Page.RESULT, result = result, freshResult = true)
     }
     fun showResult(result: ResultRow) {
-        if (!_state.value.busy) _state.update { it.copy(page = Page.RESULT, result = result, freshResult = false) }
+        if (!_state.value.busy) _state.update { it.copy(page = Page.RESULT, result = result, freshResult = false, returnPage = it.page.takeIf { page -> page == Page.COLLECTION || page == Page.HISTORY } ?: Page.HOME) }
     }
     fun setName(name: String) { viewModelScope.launch { prefs.name(name) } }
     fun setLanguage(language: String) { viewModelScope.launch { prefs.language(language) } }

@@ -28,6 +28,7 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
     var preview by remember { mutableStateOf<CollectionBackup?>(null) }
     var includeAppearance by rememberSaveable { mutableStateOf(false) }
     var pendingAppearance by rememberSaveable { mutableStateOf(false) }
+    var restoreAppearance by remember { mutableStateOf(false) }
     fun perform(action: suspend () -> Unit) {
         if (busy) return
         busy = true; status = ""
@@ -47,15 +48,15 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
         }
     }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) perform { preview = files.preview(uri) }
+        if (uri != null) perform { restoreAppearance = false; preview = files.preview(uri) }
     }
     HorizontalDivider()
     Text(tr(lang,"Collection backup","Резервная копия коллекции"), fontWeight = FontWeight.Bold)
-    Text(tr(lang,"Save your collection and test history to a local JSON file. Restore adds only missing results. Your existing results and settings remain unchanged.",
-        "Сохрани коллекцию и историю тестов в локальный файл JSON. При восстановлении добавляются только недостающие результаты. Текущие результаты и настройки сохраняются."),
+    Text(tr(lang,"Save your collection, favorites and test history to a local JSON file. Restore merges missing results and favorites without replacing existing cards.",
+        "Сохрани коллекцию, избранное и историю тестов в локальный файл JSON. При восстановлении добавляются недостающие результаты и избранное без перезаписи карточек."),
         style = MaterialTheme.typography.bodySmall)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(tr(lang,"Include personal avatar settings in backup","Включить параметры внешности карточек в копию"),Modifier.weight(1f))
+        Text(tr(lang,"Include saved avatar and personal portraits","Включить сохранённый аватар и персональные портреты"),Modifier.weight(1f))
         Switch(checked = includeAppearance,onCheckedChange = { includeAppearance = it },enabled = !busy)
     }
     Text(tr(lang,"Off by default. No selfies or original photographs are included.","По умолчанию выключено. Селфи и исходные фотографии не включаются."),style=MaterialTheme.typography.bodySmall)
@@ -71,13 +72,28 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
         AlertDialog(
             onDismissRequest = { preview = null },
             title = { Text(tr(lang,"Merge collection?","Объединить коллекции?")) },
-            text = { Text(tr(lang, "The backup contains ${payload.results.size} results. Existing results will not be overwritten. Personal portraits included: ${payload.results.count { it.appearance != null }}.",
-                "В резервной копии ${payload.results.size} результатов. Имеющиеся результаты не будут перезаписаны. Персональных портретов: ${payload.results.count { it.appearance != null }}.")) },
+            text = {
+                Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Text(tr(lang,"Results: ${payload.results.size}. Favorites: ${payload.favorites.size}. Existing cards will not be overwritten.",
+                        "Результатов: ${payload.results.size}. Избранных: ${payload.favorites.size}. Имеющиеся карточки не будут перезаписаны."))
+                    val personalCount = payload.results.count { it.appearance != null }
+                    if(personalCount>0 || payload.savedAppearance!=null) {
+                        Text(tr(lang,"Personal portraits: $personalCount","Персональных портретов: $personalCount"))
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Checkbox(checked=restoreAppearance,onCheckedChange={restoreAppearance=it})
+                            Text(tr(lang,"Restore personal appearance","Восстановить персональную внешность"))
+                        }
+                        Text(tr(lang,"A saved avatar is restored only if none is already saved. Previously opened cards are never overwritten.",
+                            "Личный аватар восстанавливается, только если его ещё нет. Уже открытые карточки не перезаписываются."),
+                            style=MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     preview = null
                     perform {
-                        val report = files.merge(payload)
+                        val report = files.merge(payload,restoreAppearance)
                         status = tr(lang,"Added: ${report.added}. Already present: ${report.duplicates}.",
                             "Добавлено: ${report.added}. Уже существует: ${report.duplicates}.")
                     }

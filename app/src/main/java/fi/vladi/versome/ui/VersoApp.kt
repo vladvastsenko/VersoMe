@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import android.graphics.BitmapFactory
@@ -37,8 +38,6 @@ import fi.vladi.versome.data.ResultRow
 import fi.vladi.versome.game.*
 import fi.vladi.versome.avatar.AvatarScene
 import kotlinx.coroutines.delay
-import java.text.DateFormat
-import java.util.Date
 import java.time.LocalDate
 
 private val Night = Color(0xFF111127)
@@ -67,6 +66,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
     val lang = settings.language
     var splash by remember { mutableStateOf(true) }
     var discardDialog by remember { mutableStateOf(false) }
+    val pageState = rememberSaveableStateHolder()
     LaunchedEffect(Unit) { delay(2000); splash = false }
     LaunchedEffect(online) { if (online) ads.refreshConsent() }
     LaunchedEffect(state.result?.id, state.freshResult) {
@@ -87,7 +87,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
             fun goHome() {
                 if(state.page == Page.AVATAR) { vm.cancelAvatar(); return }
                 val new = state.page == Page.RESULT && state.freshResult
-                vm.navigate(Page.HOME)
+                vm.back()
                 if (new && !state.busy) ads.afterResult(online)
             }
             BackHandler(state.page != Page.HOME) { goHome() }
@@ -221,6 +221,9 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                                 Text(answer.text.inLanguage(lang), Modifier.fillMaxWidth().padding(20.dp), style = MaterialTheme.typography.bodyLarge)
                                             }
                                         }
+                                        if(index>0) OutlinedButton(onClick=vm::previousAnswer,enabled=!state.busy,modifier=Modifier.fillMaxWidth()) {
+                                            Text(tr(lang,"Previous question","Предыдущий вопрос"))
+                                        }
                                         if (!online) Text(tr(lang,"Connection lost. You can finish this saved test.","Связь потеряна. Можно закончить этот тест."), style = MaterialTheme.typography.bodySmall)
                                     } else if (!state.busy) {
                                         Text(tr(lang,"Your answers are saved.","Ответы сохранены."))
@@ -237,6 +240,10 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     AnimatedVisibility(visible = revealed) {
                                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                             CharacterCard(character, lang, settings.name, result.avatarScene())
+                                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                                                Text(if(character.id in settings.favorites) tr(lang,"In favorites","В избранном") else tr(lang,"Add to favorites","Добавить в избранное"),Modifier.weight(1f))
+                                                FavoriteButton(character.id in settings.favorites,state.busy,lang){vm.toggleFavorite(character.id)}
+                                            }
                                             CardExportControls(character, lang, settings.name, result.avatarScene())
                                             if(result.avatarScene()!=null) OutlinedButton(onClick=vm::reuseResultAppearance,enabled=!state.busy,modifier=Modifier.fillMaxWidth()){
                                                 Text(tr(lang,"Reuse this appearance","Использовать эту внешность снова"))
@@ -248,47 +255,37 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                             CircularProgressIndicator()
                                         }
                                     }
-                                    Button(onClick = { goHome() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(tr(lang,"Back to home","На главную")) }
+                                    Button(onClick = { goHome() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(if(state.returnPage==Page.HOME)tr(lang,"Back to home","На главную")else tr(lang,"Back","Назад")) }
                                     Text(tr(lang,"Saved automatically. All statistics are fictional.","Сохранено автоматически. Все характеристики вымышлены."), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
-                            Page.COLLECTION, Page.HISTORY -> {
-                                val collection = state.page == Page.COLLECTION
-                                Text(if (collection) tr(lang,"My collection","Моя коллекция") else tr(lang,"Test history","История тестов"), style = MaterialTheme.typography.headlineSmall)
-                                if (collection) {
-                                    ProgressSummary(vm.catalog, results, lang)
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedButton(onClick = { vm.navigate(Page.COMPARE) }, modifier = Modifier.weight(1f), enabled = !state.busy) { Text(tr(lang,"Compare","Сравнить")) }
-                                        OutlinedButton(onClick = { vm.navigate(Page.ACHIEVEMENTS) }, modifier = Modifier.weight(1f), enabled = !state.busy) { Text(tr(lang,"Achievements","Достижения")) }
-                                    }
-                                }
-                                val all = if (collection) results.distinctBy { it.characterId } else results
-                                var historyPage by rememberSaveable { mutableIntStateOf(0) }
-                                val pageCount = ((all.size + 49)/50).coerceAtLeast(1)
-                                val currentPage = historyPage.coerceIn(0,pageCount-1)
-                                val shown = if (collection) all else all.drop(currentPage*50).take(50)
-                                if (shown.isEmpty()) Text(tr(lang,"Complete your first test to get a card.","Пройди первый тест, чтобы получить карточку."))
-                                if (!collection && pageCount > 1) {
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                                        TextButton(onClick = { historyPage = currentPage-1 }, enabled = currentPage > 0) { Text(tr(lang,"Previous","Назад")) }
-                                        Text("${currentPage+1} / $pageCount")
-                                        TextButton(onClick = { historyPage = currentPage+1 }, enabled = currentPage+1 < pageCount) { Text(tr(lang,"Next","Далее")) }
-                                    }
-                                }
-                                shown.forEach { row ->
-                                    vm.catalog.character(row.characterId)?.let { c ->
-                                        Card(onClick = { vm.showResult(row) }) {
-                                            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                Portrait(c, Modifier.size(66.dp).clip(RoundedCornerShape(10.dp)), row.avatarScene(),192)
-                                                Column(Modifier.weight(1f)) {
-                                                    Text(c.name, fontWeight = FontWeight.Bold)
-                                                    Text(rarity(lang, c.rarity))
-                                                    if(row.avatarScene()!=null) Text(tr(lang,"Personal avatar","Персональный аватар"),style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary)
-                                                    if (!collection) Text(DateFormat.getDateTimeInstance().format(Date(row.createdAt)), style = MaterialTheme.typography.bodySmall)
-                                                }
-                                            }
+                            Page.COLLECTION -> {
+                                Text(tr(lang,"My collection","Моя коллекция"),style=MaterialTheme.typography.headlineSmall)
+                                var showProgress by rememberSaveable { mutableStateOf(false) }
+                                val total=vm.catalog.universes.sumOf{it.characters.size}
+                                val distinct=CollectionFeatures.unlocked(vm.catalog,results).size
+                                Card {
+                                    Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                        Text(tr(lang,"Collected: $distinct / $total","Собрано: $distinct / $total"),fontWeight=FontWeight.Bold)
+                                        LinearProgressIndicator(progress={distinct.toFloat()/total.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth())
+                                        TextButton(onClick={showProgress=!showProgress}){
+                                            Text(if(showProgress)tr(lang,"Hide statistics","Скрыть статистику")else tr(lang,"Collection statistics","Статистика коллекции"))
                                         }
                                     }
+                                }
+                                if(showProgress) ProgressSummary(vm.catalog,results,lang)
+                                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                                    OutlinedButton(onClick={vm.navigate(Page.COMPARE)},modifier=Modifier.weight(1f),enabled=!state.busy){Text(tr(lang,"Compare","Сравнить"))}
+                                    OutlinedButton(onClick={vm.navigate(Page.ACHIEVEMENTS)},modifier=Modifier.weight(1f),enabled=!state.busy){Text(tr(lang,"Achievements","Достижения"))}
+                                }
+                                pageState.SaveableStateProvider("collection-browser") {
+                                    CollectionBrowserScreen(vm.catalog,results,settings.favorites,lang,state.busy,vm::showResult,vm::toggleFavorite,vm::start)
+                                }
+                            }
+                            Page.HISTORY -> {
+                                Text(tr(lang,"Test history","История тестов"),style=MaterialTheme.typography.headlineSmall)
+                                pageState.SaveableStateProvider("history-browser") {
+                                    HistoryBrowser(vm.catalog,results,lang,state.busy,vm::showResult)
                                 }
                             }
                             Page.COMPARE -> CompareScreen(vm.catalog, results, lang)

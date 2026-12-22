@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import fi.vladi.versome.game.Catalog
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
@@ -12,11 +13,16 @@ data class RestoreReport(val added: Int, val duplicates: Int)
 class BackupFiles(context: Context, private val catalog: Catalog) {
     private val app = context.applicationContext
     private val dao = VersoDatabase.get(app).results()
+    private val prefs = Preferences(app)
 
     suspend fun export(uri: Uri, includeAppearance: Boolean = false): Int = withContext(Dispatchers.IO) {
         val rows = dao.snapshot()
+        val settings = prefs.settings.first()
+        val cards = rows.map { it.characterId }.toSet()
         val payload = CollectionBackup(catalogVersion = catalog.version, exportedAt = System.currentTimeMillis(),
-            results = rows.map { BackupResult.fromRow(it,includeAppearance) })
+            results = rows.map { BackupResult.fromRow(it,includeAppearance) },
+            favorites = settings.favorites.filter { it in cards }.sorted(),
+            savedAppearance = settings.appearance.takeIf { includeAppearance })
         val data = BackupCodec.encode(payload, catalog).toByteArray(Charsets.UTF_8)
         checkNotNull(app.contentResolver.openOutputStream(uri, "wt")).use { it.write(data) }
         rows.size
@@ -39,9 +45,13 @@ class BackupFiles(context: Context, private val catalog: Catalog) {
 
     // The entire payload is validated first; Room inserts the list transactionally.
     // Existing result IDs are never replaced or deleted, even in case of conflict.
-    suspend fun merge(payload: CollectionBackup): RestoreReport = withContext(Dispatchers.IO) {
+    suspend fun merge(payload: CollectionBackup, includeAppearance: Boolean = false): RestoreReport = withContext(Dispatchers.IO) {
         BackupCodec.validate(payload, catalog)
-        val inserted = dao.insertAll(payload.results.map { it.toRow() }).count { it != -1L }
+        val inserted = dao.insertAll(payload.results.map { it.toRow(includeAppearance) }).count { it != -1L }
+        // A conflicting result ID is not overwritten, so import favorites only for cards actually unlocked.
+        val unlocked = dao.unlocked().toSet()
+        prefs.mergeCollectionPreferences(payload.favorites.filter { it in unlocked }.toSet(),
+            payload.savedAppearance.takeIf { includeAppearance })
         RestoreReport(inserted, payload.results.size-inserted)
     }
 }
