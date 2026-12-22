@@ -56,7 +56,11 @@ class BackupFiles(context: Context, private val catalog: Catalog) {
             val added = dao.insertAll(payload.results.map { it.toRow(includeAppearance) }).count { it != -1L }
             // Never replace an existing adventure or bind one to a conflicting result.
             val actual = dao.snapshot().associateBy { it.id }
-            quests.insertAll(payload.adventures.filter { actual[it.resultId]?.let { row -> it.belongsTo(row) }==true })
+            val restorable=payload.adventures.filter { actual[it.resultId]?.let { row -> it.belongsTo(row) }==true }
+            quests.insertAll(restorable)
+            restorable.forEach { run ->
+                if(run.completedAt!=null && run.completionDay!=null) quests.fillCompletion(run.id,run.resultId,run.characterId,run.questId,run.path,run.createdAt,run.completedAt,run.completionDay)
+            }
             added
         }
         // A conflicting result ID is not overwritten, so import favorites only for cards actually unlocked.

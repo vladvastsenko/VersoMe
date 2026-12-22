@@ -38,7 +38,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List<QuestRun>, selectedId: String?,
-                          lang: String, busy: Boolean, select: (String)->Unit, start: (String,String)->Unit,
+                          lang: String, busy: Boolean,mission:MissionSummary, select: (String)->Unit, start: (String,String)->Unit,
                           resume: (String)->Unit, delete: (String)->Unit, discover: ()->Unit) {
     Text(tr(lang,TextKey.ADVENTURES), style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     val available = results.filter { catalog.character(it.characterId)!=null }
@@ -73,6 +73,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
                 }
             }
         }
+        MissionBoard(selected,runs,mission,lang,busy,start,resume)
         val selectedCharacter=catalog.character(selected.characterId)!!
         val chapters=remember(selected,runs){QuestSeries.chapters(selected,runs)}
         val next=remember(selected,runs){QuestSeries.nextEpisode(selected,runs)}
@@ -251,7 +252,7 @@ private fun QuestImage(world: String, character: Character, avatar: AvatarScene?
 }
 
 @Composable
-internal fun AdventureScene(run: QuestRun, result: ResultRow, character: Character, lang: String, busy: Boolean,runs: List<QuestRun>,
+internal fun AdventureScene(run: QuestRun, result: ResultRow, character: Character, lang: String, busy: Boolean,runs: List<QuestRun>,mission:MissionSummary,
                             choose: (String)->Unit, comic: ()->Unit) {
     val quest=QuestEngine.definition(run.questId) ?: return
     val panels=QuestEngine.trace(quest,run.path)
@@ -272,6 +273,9 @@ internal fun AdventureScene(run: QuestRun, result: ResultRow, character: Charact
     }
     if(node.choices.isEmpty()) {
         Text(tr(lang,TextKey.QUEST_FINISHED),fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleLarge)
+        if(run.completionDay==mission.today.toEpochDay() && run.questId==MissionCalendar.dailyQuest(mission.today,result.universeId).id) {
+            Text(tr(lang,TextKey.MISSION_DAILY_DONE),color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Medium)
+        }
         Button(onClick=comic,enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(tr(lang,TextKey.QUEST_READ_COMIC))}
     } else {
         Text(tr(lang,TextKey.QUEST_CHOOSE_ACTION),fontWeight=FontWeight.Bold)

@@ -9,6 +9,7 @@ import fi.vladi.versome.avatar.AvatarScenes
 import fi.vladi.versome.game.*
 import fi.vladi.versome.quest.QuestEngine
 import fi.vladi.versome.quest.AdventureProgress
+import fi.vladi.versome.quest.MissionCalendar
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
@@ -222,7 +223,8 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         require(run.belongsTo(result))
         val rewards=AdventureProgress.forResult(result,questDao.snapshot()).rewards
         val next = QuestEngine.advanceWithRewards(definition,run.path,choice,rewards)
-        check(questDao.advance(id,expected,next)==1)
+        val stamp=if(QuestEngine.complete(definition,next)) MissionCalendar.finishStamp(run.createdAt,System.currentTimeMillis(),java.time.ZoneId.systemDefault()) else null
+        check(questDao.advance(id,expected,next,stamp?.time,stamp?.day)==1)
     }
     fun showComic() = runOperation {
         val id = _state.value.questRunId ?: return@runOperation

@@ -2,6 +2,7 @@ package fi.vladi.versome.ui
 
 import fi.vladi.versome.i18n.TextKey
 import fi.vladi.versome.i18n.tr
+import fi.vladi.versome.quest.MissionSummary
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -75,18 +76,26 @@ internal fun ProgressSummary(catalog: Catalog, results: List<ResultRow>, lang: S
 }
 
 @Composable
-internal fun AchievementsScreen(catalog: Catalog, results: List<ResultRow>, lang: String) {
-    val badges = CollectionFeatures.achievements(catalog, results)
+internal fun AchievementsScreen(catalog: Catalog, results: List<ResultRow>, mission:MissionSummary, lang: String) {
+    val collection=CollectionFeatures.achievements(catalog, results)
+    val all=collection+mission.allBadges
     Text(tr(lang, TextKey.ACHIEVEMENTS), style = MaterialTheme.typography.headlineSmall)
-    Text(tr(lang, TextKey.OF_UNLOCKED, badges.count { it.unlocked }, badges.size), style = MaterialTheme.typography.bodyMedium)
-    badges.forEach { badge ->
-        Card(colors = CardDefaults.cardColors(containerColor = if (badge.unlocked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
-            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if(badge.unlocked) "🏆" else "🔒", fontSize = 30.sp)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(tr(lang,badge.title), fontWeight = FontWeight.Bold)
-                    Text(tr(lang,badge.description), style = MaterialTheme.typography.bodyMedium)
-                    Text(if (badge.unlocked) tr(lang, TextKey.UNLOCKED) else tr(lang, TextKey.NOT_UNLOCKED), style = MaterialTheme.typography.labelMedium)
+    Text(tr(lang, TextKey.OF_UNLOCKED, all.count { it.unlocked }, all.size), style = MaterialTheme.typography.bodyMedium)
+    val groups=listOf(TextKey.COLLECTION to collection,TextKey.MEDAL_ADVENTURES to mission.adventureBadges,TextKey.MEDAL_CALENDAR to mission.calendarBadges)
+    for((title,badges) in groups) {
+        Text(tr(lang,title),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+        if(title==TextKey.MEDAL_CALENDAR) {
+            Text(tr(lang,TextKey.MISSION_STAMPS,mission.dailyStamps,mission.weeklyStamps),style=MaterialTheme.typography.bodySmall)
+        }
+        badges.forEach { badge ->
+            Card(colors = CardDefaults.cardColors(containerColor = if (badge.unlocked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(if(badge.unlocked) "🏆" else "🔒", fontSize = 30.sp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(tr(lang,badge.title), fontWeight = FontWeight.Bold)
+                        Text(tr(lang,badge.description), style = MaterialTheme.typography.bodyMedium)
+                        Text(if (badge.unlocked) tr(lang, TextKey.UNLOCKED) else tr(lang, TextKey.NOT_UNLOCKED), style = MaterialTheme.typography.labelMedium)
+                    }
                 }
             }
         }

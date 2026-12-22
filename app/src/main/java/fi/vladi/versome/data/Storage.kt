@@ -97,7 +97,7 @@ interface ResultsDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(result: ResultRow): Long
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAll(results: List<ResultRow>): List<Long>
 }
-@Database(entities = [ResultRow::class, QuestRun::class], version = 3, exportSchema = false)
+@Database(entities = [ResultRow::class, QuestRun::class], version = 4, exportSchema = false)
 abstract class VersoDatabase : RoomDatabase() {
     abstract fun results(): ResultsDao
     abstract fun quests(): QuestDao
@@ -113,10 +113,16 @@ abstract class VersoDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_quest_runs_resultId ON quest_runs(resultId)")
             }
         }
+        internal val MIGRATION_3_4 = object : Migration(3,4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE quest_runs ADD COLUMN completedAt INTEGER")
+                db.execSQL("ALTER TABLE quest_runs ADD COLUMN completionDay INTEGER")
+            }
+        }
         @Volatile private var instance: VersoDatabase? = null
         fun get(context: Context): VersoDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, VersoDatabase::class.java, "versome.db")
-                .addMigrations(MIGRATION_1_2,MIGRATION_2_3).build().also { instance = it }
+                .addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4).build().also { instance = it }
         }
     }
 }

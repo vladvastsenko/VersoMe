@@ -22,7 +22,7 @@ data class BackupResult(
 @Serializable
 data class CollectionBackup(
     val format: String = "VersoMe.collection",
-    val schemaVersion: Int = 4,
+    val schemaVersion: Int = 5,
     val catalogVersion: Int,
     val exportedAt: Long,
     val results: List<BackupResult>,
@@ -52,12 +52,13 @@ object BackupCodec {
     }
 
     fun validate(backup: CollectionBackup, catalog: Catalog) {
-        require(backup.format == "VersoMe.collection" && backup.schemaVersion in 1..4) { "Unsupported backup format" }
+        require(backup.format == "VersoMe.collection" && backup.schemaVersion in 1..5) { "Unsupported backup format" }
         require(backup.catalogVersion in 1..catalog.version) { "Catalog version not supported" }
         require(backup.results.size <= MAX_RESULTS)
         require(backup.exportedAt in 1..4_102_444_800_000L)
         require(backup.schemaVersion >= 3 || (backup.favorites.isEmpty() && backup.savedAppearance == null)) { "New fields require schema 3" }
         require(backup.schemaVersion >= 4 || backup.adventures.isEmpty())
+        require(backup.schemaVersion >= 5 || backup.adventures.all { it.completedAt==null && it.completionDay==null })
         require(backup.adventures.size <= MAX_RESULTS)
         require(backup.adventures.map { it.id }.distinct().size == backup.adventures.size)
         val resultsById = backup.results.associateBy { it.id }

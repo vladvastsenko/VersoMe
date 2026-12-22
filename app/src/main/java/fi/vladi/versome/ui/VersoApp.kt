@@ -40,6 +40,7 @@ import fi.vladi.versome.ads.*
 import fi.vladi.versome.data.ResultRow
 import fi.vladi.versome.game.*
 import fi.vladi.versome.avatar.AvatarScene
+import fi.vladi.versome.quest.MissionCalendar
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 
@@ -67,6 +68,11 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
     val results by vm.results.collectAsStateWithLifecycle()
     val runs by vm.questRuns.collectAsStateWithLifecycle()
     val currentRun = runs.firstOrNull { it.id==state.questRunId }
+    var today by remember { mutableStateOf(LocalDate.now()) }
+    LaunchedEffect(Unit) {
+        while(true) { today=LocalDate.now(); delay(15_000L) }
+    }
+    val mission=remember(today,results,runs){MissionCalendar.summary(today,results,runs)}
     val online by vm.online.collectAsStateWithLifecycle()
     val lang = settings.language
     var splash by remember { mutableStateOf(true) }
@@ -177,7 +183,8 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                         Text("✦",fontSize=34.sp)
                                         Column(Modifier.weight(1f)){
                                             Text(tr(lang,TextKey.ADVENTURES),fontWeight=FontWeight.Bold)
-                                            Text(tr(lang,TextKey.QUEST_BACKUP_COUNT,runs.size),style=MaterialTheme.typography.bodyMedium)
+                                            Text(tr(lang,if(mission.dailyDone)TextKey.MISSION_DAILY_DONE else TextKey.MISSION_DAILY),style=MaterialTheme.typography.bodyMedium)
+                                            Text(tr(lang,TextKey.MISSION_HOME_WEEK,mission.weeklyCount.coerceAtMost(mission.weeklyGoal.target),mission.weeklyGoal.target),style=MaterialTheme.typography.bodySmall)
                                         }
                                         Text("›",fontSize=26.sp)
                                     }
@@ -190,7 +197,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                         Text("›",fontSize=26.sp)
                                     }
                                 }
-                                CollectionFeatures.daily(vm.catalog,LocalDate.now())?.let { daily ->
+                                CollectionFeatures.daily(vm.catalog,today)?.let { daily ->
                                     DailyCard(daily, lang, !state.busy && state.session == null) { vm.start(daily.universe.id) }
                                 }
                                 val total = vm.catalog.universes.sumOf { it.characters.size }
@@ -307,7 +314,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     HistoryBrowser(vm.catalog,results,lang,state.busy,vm::showResult)
                                 }
                             }
-                            Page.ADVENTURES -> AdventureHub(vm.catalog,results,runs,state.questResultId,lang,state.busy,
+                            Page.ADVENTURES -> AdventureHub(vm.catalog,results,runs,state.questResultId,lang,state.busy,mission,
                                 vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,{vm.navigate(Page.UNIVERSES)})
                             Page.QUEST,Page.COMIC -> {
                                 val run = currentRun
@@ -315,7 +322,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 val character = hero?.let { vm.catalog.character(it.characterId) }
                                 if(run!=null && hero!=null && character!=null && run.belongsTo(hero)){
                                     if(state.page==Page.COMIC) ComicScreen(run,hero,character,lang){vm.openAdventures(hero.id)}
-                                    else AdventureScene(run,hero,character,lang,state.busy,runs,
+                                    else AdventureScene(run,hero,character,lang,state.busy,runs,mission,
                                         {choice->vm.chooseQuest(run.id,run.path,choice)},vm::showComic)
                                 } else {
                                     CircularProgressIndicator()
@@ -323,7 +330,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 }
                             }
                             Page.COMPARE -> CompareScreen(vm.catalog, results, lang)
-                            Page.ACHIEVEMENTS -> AchievementsScreen(vm.catalog, results, lang)
+                            Page.ACHIEVEMENTS -> AchievementsScreen(vm.catalog, results, mission, lang)
                             Page.SETTINGS -> {
                                 Text(tr(lang, TextKey.SETTINGS), style = MaterialTheme.typography.headlineSmall)
                                 var name by remember(settings.name) { mutableStateOf(settings.name) }

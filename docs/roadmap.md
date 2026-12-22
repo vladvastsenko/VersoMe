@@ -33,3 +33,5 @@ Optional on-device selfie or gallery analysis is now part of the product scope; 
 0.7.0 adds two more quests (one secret), achievement-based story level, inventory, three companions, gated secret chapter, reward epilogues in PNG/PDF, and up to five chapters per book. Art creation remains paused.
 
 0.8.0 introduces eight world-specific stories with item/companion-gated extra scenes, unique trophies and standalone four- or five-panel comics in PNG and PDF. No new visual resources.
+
+0.9.0 adds local calendar missions, daily/weekly stamps, 13 new story/calendar badges, completion timestamp migration and backup v5. User progress remains local and no new illustrations are created.
