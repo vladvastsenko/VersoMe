@@ -15,7 +15,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-enum class Page { HOME, UNIVERSES, AVATAR, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS, ADVENTURES, QUEST, COMIC }
+enum class Page { HOME, UNIVERSES, AVATAR, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS, ADVENTURES, QUEST, COMIC, BOOK_EDITOR }
 
 data class AvatarDraft(val worldId: String?, val origin: Page, val appearance: Appearance = Appearance(),
     val previewWorldId: String? = null, val previewCharacterId: String? = null)
@@ -24,7 +24,7 @@ data class GameState(
     val page: Page = Page.HOME, val session: Session? = null, val result: ResultRow? = null,
     val busy: Boolean = false, val error: String? = null, val offlineNotice: Boolean = false, val freshResult: Boolean = false,
     val avatarDraft: AvatarDraft? = null, val returnPage: Page = Page.HOME,
-    val questResultId: String? = null, val questRunId: String? = null, val questOfflineNotice: Boolean = false
+    val questResultId: String? = null, val questRunId: String? = null, val questOfflineNotice: Boolean = false, val bookDraft:BookDraft? = null, val bookSaved:Boolean = false
 )
 
 class VersoViewModel(application: Application) : AndroidViewModel(application) {
@@ -32,6 +32,7 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = Preferences(application)
     private val dao = VersoDatabase.get(application).results()
     private val questDao = VersoDatabase.get(application).quests()
+    private val bookDao = VersoDatabase.get(application).bookDrafts()
     val questRuns = questDao.observe().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     private val internet = Internet(application)
     val settings = prefs.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
@@ -75,7 +76,7 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         if(current.page == Page.AVATAR) { cancelAvatar(); return }
         val parent = when(current.page) {
             Page.COMIC -> Page.QUEST
-            Page.QUEST -> Page.ADVENTURES
+            Page.QUEST,Page.BOOK_EDITOR -> Page.ADVENTURES
             Page.RESULT,Page.COMPARE,Page.ACHIEVEMENTS,Page.SETTINGS,Page.ADVENTURES -> current.returnPage
             else -> Page.HOME
         }
@@ -192,6 +193,21 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         if (_state.value.busy) return
         _state.update { it.copy(page=Page.ADVENTURES, questResultId=resultId, questRunId=null,
             returnPage=Page.HOME, freshResult=false, error=null, offlineNotice=false) }
+    }
+    fun openBookEditor(resultId:String) = runOperation {
+        val result=dao.byId(resultId) ?: return@runOperation
+        val runs=questDao.snapshot()
+        val stored=bookDao.byResult(resultId)
+        val draft=stored?.reconcile(result,runs) ?: BookDraft.initial(result,runs)
+        _state.update{it.copy(page=Page.BOOK_EDITOR,questResultId=resultId,bookDraft=draft,bookSaved=stored==draft,
+            error=null,offlineNotice=false,freshResult=false)}
+    }
+    fun saveBookDraft(draft:BookDraft) = runOperation {
+        if(_state.value.bookDraft?.resultId!=draft.resultId || _state.value.page!=Page.BOOK_EDITOR)return@runOperation
+        val result=dao.byId(draft.resultId) ?: return@runOperation
+        require(draft.validFor(result,questDao.snapshot()))
+        bookDao.save(draft)
+        _state.update{it.copy(bookDraft=draft,bookSaved=true)}
     }
     fun selectQuestHero(id: String) {
         if (!_state.value.busy) _state.update { it.copy(questResultId=id) }

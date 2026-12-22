@@ -16,6 +16,7 @@ import fi.vladi.versome.data.QuestRun
 import fi.vladi.versome.data.ResultRow
 import fi.vladi.versome.export.ComicBookFiles
 import fi.vladi.versome.export.ComicBookRequest
+import fi.vladi.versome.export.ComicBookEdition
 import fi.vladi.versome.export.ComicRequest
 import fi.vladi.versome.game.Character
 import fi.vladi.versome.i18n.TextKey
@@ -25,24 +26,25 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun ComicBookControls(result:ResultRow,character:Character,chapters:List<QuestRun>,series:Boolean,lang:String,parentBusy:Boolean) {
+internal fun ComicBookControls(result:ResultRow,character:Character,chapters:List<QuestRun>,series:Boolean,lang:String,parentBusy:Boolean,edition:ComicBookEdition?=null,avatarOverride:Boolean?=null) {
     if(chapters.isEmpty())return
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
-    val signature=result.id+"|"+lang+"|"+series+"|"+chapters.joinToString("|"){"${it.id}:${it.path}"}
+    val signature=result.id+"|"+lang+"|"+series+"|"+edition+"|"+avatarOverride+"|"+result.avatarScene()+"|"+chapters.joinToString("|"){"${it.id}:${it.path}"}
     // Prevent the Android document picker from exporting a different character/edition on return.
     var pendingSignature by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingAvatar by rememberSaveable { mutableStateOf(false) }
-    var includeAvatar by rememberSaveable(result.id,series) { mutableStateOf(true) }
+    var avatarChoice by rememberSaveable(result.id,series) { mutableStateOf(true) }
+    val includeAvatar=avatarOverride?:avatarChoice
     var busy by remember { mutableStateOf(false) }
     var status by remember(signature) { mutableStateOf("") }
 
     fun request(personal:Boolean):ComicBookRequest {
-        require(chapters.all { it.resultId==result.id && it.characterId==character.id && it.valid() })
+        require(chapters.all { it.belongsTo(result) && it.characterId==character.id && it.valid() })
         val avatar=result.avatarScene()?.takeIf{personal}
         return ComicBookRequest(chapters.map{run->
             ComicRequest(result.universeId,character,avatar,checkNotNull(QuestEngine.definition(run.questId)),run.path,lang)
-        },series)
+        },series,edition)
     }
     fun perform(action:suspend ()->String) {
         if(busy)return
@@ -64,11 +66,11 @@ internal fun ComicBookControls(result:ResultRow,character:Character,chapters:Lis
         }
         else if(uri!=null)status=tr(lang,TextKey.BOOK_PDF_ERROR)
     }
-    if(!series)Text(tr(lang,TextKey.BOOK_TITLE),fontWeight=FontWeight.Bold)
+    if(!series && edition==null)Text(tr(lang,TextKey.BOOK_TITLE),fontWeight=FontWeight.Bold)
     val enabled=!busy && !parentBusy && pendingSignature==null
-    if(result.avatarScene()!=null)Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+    if(result.avatarScene()!=null && avatarOverride==null)Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
         Text(tr(lang,TextKey.INCLUDE_MY_AVATAR),Modifier.weight(1f))
-        Switch(checked=includeAvatar,onCheckedChange={includeAvatar=it},enabled=enabled)
+        Switch(checked=includeAvatar,onCheckedChange={avatarChoice=it},enabled=enabled)
     }
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
         Button(enabled=enabled,modifier=Modifier.weight(1f),onClick={

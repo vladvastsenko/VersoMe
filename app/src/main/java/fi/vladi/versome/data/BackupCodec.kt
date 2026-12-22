@@ -22,13 +22,14 @@ data class BackupResult(
 @Serializable
 data class CollectionBackup(
     val format: String = "VersoMe.collection",
-    val schemaVersion: Int = 5,
+    val schemaVersion: Int = 6,
     val catalogVersion: Int,
     val exportedAt: Long,
     val results: List<BackupResult>,
     val favorites: List<String> = emptyList(),
     val savedAppearance: Appearance? = null,
-    val adventures: List<QuestRun> = emptyList()
+    val adventures: List<QuestRun> = emptyList(),
+    val bookDrafts: List<BookDraft> = emptyList()
 )
 
 object BackupCodec {
@@ -52,7 +53,7 @@ object BackupCodec {
     }
 
     fun validate(backup: CollectionBackup, catalog: Catalog) {
-        require(backup.format == "VersoMe.collection" && backup.schemaVersion in 1..5) { "Unsupported backup format" }
+        require(backup.format == "VersoMe.collection" && backup.schemaVersion in 1..6) { "Unsupported backup format" }
         require(backup.catalogVersion in 1..catalog.version) { "Catalog version not supported" }
         require(backup.results.size <= MAX_RESULTS)
         require(backup.exportedAt in 1..4_102_444_800_000L)
@@ -63,6 +64,12 @@ object BackupCodec {
         require(backup.adventures.map { it.id }.distinct().size == backup.adventures.size)
         val resultsById = backup.results.associateBy { it.id }
         require(backup.adventures.all { it.valid() && resultsById[it.resultId]?.let { row -> row.characterId==it.characterId && fi.vladi.versome.quest.QuestEngine.validForWorld(it.questId,it.path,row.universeId) }==true }) { "Invalid saved adventure" }
+        require(backup.schemaVersion >= 6 || backup.bookDrafts.isEmpty())
+        require(backup.bookDrafts.size<=backup.results.size && backup.bookDrafts.map{it.resultId}.distinct().size==backup.bookDrafts.size)
+        val runsByResult=backup.adventures.groupBy{it.resultId}
+        require(backup.bookDrafts.all { draft ->
+            resultsById[draft.resultId]?.let{draft.validFor(it.toRow(false),runsByResult[draft.resultId].orEmpty())}==true
+        }) { "Invalid comic book draft" }
         require(backup.favorites.size <= catalog.universes.sumOf { it.characters.size })
         require(backup.favorites.distinct().size == backup.favorites.size) { "Duplicate favorite" }
         val backedUpCards = backup.results.map { it.characterId }.toSet()

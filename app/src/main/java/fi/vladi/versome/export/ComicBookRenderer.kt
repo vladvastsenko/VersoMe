@@ -7,6 +7,8 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import fi.vladi.versome.game.Languages
+import fi.vladi.versome.data.BookDraft
+import fi.vladi.versome.data.BookCoverTheme
 import fi.vladi.versome.i18n.TextKey
 import fi.vladi.versome.i18n.tr
 import fi.vladi.versome.quest.QuestEngine
@@ -15,16 +17,24 @@ import fi.vladi.versome.quest.QuestPanel
 import fi.vladi.versome.quest.QuestSeries
 import java.io.OutputStream
 
-data class ComicBookRequest(val chapters: List<ComicRequest>, val series: Boolean) {
+data class ComicBookEdition(val title:String,val theme:BookCoverTheme,val coverChapter:Int,val coverPanel:Int)
+
+data class ComicBookRequest(val chapters: List<ComicRequest>, val series: Boolean,val edition:ComicBookEdition?=null) {
     init {
-        require(chapters.size in 1..QuestSeries.episodeIds.size)
+        require(chapters.size in 1..(if(edition==null)QuestSeries.episodeIds.size else BookDraft.MAX_CHAPTERS))
         val first=chapters.first()
         require(chapters.all { c ->
             c.character.id==first.character.id && c.worldId==first.worldId && c.avatar==first.avatar &&
                 c.language==first.language && QuestEngine.complete(c.quest,c.path)
         })
-        require(chapters.map{it.quest.id}.distinct().size==chapters.size)
-        require(series || chapters.size==1)
+        if(edition==null) {
+            require(chapters.map{it.quest.id}.distinct().size==chapters.size)
+            require(series || chapters.size==1)
+        } else {
+            require(!series && BookDraft.validTitle(edition.title) && edition.coverChapter in chapters.indices)
+            val cover=chapters[edition.coverChapter]
+            require(edition.coverPanel in QuestEngine.trace(cover.quest,cover.path).indices)
+        }
         if(series) {
             val indices=chapters.map { QuestSeries.episodeIds.indexOf(it.quest.id) }
             require(indices.all { it>=0 } && indices==indices.sorted())
@@ -67,13 +77,13 @@ object ComicBookRenderer {
     }
     private fun paint(color:Int)=Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=color}
     private fun line(canvas:Canvas,y:Float) {canvas.drawLine(M.toFloat(),y,(W-M).toFloat(),y,paint(LINE))}
-    fun write(context:Context,book:ComicBookRequest,output:OutputStream,checkActive:()->Unit={}) {
-        val first=book.chapters.first()
-        val lang=Languages.availableOrEnglish(first.language)
-        val bookTitle=tr(lang,if(book.series)TextKey.SERIES_TITLE else first.quest.title)
+    private fun title(book:ComicBookRequest,lang:String)=book.edition?.let{it.title.ifBlank{tr(lang,TextKey.BOOK_TITLE)}}
+        ?: tr(lang,if(book.series)TextKey.SERIES_TITLE else book.chapters.first().quest.title)
+
+    private fun plans(book:ComicBookRequest,lang:String):List<ChapterPlan> {
         val hasContents=book.chapters.size>1
         var nextPage=if(hasContents)3 else 2
-        val plans=book.chapters.map { chapter ->
+        return book.chapters.mapIndexed { index,chapter ->
             val panels=QuestEngine.trace(chapter.quest,chapter.path)
             val captions=panels.map { p ->
                 val narration=layout(AdventureProgress.caption(lang,chapter.quest,p.node),12.8f,INK,BODY-32)
@@ -83,12 +93,68 @@ object ComicBookRenderer {
             }
             val pages=ComicBookLayout.paginate(captions.map{it.height},BOTTOM-TOP,GAP)
             ChapterPlan(chapter,panels,captions,pages,nextPage,
-                QuestSeries.episodeIds.indexOf(chapter.quest.id).let{if(it<0)1 else it+1})
+                if(book.edition!=null)index+1 else QuestSeries.episodeIds.indexOf(chapter.quest.id).let{if(it<0)1 else it+1})
                 .also { nextPage+=pages.size }
         }
-        val total=nextPage-1
+    }
+
+    private data class CoverColors(val background:Int,val foreground:Int,val soft:Int,val accent:Int)
+    private fun coverColors(theme:BookCoverTheme?)=when(theme){
+        BookCoverTheme.AURORA -> CoverColors(Color.rgb(12,46,54),WHITE,Color.rgb(187,240,229),Color.rgb(120,226,194))
+        BookCoverTheme.PAPER -> CoverColors(Color.rgb(248,238,216),INK,Color.rgb(85,67,48),Color.rgb(156,91,47))
+        else -> CoverColors(INK,WHITE,Color.rgb(231,219,251),Color.rgb(207,187,255))
+    }
+
+    private fun drawCover(context:Context,canvas:Canvas,book:ComicBookRequest,plans:List<ChapterPlan>,total:Int,owned:MutableList<Bitmap>){
+        val first=book.chapters.first()
+        val lang=Languages.availableOrEnglish(first.language)
+        val colors=coverColors(book.edition?.theme)
+        canvas.drawColor(colors.background)
+        canvas.drawRect(0f,0f,W.toFloat(),13f,paint(colors.accent))
+        text(canvas,layout("VersoMe",22f,colors.accent,BODY,true),M.toFloat(),45f)
+        val hero=layout(first.character.name,24f,colors.soft,BODY)
+        val count=layout(tr(lang,TextKey.BOOK_CHAPTERS,plans.size),14f,colors.soft)
+        val slogan=layout(tr(lang,TextKey.SLOGAN),17f,colors.accent,BODY)
+        val title=listOf(39f,34f,29f,24f,20f,16f).map{layout(title(book,lang),it,colors.foreground,BODY,true)}
+            .first { maxOf(310f,102f+it.height+18+hero.height+12+count.height+24)+BODY*9/16f+26+slogan.height<785 }
+        text(canvas,title,M.toFloat(),102f)
+        val heroY=102f+title.height+18f
+        text(canvas,hero,M.toFloat(),heroY)
+        val countY=heroY+hero.height+12
+        text(canvas,count,M.toFloat(),countY)
+        val imageY=maxOf(310f,countY+count.height+24f)
+        val imageBottom=imageY+BODY*9/16f
+        val plan=plans[book.edition?.coverChapter?:0]
+        val panel=plan.panels[book.edition?.coverPanel?:0]
+        val art=QuestIllustration.render(context,first.worldId,first.character,first.avatar,panel.node,1080)
+        owned+=art
+        canvas.drawRoundRect(RectF(M-4f,imageY-4f,W-M+4f,imageBottom+4f),14f,14f,paint(colors.accent))
+        canvas.drawBitmap(art,null,RectF(M.toFloat(),imageY,W-M.toFloat(),imageBottom),Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        text(canvas,slogan,M.toFloat(),imageBottom+26f)
+        text(canvas,layout("vladi.fi/versome",9.5f,colors.soft),M.toFloat(),808f)
+        text(canvas,layout(tr(lang,TextKey.BOOK_PAGE,1,total),9.5f,colors.soft,BODY,false,Layout.Alignment.ALIGN_OPPOSITE),M.toFloat(),808f)
+    }
+
+    fun previewCover(context:Context,book:ComicBookRequest):Bitmap {
+        val lang=Languages.availableOrEnglish(book.chapters.first().language)
+        val plans=plans(book,lang)
+        val total=1+(if(plans.size>1)1 else 0)+plans.sumOf{it.pages.size}
+        val owned=mutableListOf<Bitmap>()
+        val bitmap=Bitmap.createBitmap(W,H,Bitmap.Config.ARGB_8888)
+        try { drawCover(context,Canvas(bitmap),book,plans,total,owned);return bitmap }
+        catch(e:Throwable){bitmap.recycle();throw e}
+        finally{owned.forEach{it.recycle()}}
+    }
+
+    fun write(context:Context,book:ComicBookRequest,output:OutputStream,checkActive:()->Unit={}) {
+        val first=book.chapters.first()
+        val lang=Languages.availableOrEnglish(first.language)
+        val bookTitle=title(book,lang)
+        val plans=plans(book,lang)
+        val hasContents=plans.size>1
+        val total=1+(if(hasContents)1 else 0)+plans.sumOf{it.pages.size}
         val doc=PdfDocument()
-        // Keep at most 1 + 4 per chapter bounded bitmaps alive until PDF serialization is finished,
+        // Keep at most 1 + a few per chapter bounded bitmaps alive until PDF serialization is finished,
         // so native PDF drawing can retain image references safely.
         val images=mutableListOf<Bitmap>()
         try {
@@ -104,29 +170,7 @@ object ComicBookRenderer {
                 text(canvas,layout("vladi.fi/versome",9.5f,color),M.toFloat(),808f)
                 text(canvas,layout(tr(lang,TextKey.BOOK_PAGE,number,total),9.5f,color,BODY,false,Layout.Alignment.ALIGN_OPPOSITE),M.toFloat(),808f)
             }
-            page { c,owned ->
-                c.drawColor(INK)
-                c.drawRect(0f,0f,W.toFloat(),13f,paint(Color.rgb(188,155,255)))
-                text(c,layout("VersoMe",22f,Color.rgb(207,187,255),BODY,true),M.toFloat(),45f)
-                val title=layout(bookTitle,39f,WHITE,BODY,true)
-                text(c,title,M.toFloat(),102f)
-                val hero=layout(first.character.name,24f,Color.rgb(231,219,251),BODY)
-                val heroY=102f+title.height+18f
-                text(c,hero,M.toFloat(),heroY)
-                val count=layout(tr(lang,TextKey.BOOK_CHAPTERS,plans.size),14f,Color.rgb(231,219,251))
-                val countY=heroY+hero.height+12
-                text(c,count,M.toFloat(),countY)
-                val imageY=maxOf(310f,countY+count.height+24f)
-                val imageBottom=imageY+BODY*9/16f
-                val slogan=layout(tr(lang,TextKey.SLOGAN),17f,Color.rgb(207,187,255),BODY)
-                check(imageBottom+26+slogan.height<785) { "Cover text exceeds page" }
-                val art=QuestIllustration.render(context,first.worldId,first.character,first.avatar,plans.first().panels.first().node,1080)
-                owned+=art
-                c.drawRoundRect(RectF(M-4f,imageY-4f,W-M+4f,imageBottom+4f),14f,14f,paint(Color.rgb(199,172,251)))
-                c.drawBitmap(art,null,RectF(M.toFloat(),imageY,W-M.toFloat(),imageBottom),Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-                text(c,slogan,M.toFloat(),imageBottom+26f)
-                footer(c,true)
-            }
+            page { c,owned -> drawCover(context,c,book,plans,total,owned) }
             if(hasContents) page { c,_ ->
                 c.drawColor(PAPER)
                 text(c,layout(bookTitle,15f,ACCENT,BODY,true),M.toFloat(),34f)
@@ -147,7 +191,7 @@ object ComicBookRenderer {
             for(plan in plans)for(indices in plan.pages)page { c,owned ->
                 c.drawColor(PAPER)
                 text(c,layout(tr(lang,plan.request.quest.title),17f,INK,BODY,true),M.toFloat(),25f)
-                text(c,layout((if(plan.request.quest.worldId!=null)tr(lang,TextKey.WORLD_ADVENTURE) else tr(lang,TextKey.SERIES_EPISODE,plan.episode))+" · "+first.character.name,10.5f,ACCENT),M.toFloat(),52f)
+                text(c,layout((if(book.edition==null && plan.request.quest.worldId!=null)tr(lang,TextKey.WORLD_ADVENTURE) else tr(lang,TextKey.SERIES_EPISODE,plan.episode))+" · "+first.character.name,10.5f,ACCENT),M.toFloat(),52f)
                 line(c,68f)
                 val used=indices.sumOf{plan.text[it].height}+(indices.size-1)*GAP
                 var y=TOP+(BOTTOM-TOP-used)/2f

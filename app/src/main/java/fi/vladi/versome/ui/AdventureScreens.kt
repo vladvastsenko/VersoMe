@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List<QuestRun>, selectedId: String?,
                           lang: String, busy: Boolean,mission:MissionSummary, select: (String)->Unit, start: (String,String)->Unit,
-                          resume: (String)->Unit, delete: (String)->Unit, discover: ()->Unit) {
+                          resume: (String)->Unit, delete: (String)->Unit, editBook:(String)->Unit, discover: ()->Unit) {
     Text(tr(lang,TextKey.ADVENTURES), style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     val available = results.filter { catalog.character(it.characterId)!=null }
     val selected = available.firstOrNull { it.id==selectedId } ?: available.firstOrNull()
@@ -126,6 +126,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
         Card {
             Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                 Text(tr(lang,TextKey.BOOK_TITLE),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                Button(onClick={editBook(selected.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(tr(lang,TextKey.BOOK_EDITOR))}
                 if(chapters.isEmpty())Text(tr(lang,TextKey.BOOK_NO_CHAPTERS))
                 else {
                     Text(tr(lang,TextKey.BOOK_CHAPTERS,chapters.size))

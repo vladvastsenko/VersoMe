@@ -155,7 +155,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 }
                             }
                         }
-                        if (state.error != null) Text(tr(lang, if(state.page in setOf(Page.ADVENTURES,Page.QUEST,Page.COMIC)) TextKey.COULD_NOT_SAVE_YOUR_CHOICE_PLEASE_RETRY else TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
+                        if (state.error != null) Text(tr(lang, if(state.page in setOf(Page.ADVENTURES,Page.QUEST,Page.COMIC,Page.BOOK_EDITOR)) TextKey.COULD_NOT_SAVE_YOUR_CHOICE_PLEASE_RETRY else TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
                         when (state.page) {
                             Page.HOME -> {
                                 Text(greeting(lang, settings.name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -315,7 +315,14 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 }
                             }
                             Page.ADVENTURES -> AdventureHub(vm.catalog,results,runs,state.questResultId,lang,state.busy,mission,
-                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,{vm.navigate(Page.UNIVERSES)})
+                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,vm::openBookEditor,{vm.navigate(Page.UNIVERSES)})
+                            Page.BOOK_EDITOR -> {
+                                val draft=state.bookDraft
+                                val hero=results.firstOrNull{it.id==draft?.resultId}
+                                val character=hero?.let{vm.catalog.character(it.characterId)}
+                                if(draft!=null && hero!=null && character!=null)BookEditor(hero,character,runs,draft,state.bookSaved,lang,state.busy,vm::saveBookDraft)
+                                else TextButton(onClick=vm::back){Text(tr(lang,TextKey.BACK))}
+                            }
                             Page.QUEST,Page.COMIC -> {
                                 val run = currentRun
                                 val hero = run?.let { r -> results.firstOrNull { it.id==r.resultId && it.characterId==r.characterId } }

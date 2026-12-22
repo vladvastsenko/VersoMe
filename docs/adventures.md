@@ -1,6 +1,6 @@
 # Adventures: interactive stories and personal comics
 
-## Playable prototype (0.9.0)
+## Playable prototype (0.10.0)
 
 From the home menu or a revealed character, open Adventures. Pick an unlocked character (a specific personalized result is also accepted). Choose **The Misaddressed Portal**, **The Missing Star** **The Map of Tomorrow**, **The Bureau of Borrowed Minutes**, or the unlockable **The Hour That Isn’t There**. These form the optional Between Worlds series, with a recommended episode order and progress for the exact saved result. Each quest has three decision points with two choices each, a four-panel story and three reachable conclusions. Different paths select different intermediate scenes and endings. There is no correct answer or forced failure; all conclusions have a humorous reward in the story.
 
@@ -16,7 +16,7 @@ Completed quests open a readable comic with four scene panels and selected actio
 - Backup v5 includes quest paths, linked result IDs and optional completion dates, with old v1–v4 archives supported. Import validates paths and result ownership, merges without replacing existing runs. Personal appearance retains the original explicit backup opt-in; when erased from results, adventures automatically display stock artwork. Existing exported external files cannot be revoked.
 
 ## Verification
-Unit tests enumerate eight paths per shared story and twelve per world story, and require all three endings and all scene nodes to be reachable, every conclusion to have four or five panels, and invalid paths and actions after completion to fail. Check all existing world assets, serialization and backup. CI also checks all active languages (EN/FI/RU) across the 712 app/quest/book/progression/calendar strings.
+Unit tests enumerate eight paths per shared story and twelve per world story, and require all three endings and all scene nodes to be reachable, every conclusion to have four or five panels, and invalid paths and actions after completion to fail. Check all existing world assets, serialization and backup. CI also checks all active languages (EN/FI/RU) across the 733 app/quest/book/progression/calendar/editor strings.
 
 Real-device checks remain: compare current scene and finished comic across portrait/landscape/tablet, resize/fold, process death after each choice and upgrade from 0.5.3, try personalized and stock results, remove personal appearance, save/share PNG and restore backups. Review all translations. Future: more stories, quest selection by world, inventory, more poses and action-specific illustrations, richer dialogue and comic layouts. Any future character art must follow appearance-diversity.md.
 
@@ -45,3 +45,7 @@ Real-device checks remain: compare current scene and finished comic across portr
 - Room migration 3→4 adds two nullable INTEGER columns to quest_runs: completedAt and completionDay. Completion is written in the same conditional update as the last choice. The epoch day captures the device timezone at finish, so changing timezones does not move earlier awards. A clock moved backwards during a run leaves it undated but playable. Local device time is not a trusted anti-cheat clock. Only completed, owned, well-formed runs qualify; future-dated records do not earn calendar credit before their date.
 - Backup schema 5 carries both fields; v1–v4 archives remain readable, with dates absent for older runs. Restore can fill missing finish metadata only for an identical archived path and never overwrite an existing dated run. Deleting the only supporting run removes derived stamps and badges, as explained in the deletion confirmation.
 - Tests cover rotation, Monday/year boundaries, timezone, deduplication, old undated runs, future dates, weekly distinctness, cumulative medals and backup round-trip/validation. Migration SQL is checked against SQLite; actual Android Room upgrade, clock changes, UI and PDF rendering still require device verification.
+
+## Personal comic book editor (0.10.0)
+
+One editable draft per exact result ID, with title (up to 64 characters), up to six completed run IDs in user-selected order, selected cover run and frame, three cover palettes and optional personal appearance. Alternate paths of the same adventure are allowed. The preview uses the same cover drawing code as PDF export; chapter order and page numbering follow the draft. Existing automatic series and single-story exports are unchanged. Explicit draft save uses Room migration 4→5 without deleting existing data; backup schema 6 validates references, supports older schemas and does not overwrite existing drafts. Invalid/deleted run references are reconciled on open and backup. PDF rendering and database migration require real-device verification.

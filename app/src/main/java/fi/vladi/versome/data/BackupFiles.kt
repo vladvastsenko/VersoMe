@@ -16,18 +16,22 @@ class BackupFiles(context: Context, private val catalog: Catalog) {
     private val db = VersoDatabase.get(app)
     private val dao = db.results()
     private val quests = db.quests()
+    private val books = db.bookDrafts()
     private val prefs = Preferences(app)
 
     suspend fun export(uri: Uri, includeAppearance: Boolean = false): Int = withContext(Dispatchers.IO) {
-        val (rows, adventures) = db.withTransaction { dao.snapshot() to quests.snapshot() }
+        val (rows, adventures, drafts) = db.withTransaction { Triple(dao.snapshot(),quests.snapshot(),books.snapshot()) }
         val settings = prefs.settings.first()
         val cards = rows.map { it.characterId }.toSet()
         val byId = rows.associateBy { it.id }
+        val validRuns=adventures.filter { run -> byId[run.resultId]?.let { run.belongsTo(it) }==true }
+        val grouped=validRuns.groupBy{it.resultId}
         val payload = CollectionBackup(catalogVersion = catalog.version, exportedAt = System.currentTimeMillis(),
             results = rows.map { BackupResult.fromRow(it,includeAppearance) },
             favorites = settings.favorites.filter { it in cards }.sorted(),
             savedAppearance = settings.appearance.takeIf { includeAppearance },
-            adventures = adventures.filter { run -> byId[run.resultId]?.let { run.belongsTo(it) }==true })
+            adventures = validRuns,
+            bookDrafts = drafts.mapNotNull { draft -> byId[draft.resultId]?.let { draft.reconcile(it,grouped[draft.resultId].orEmpty()) } })
         val data = BackupCodec.encode(payload, catalog).toByteArray(Charsets.UTF_8)
         checkNotNull(app.contentResolver.openOutputStream(uri, "wt")).use { it.write(data) }
         rows.size
@@ -61,6 +65,19 @@ class BackupFiles(context: Context, private val catalog: Catalog) {
             restorable.forEach { run ->
                 if(run.completedAt!=null && run.completionDay!=null) quests.fillCompletion(run.id,run.resultId,run.characterId,run.questId,run.path,run.createdAt,run.completedAt,run.completionDay)
             }
+            // The imported draft may only point at the same archived path. A conflicting
+            // local run ID must not be used as if it were the imported chapter.
+            val imported=restorable.associateBy{it.id}
+            val sourceResults=payload.results.associateBy{it.id}
+            val compatible=quests.snapshot().filter { local ->
+                imported[local.id]?.let { it.resultId==local.resultId && it.characterId==local.characterId &&
+                    it.questId==local.questId && it.path==local.path && it.createdAt==local.createdAt }==true
+            }.groupBy{it.resultId}
+            books.insertMissing(payload.bookDrafts.mapNotNull { draft ->
+                actual[draft.resultId]?.takeIf{ row -> sourceResults[draft.resultId]?.let{
+                    it.characterId==row.characterId && it.universeId==row.universeId && it.createdAt==row.createdAt
+                }==true }?.let{draft.reconcile(it,compatible[draft.resultId].orEmpty())}
+            })
             added
         }
         // A conflicting result ID is not overwritten, so import favorites only for cards actually unlocked.

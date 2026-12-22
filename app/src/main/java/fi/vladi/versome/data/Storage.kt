@@ -97,10 +97,11 @@ interface ResultsDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(result: ResultRow): Long
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAll(results: List<ResultRow>): List<Long>
 }
-@Database(entities = [ResultRow::class, QuestRun::class], version = 4, exportSchema = false)
+@Database(entities = [ResultRow::class, QuestRun::class, BookDraft::class], version = 5, exportSchema = false)
 abstract class VersoDatabase : RoomDatabase() {
     abstract fun results(): ResultsDao
     abstract fun quests(): QuestDao
+    abstract fun bookDrafts(): BookDraftDao
     companion object {
         internal val MIGRATION_1_2 = object : Migration(1,2) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -119,10 +120,15 @@ abstract class VersoDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE quest_runs ADD COLUMN completionDay INTEGER")
             }
         }
+        internal val MIGRATION_4_5 = object : Migration(4,5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS book_drafts (resultId TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, chapterIds TEXT NOT NULL, coverRunId TEXT, coverPanel INTEGER NOT NULL, theme TEXT NOT NULL, includeAvatar INTEGER NOT NULL)")
+            }
+        }
         @Volatile private var instance: VersoDatabase? = null
         fun get(context: Context): VersoDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, VersoDatabase::class.java, "versome.db")
-                .addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4).build().also { instance = it }
+                .addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5).build().also { instance = it }
         }
     }
 }
