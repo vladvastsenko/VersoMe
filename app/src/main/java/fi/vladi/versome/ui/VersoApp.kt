@@ -27,7 +27,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fi.vladi.versome.*
+import fi.vladi.versome.R
+import fi.vladi.versome.Page
+import fi.vladi.versome.VersoViewModel
 import fi.vladi.versome.ads.*
 import fi.vladi.versome.data.ResultRow
 import fi.vladi.versome.game.*
