@@ -43,7 +43,16 @@ object AvatarRenderer {
         "hero-loop" to "5F9A9F","hero-mirth" to "C24BAA",
         "villain-backlog" to "41486D","villain-detour" to "A55B42","villain-courtesy" to "8F7299",
         "villain-snooze" to "67304C","villain-pantry" to "8C55B5","villain-marshal" to "29645A",
-        "villain-hush" to "503681","villain-snack" to "B98936","villain-clock" to "84444A","villain-jam" to "BF4077"
+        "villain-hush" to "503681","villain-snack" to "B98936","villain-clock" to "84444A","villain-jam" to "BF4077",
+        "mythic-moss" to "678C43","mythic-flint" to "BD633C","mythic-honey" to "B58A43",
+        "mythic-dusk" to "7962AE","mythic-glimmer" to "478EAE","mythic-bramble" to "A0584E",
+        "mythic-fog" to "68858D","mythic-thistle" to "638F59","mythic-pebble" to "AB8E69","mythic-quirk" to "B94F72",
+        "fantasy-ivo" to "3F8185","fantasy-runa" to "A75D3C","fantasy-mira" to "956CB2",
+        "fantasy-nox" to "494B82","fantasy-vela" to "C28B45","fantasy-corin" to "7D8955",
+        "fantasy-sable" to "734C86","fantasy-bram" to "B6893F","fantasy-elowen" to "74866B","fantasy-pippa" to "CB6677",
+        "travel-taro" to "319B9E","travel-nova" to "385D9B","travel-soli" to "D3AA4F",
+        "travel-iri" to "61769A","travel-luma" to "B55E9A","travel-kade" to "4D809E",
+        "travel-pax" to "8263B4","travel-juno" to "CF793B","travel-oren" to "7D9BAE","travel-kiki" to "CF73B3"
     )
     private fun skin(p:SkinPalette)=rgb(when(p){
         SkinPalette.PEACH->"E4A47D";SkinPalette.TAN->"B87E58";SkinPalette.BROWN->"925C42"
@@ -84,6 +93,10 @@ object AvatarRenderer {
         private val robot=scene.rigId=="robot"
         private val wizard=scene.rigId=="wizard"
         private val villain=scene.rigId=="villain"
+        private val mythic=scene.rigId=="mythic"
+        private val fantasy=scene.rigId=="fantasy"
+        private val traveler=scene.rigId=="traveler"
+        private val pointedEars=alien || mythic || fantasy
         private fun p(color:Int)=Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color=color;isFilterBitmap=true }
         private fun gradient(color:Int, y0:Float,y1:Float)=p(color).apply {
             shader=LinearGradient(280f,y0,720f,y1,intArrayOf(light(color,.32f),color,dark(color,.47f)),null,Shader.TileMode.CLAMP)
@@ -125,6 +138,21 @@ object AvatarRenderer {
             c.save();c.rotate(-24f,500f,450f)
             oval(90f,330f,910f,570f,p(accent).apply{style=Paint.Style.STROKE;strokeWidth=4f;color=alpha(accent,120)})
             c.restore()
+            if(mythic || fantasy) for(i in 0..11) {
+                val angle=(-Math.PI/2+i*Math.PI/6)
+                val px=500f+(cos(angle)*380).toFloat();val py=450f+(sin(angle)*380).toFloat()
+                c.save();c.rotate(i*30f,px,py)
+                val leaf=path{moveTo(px,py-22f);quadTo(px+22f,py,px,py+23f);quadTo(px-22f,py,px,py-22f);close()}
+                fill(leaf,gradient(if(mythic) main else metal,py-22f,py+23f));c.restore()
+            }
+            if(traveler) {
+                ring(500f,450f,410f,alpha(accent,115),3f)
+                for(i in 0..7){
+                    val angle=i*Math.PI/4
+                    val px=500f+(cos(angle)*410).toFloat();val py=450f+(sin(angle)*410).toFloat()
+                    circle(px,py,9f,accent);circle(px,py,4f,Color.WHITE)
+                }
+            }
             val random=Random(scene.characterId.hashCode())
             repeat(27){
                 val px=random.nextInt(50,950).toFloat();val py=random.nextInt(70,885).toFloat()
@@ -152,7 +180,7 @@ object AvatarRenderer {
             fill(torso,gradient(main,680f,1000f))
         }
         private fun outfit() {
-            if(robot || scene.rigId=="hero" || alien) {
+            if(robot || scene.rigId=="hero" || alien || traveler) {
                 for(side in listOf(-1,1)) {
                     c.save();c.scale(side.toFloat(),1f,500f,800f)
                     val shoulder=path{moveTo(325f,721f);quadTo(215f,732f,170f,850f);quadTo(257f,889f,358f,826f);close()}
@@ -163,6 +191,13 @@ object AvatarRenderer {
                 val panel=path{moveTo(365f,756f);lineTo(500f,800f);lineTo(635f,756f);lineTo(697f,998f);lineTo(303f,998f);close()}
                 fill(panel,gradient(dark(main,.30f),760f,1000f))
                 line(panel,alpha(accent,150),5f)
+                if(traveler) {
+                    for(side in listOf(-1,1)){
+                        val bx=500f+side*196f
+                        round(bx-39f,848f,bx+39f,894f,10f,gradient(dark(main,.4f),848f,894f))
+                        for(i in 0..2) circle(bx-21f+i*21f,871f,5f,if(i==1)metal else accent)
+                    }
+                }
                 if(robot) for(i in 0..3) {
                     round(391f,925f+i*14f,609f,933f+i*14f,4f,p(alpha(accent,120)))
                 }
@@ -176,6 +211,11 @@ object AvatarRenderer {
                 if(villain) {
                     val tie=path{moveTo(473f,786f);lineTo(527f,786f);lineTo(542f,900f);lineTo(500f,944f);lineTo(458f,900f);close()}
                     fill(tie,gradient(metal,786f,944f))
+                }
+                if(mythic || fantasy) for(side in listOf(-1,1)) for(i in 0..3){
+                    val px=500f+side*(120f+i*25f);val py=792f+i*31f
+                    val gem=path{moveTo(px,py-11f);lineTo(px+8f,py);lineTo(px,py+11f);lineTo(px-8f,py);close()}
+                    fill(gem,gradient(metal,py-11f,py+11f))
                 }
                 if(wizard) for(i in 0..5) circle(500f+(if(i%2==0)-1 else 1)*(135f+i*10f),810f+i*24f,4f,metal)
             }
@@ -194,6 +234,11 @@ object AvatarRenderer {
             fill(n,gradient(skin,625f,785f))
             if(robot) for(i in 0..2) line(path{moveTo(432f,693f+i*15f);quadTo(500f,717f+i*15f,568f,693f+i*15f)},dark(skin,.6f),6f)
             line(path{moveTo(407f,738f);quadTo(500f,799f,593f,738f)},metal,5f)
+            if(traveler){
+                val collar=path{moveTo(385f,730f);quadTo(500f,785f,615f,730f);lineTo(635f,765f)
+                    quadTo(500f,838f,365f,765f);close()}
+                fill(collar,gradient(main,730f,825f));line(collar,metal,4f)
+            }
         }
         private fun head() {
             val jaw=g.halfJaw
@@ -225,11 +270,12 @@ object AvatarRenderer {
         private fun ears() {
             for(side in listOf(-1,1)){
                 val ex=x+side*(g.halfFace-5f)
-                val e=path{moveTo(ex-side*6f,433f);quadTo(ex+side*35f,if(alien)374f else 439f,ex+side*(if(alien)68f else 46f),if(alien)368f else 458f)
+                val e=path{moveTo(ex-side*6f,433f);quadTo(ex+side*35f,if(pointedEars)374f else 439f,ex+side*(if(pointedEars)68f else 46f),if(pointedEars)368f else 458f)
                     quadTo(ex+side*64f,515f,ex+side*8f,543f);quadTo(ex-side*13f,510f,ex-side*6f,433f);close()}
                 fill(e,radial(skin,ex-side*12f,454f,95f))
                 line(path{moveTo(ex+side*11f,465f);quadTo(ex+side*46f,447f,ex+side*16f,517f)},dark(skin,.31f),7f)
                 if(robot){circle(ex+side*34f,474f,24f,dark(main,.5f));ring(ex+side*34f,474f,19f,accent,6f)}
+                if(traveler){circle(ex+side*28f,474f,30f,dark(main,.5f));ring(ex+side*28f,474f,25f,accent,5f);circle(ex+side*28f,474f,8f,metal)}
             }
         }
         private fun eyes() {
@@ -386,6 +432,19 @@ object AvatarRenderer {
                     line(path{moveTo(x+side*g.halfFace*.80f,235f);quadTo(x+side*250f,156f,x+side*260f,148f)},dark(main,.25f),13f)
                     c.drawCircle(x+side*260f,148f,25f,radial(accent,x+side*260f-7f,139f,40f));ring(x+side*260f,148f,25f,metal,3f)
                 }
+            }
+            if(mythic){
+                for(side in listOf(-1,1)){
+                    val base=x+side*g.halfFace*.75f
+                    val horn=path{moveTo(base-28f,250f);quadTo(base+side*68f,205f,base+side*73f,108f)
+                        quadTo(base+side*133f,188f,base+side*28f,278f);quadTo(base,283f,base-28f,250f);close()}
+                    fill(horn,gradient(metal,108f,278f));line(horn,dark(main,.4f),3f)
+                    for(i in 0..2) circle(base+side*(25f+i*18f),237f-i*25f,5f,accent)
+                }
+            }
+            if(fantasy){
+                val diadem=path{moveTo(x-102f,291f);quadTo(x,322f,x+102f,291f)}
+                line(diadem,metal,7f);circle(x,310f,12f,accent);ring(x,310f,13f,metal,3f)
             }
             if(wizard){
                 val brooch=path{moveTo(500f,137f);lineTo(516f,165f);lineTo(500f,193f);lineTo(484f,165f);close()}

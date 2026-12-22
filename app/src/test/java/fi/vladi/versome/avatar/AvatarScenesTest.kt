@@ -15,7 +15,7 @@ class AvatarScenesTest {
         Json.decodeFromString(Catalog.serializer(),file.readText())
     }
     @Test fun allCharactersHaveVersionedPersonalRigs() {
-        val known=setOf("alien","robot","wizard","hero","villain")
+        val known=setOf("alien","robot","wizard","hero","villain","mythic","fantasy","traveler")
         for(u in catalog.universes) for(c in u.characters){
             val a=Appearance(geometry=FaceShape(faceWidth=80),hair=Hair.BRAIDS,glasses=Glasses.ROUND)
             val scene=AvatarScenes.create(u.id,c.id,a)

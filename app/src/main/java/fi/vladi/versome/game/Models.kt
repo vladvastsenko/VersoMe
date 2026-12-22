@@ -1,11 +1,34 @@
 package fi.vladi.versome.game
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import fi.vladi.versome.avatar.Appearance
 
-@Serializable
-data class LocalText(val en: String, val ru: String) {
-    fun inLanguage(language: String) = if (language == "ru") ru else en
+/** Existing catalogs keep their flat {"en": ...,"ru": ...} structure.
+ * Additional locales can be supplied without changing the model or stable IDs. */
+@Serializable(with = LocalTextSerializer::class)
+data class LocalText(val en: String, val ru: String, val extra: Map<String,String> = emptyMap()) {
+    init { require(en.isNotBlank() && ru.isNotBlank() && extra.keys.all { it in Languages.target && it !in setOf("en","ru") } && extra.values.all { it.isNotBlank() }) }
+    fun inLanguage(language: String): String = when(val normalized = Languages.normalize(language)) {
+        "ru" -> ru
+        "en" -> en
+        else -> extra[normalized] ?: en
+    }
+}
+object LocalTextSerializer : KSerializer<LocalText> {
+    private val map = MapSerializer(String.serializer(), String.serializer())
+    override val descriptor = map.descriptor
+    override fun deserialize(decoder: Decoder): LocalText {
+        val fields = decoder.decodeSerializableValue(map)
+        return LocalText(fields.getValue("en"),fields.getValue("ru"),fields - setOf("en","ru"))
+    }
+    override fun serialize(encoder: Encoder, value: LocalText) {
+        encoder.encodeSerializableValue(map, mapOf("en" to value.en,"ru" to value.ru)+value.extra)
+    }
 }
 
 @Serializable

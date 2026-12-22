@@ -11,6 +11,9 @@ object AvatarScenes {
         "wizards" -> "wizard"
         "heroes" -> "hero"
         "villains" -> "villain"
+        "mythics" -> "mythic"
+        "fantasy" -> "fantasy"
+        "travelers" -> "traveler"
         else -> "fantasy"
     }
     fun create(universeId: String, characterId: String, appearance: Appearance): AvatarScene =

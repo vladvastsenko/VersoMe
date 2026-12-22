@@ -9,6 +9,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import fi.vladi.versome.avatar.*
 import fi.vladi.versome.game.Catalog
+import fi.vladi.versome.game.Languages
 import fi.vladi.versome.game.Session
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -20,7 +21,7 @@ private val Context.settingsStore by preferencesDataStore("versome_settings")
 private val codec = Json { ignoreUnknownKeys = true }
 
 data class Settings(val name: String = "", val language: String = deviceLanguage(), val theme: String = "system", val appearance: Appearance? = null)
-fun deviceLanguage(): String = Locale.getDefault().language.takeIf { it == "ru" } ?: "en"
+fun deviceLanguage(): String = Languages.availableOrEnglish(Locale.getDefault().language)
 
 class Preferences(private val context: Context) {
     private val name = stringPreferencesKey("name")
@@ -29,10 +30,10 @@ class Preferences(private val context: Context) {
     private val session = stringPreferencesKey("active_session")
     private val appearance = stringPreferencesKey("appearance_v1")
     val settings: Flow<Settings> = context.settingsStore.data.map {
-        Settings(it[name].orEmpty(), it[language] ?: deviceLanguage(), it[theme] ?: "system", AvatarScenes.decodeAppearance(it[appearance]))
+        Settings(it[name].orEmpty(), it[language]?.let(Languages::availableOrEnglish) ?: deviceLanguage(), it[theme] ?: "system", AvatarScenes.decodeAppearance(it[appearance]))
     }
     suspend fun name(value: String) { context.settingsStore.edit { it[name] = value.trim().take(40) } }
-    suspend fun language(value: String) { require(value in setOf("en","ru")); context.settingsStore.edit { it[language] = value } }
+    suspend fun language(value: String) { require(value in Languages.active); context.settingsStore.edit { it[language] = value } }
     suspend fun theme(value: String) { require(value in setOf("system","dark","light")); context.settingsStore.edit { it[theme] = value } }
     suspend fun session(): Session? = context.settingsStore.data.first()[session]?.let { runCatching { codec.decodeFromString(Session.serializer(), it) }.getOrNull() }
     suspend fun saveSession(value: Session?, remember: Appearance? = null) {

@@ -9,9 +9,14 @@ def unique(item):
     assert item["id"] not in ids, item["id"]
     ids.add(item["id"])
 def localized(value):
-    assert set(value)=={"en","ru"} and all(isinstance(s,str) and s.strip() for s in value.values()), value
+    assert {"en","ru"} <= set(value) <= set("en fi ru et sv nb da it fr es de pl lt lv nl pt cs sk hu ro bg hr sl el uk".split()) and all(isinstance(s,str) and s.strip() for s in value.values()), value
 for u in catalog["universes"]:
     unique(u); localized(u["title"])
+    world=Path(__file__).resolve().parents[1]/"app/src/main/assets/worlds"/(u["id"]+".webp")
+    header=world.read_bytes()[:12]
+    assert header[:4]==b"RIFF" and header[8:]==b"WEBP", world
+    assert len({q["text"]["en"] for q in u["questions"]})==len(u["questions"])
+    assert len({q["text"]["ru"] for q in u["questions"]})==len(u["questions"])
     assert len(u["characters"])>=2 and len(u["questions"])>=10
     for c in u["characters"]:
         unique(c)

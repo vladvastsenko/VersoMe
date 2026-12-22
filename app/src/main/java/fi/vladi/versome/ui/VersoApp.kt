@@ -300,8 +300,9 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 Button(onClick = { vm.setName(name) }) { Text(tr(lang,"Save name","Сохранить имя")) }
                                 Text(tr(lang,"Language","Язык"), fontWeight = FontWeight.Bold)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    FilterChip(selected = lang == "en", onClick = { vm.setLanguage("en") }, label = { Text("English") })
-                                    FilterChip(selected = lang == "ru", onClick = { vm.setLanguage("ru") }, label = { Text("Русский") })
+                                    Languages.active.forEach { (code, label) ->
+                                        FilterChip(selected = lang == code, onClick = { vm.setLanguage(code) }, label = { Text(label) })
+                                    }
                                 }
                                 Text(tr(lang,"Appearance","Оформление"), fontWeight = FontWeight.Bold)
                                 listOf("system" to tr(lang,"System","Системное"), "light" to tr(lang,"Light","Светлое"), "dark" to tr(lang,"Dark","Тёмное")).forEach { (key, text) ->

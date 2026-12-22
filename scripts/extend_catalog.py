@@ -4,6 +4,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / "app/src/main/assets/catalog.json"
 CATALOG = json.loads(P.read_text())
+if CATALOG["version"] > 2:
+    raise SystemExit("Use the latest catalog extension script; this would downgrade the catalog.")
 # Preserve v1 records exactly. Re-running replaces only these two packs.
 CATALOG["universes"] = [u for u in CATALOG["universes"] if u["id"] not in ("heroes", "villains")]
 KEYS = ["type","origin","biography","power","strength","weakness","mission"]
