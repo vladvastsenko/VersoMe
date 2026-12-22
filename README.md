@@ -12,7 +12,7 @@ Original entertainment collectible-character quiz app by Vladi MTV. Native Andro
 - Local Room history and collection, DataStore settings and resumable quiz.
 - Internet required to start a new test; a started test and saved collection remain accessible.
 - Test AdMob IDs, UMP consent, adaptive banner and interstitial at a post-result transition; release explicitly blocked.
-- Temporary emoji illustrations. Approved original character portraits, export, backup/restore, 25 languages, remaining worlds and store materials are release work, not implemented in this prototype.
+- Twelve original bundled WebP portraits, each independent of localized text. Further artwork, export, backup/restore, 25 languages, remaining worlds and store materials are release work, not implemented in this prototype.
 
 ## Build
 

@@ -13,6 +13,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import android.graphics.BitmapFactory
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -114,7 +119,9 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                 }
             ) { inset ->
                 Box(Modifier.fillMaxSize().padding(inset), contentAlignment = Alignment.TopCenter) {
-                    Column(Modifier.widthIn(max = 880.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                    val scroll = rememberScrollState()
+                    LaunchedEffect(state.page, state.session?.answers?.size) { scroll.scrollTo(0) }
+                    Column(Modifier.widthIn(max = 880.dp).fillMaxWidth().verticalScroll(scroll).padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         if (!online && state.page != Page.QUIZ && state.page != Page.RESULT) {
                             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
@@ -217,7 +224,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     vm.catalog.character(row.characterId)?.let { c ->
                                         Card(onClick = { vm.showResult(row) }) {
                                             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                Text(c.symbol, fontSize = 34.sp)
+                                                Portrait(c, Modifier.size(66.dp).clip(RoundedCornerShape(10.dp)))
                                                 Column(Modifier.weight(1f)) {
                                                     Text(c.name, fontWeight = FontWeight.Bold)
                                                     Text(rarity(lang, c.rarity))
@@ -288,10 +295,7 @@ private fun CharacterCard(c: Character, lang: String, user: String) {
     Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF272248), Night)), RoundedCornerShape(24.dp)).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("VersoMe", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
-        Box(Modifier.fillMaxWidth().height(160.dp).background(color.copy(alpha=.12f), RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
-            // Temporary symbols; final assets will be original pre-rendered portraits.
-            Text(c.symbol, fontSize = 82.sp)
-        }
+        Portrait(c, Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(18.dp)))
         Text(c.name, color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
         Text(rarity(lang,c.rarity), color = color, fontWeight = FontWeight.ExtraBold)
         if (user.isNotBlank()) Text(tr(lang,"Alternate self of $user","Альтернативное я: $user"), color = Color.White)
@@ -321,5 +325,21 @@ private fun CharacterCard(c: Character, lang: String, user: String) {
             }
         }
         Text("vladi.fi", color = Color(0xFFCCC4EB), fontSize = 12.sp)
+    }
+}
+
+
+@Composable
+private fun Portrait(character: Character, modifier: Modifier) {
+    val context = LocalContext.current
+    val image = remember(context, character.id) {
+        runCatching { context.assets.open("portraits/${character.id}.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+    }
+    if (image != null) {
+        Image(bitmap = image, contentDescription = character.name, modifier = modifier, contentScale = ContentScale.Crop)
+    } else {
+        Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+            Text(character.symbol, fontSize = 34.sp)
+        }
     }
 }

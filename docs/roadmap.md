@@ -12,7 +12,7 @@ Each full character contains a stable ID, translated type/origin/biography/power
 
 ## Remaining release gates
 
-- Original portraits and universe artwork (no existing franchise characters), app icon, welcome artwork, result animations and promo materials. Current icons/emoji are prototype placeholders.
+- Original portraits and universe artwork (no existing franchise characters), app icon, welcome artwork, result animations and promo materials. Twelve initial original WebP character portraits are integrated; remaining worlds and promotional artwork are pending.
 - Remaining 9 worlds, complete card sets, balanced questionnaire bank, further algorithm tuning.
 - Daily character, comparison, fictional compatibility stories, achievements, collection statistics and sets.
 - Versioned portable backup/restore using user-selected files, validation before applying changes, no automatic cloud backup.

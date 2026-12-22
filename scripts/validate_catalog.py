@@ -16,6 +16,10 @@ for u in catalog["universes"]:
     for c in u["characters"]:
         unique(c)
         assert len(c["traits"])==6 and all(0<=x<=100 for x in c["traits"])
+        portrait=Path(__file__).resolve().parents[1]/"app/src/main/assets/portraits"/(c["id"]+".webp")
+        assert portrait.is_file() and portrait.stat().st_size>1000, portrait
+        header=portrait.read_bytes()[:12]
+        assert header[:4]==b"RIFF" and header[8:]==b"WEBP", portrait
         for k in ("type","origin","biography","power","strength","weakness","mission"): localized(c[k])
     for q in u["questions"]:
         unique(q); localized(q["text"]); assert len(q["answers"])==4
