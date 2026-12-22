@@ -22,7 +22,7 @@ data class BackupResult(
 @Serializable
 data class CollectionBackup(
     val format: String = "VersoMe.collection",
-    val schemaVersion: Int = 6,
+    val schemaVersion: Int = 7,
     val catalogVersion: Int,
     val exportedAt: Long,
     val results: List<BackupResult>,
@@ -53,7 +53,7 @@ object BackupCodec {
     }
 
     fun validate(backup: CollectionBackup, catalog: Catalog) {
-        require(backup.format == "VersoMe.collection" && backup.schemaVersion in 1..6) { "Unsupported backup format" }
+        require(backup.format == "VersoMe.collection" && backup.schemaVersion in 1..7) { "Unsupported backup format" }
         require(backup.catalogVersion in 1..catalog.version) { "Catalog version not supported" }
         require(backup.results.size <= MAX_RESULTS)
         require(backup.exportedAt in 1..4_102_444_800_000L)
@@ -65,7 +65,10 @@ object BackupCodec {
         val resultsById = backup.results.associateBy { it.id }
         require(backup.adventures.all { it.valid() && resultsById[it.resultId]?.let { row -> row.characterId==it.characterId && fi.vladi.versome.quest.QuestEngine.validForWorld(it.questId,it.path,row.universeId) }==true }) { "Invalid saved adventure" }
         require(backup.schemaVersion >= 6 || backup.bookDrafts.isEmpty())
-        require(backup.bookDrafts.size<=backup.results.size && backup.bookDrafts.map{it.resultId}.distinct().size==backup.bookDrafts.size)
+        require(backup.bookDrafts.size<=MAX_RESULTS && backup.bookDrafts.map{it.bookId}.distinct().size==backup.bookDrafts.size)
+        if(backup.schemaVersion<7)require(backup.bookDrafts.size<=backup.results.size &&
+            backup.bookDrafts.map{it.resultId}.distinct().size==backup.bookDrafts.size &&
+            backup.bookDrafts.all{it.bookId==it.resultId && it.updatedAt==0L})
         val runsByResult=backup.adventures.groupBy{it.resultId}
         require(backup.bookDrafts.all { draft ->
             resultsById[draft.resultId]?.let{draft.validFor(it.toRow(false),runsByResult[draft.resultId].orEmpty())}==true

@@ -1,6 +1,6 @@
 # Adventures: interactive stories and personal comics
 
-## Playable prototype (0.10.0)
+## Playable prototype (0.11.0)
 
 From the home menu or a revealed character, open Adventures. Pick an unlocked character (a specific personalized result is also accepted). Choose **The Misaddressed Portal**, **The Missing Star** **The Map of Tomorrow**, **The Bureau of Borrowed Minutes**, or the unlockable **The Hour That Isn’t There**. These form the optional Between Worlds series, with a recommended episode order and progress for the exact saved result. Each quest has three decision points with two choices each, a four-panel story and three reachable conclusions. Different paths select different intermediate scenes and endings. There is no correct answer or forced failure; all conclusions have a humorous reward in the story.
 
@@ -16,7 +16,7 @@ Completed quests open a readable comic with four scene panels and selected actio
 - Backup v5 includes quest paths, linked result IDs and optional completion dates, with old v1–v4 archives supported. Import validates paths and result ownership, merges without replacing existing runs. Personal appearance retains the original explicit backup opt-in; when erased from results, adventures automatically display stock artwork. Existing exported external files cannot be revoked.
 
 ## Verification
-Unit tests enumerate eight paths per shared story and twelve per world story, and require all three endings and all scene nodes to be reachable, every conclusion to have four or five panels, and invalid paths and actions after completion to fail. Check all existing world assets, serialization and backup. CI also checks all active languages (EN/FI/RU) across the 733 app/quest/book/progression/calendar/editor strings.
+Unit tests enumerate eight paths per shared story and twelve per world story, and require all three endings and all scene nodes to be reachable, every conclusion to have four or five panels, and invalid paths and actions after completion to fail. Check all existing world assets, serialization and backup. CI also checks all active languages (EN/FI/RU) across the 748 app/quest/book/progression/calendar/editor/library strings.
 
 Real-device checks remain: compare current scene and finished comic across portrait/landscape/tablet, resize/fold, process death after each choice and upgrade from 0.5.3, try personalized and stock results, remove personal appearance, save/share PNG and restore backups. Review all translations. Future: more stories, quest selection by world, inventory, more poses and action-specific illustrations, richer dialogue and comic layouts. Any future character art must follow appearance-diversity.md.
 
@@ -49,3 +49,7 @@ Real-device checks remain: compare current scene and finished comic across portr
 ## Personal comic book editor (0.10.0)
 
 One editable draft per exact result ID, with title (up to 64 characters), up to six completed run IDs in user-selected order, selected cover run and frame, three cover palettes and optional personal appearance. Alternate paths of the same adventure are allowed. The preview uses the same cover drawing code as PDF export; chapter order and page numbering follow the draft. Existing automatic series and single-story exports are unchanged. Explicit draft save uses Room migration 4→5 without deleting existing data; backup schema 6 validates references, supports older schemas and does not overwrite existing drafts. Invalid/deleted run references are reconciled on open and backup. PDF rendering and database migration require real-device verification.
+
+## My Books library (0.11.0)
+
+Each saved edition has its own UUID and optional last-saved timestamp; the exact result ID remains an ownership reference. A copy receives a fresh UUID and opens as an unsaved draft, so editing it cannot overwrite the original. The home screen opens the full library; the adventure hub filters it to the selected saved hero. Titles and hero names are searchable, cards are paged and the local reader can start at the cover, jump to a chapter or step through its illustrated frames and export the same edition. A confirmed book deletion never deletes archived quest runs or previously exported PDFs. Quest deletion checks whether any saved book references that run in a database transaction. Room migration 5→6 copies legacy rows to the new primary key (old result ID) with unknown timestamp (0); collection backup schema 7 supports multiple editions while schema 6 archives decode with the original result ID as book ID. Restore preserves local IDs, skips conflicting references, and never overwrites editions. Actual Room migration and reader layout on devices remain release QA items.

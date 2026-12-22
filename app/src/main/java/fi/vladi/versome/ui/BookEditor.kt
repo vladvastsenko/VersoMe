@@ -33,14 +33,14 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun BookEditor(result:ResultRow,character:Character,runs:List<QuestRun>,saved:BookDraft,savedOnDisk:Boolean,
                         lang:String,busy:Boolean,save:(BookDraft)->Unit) {
-    var title by rememberSaveable(result.id){mutableStateOf(saved.title)}
-    var ids by rememberSaveable(result.id){mutableStateOf(saved.chapterIds)}
-    var cover by rememberSaveable(result.id){mutableStateOf(saved.coverRunId)}
-    var panel by rememberSaveable(result.id){mutableIntStateOf(saved.coverPanel)}
-    var theme by rememberSaveable(result.id){mutableStateOf(saved.theme)}
-    var personal by rememberSaveable(result.id){mutableStateOf(saved.includeAvatar)}
-    val draft=remember(result,runs,title,ids,cover,panel,theme,personal){
-        BookDraft(result.id,title,ids,cover,panel,theme,personal).reconcile(result,runs)
+    var title by rememberSaveable(saved.bookId){mutableStateOf(saved.title)}
+    var ids by rememberSaveable(saved.bookId){mutableStateOf(saved.chapterIds)}
+    var cover by rememberSaveable(saved.bookId){mutableStateOf(saved.coverRunId)}
+    var panel by rememberSaveable(saved.bookId){mutableIntStateOf(saved.coverPanel)}
+    var theme by rememberSaveable(saved.bookId){mutableStateOf(saved.theme)}
+    var personal by rememberSaveable(saved.bookId){mutableStateOf(saved.includeAvatar)}
+    val draft=remember(saved,result,runs,title,ids,cover,panel,theme,personal){
+        saved.copy(title=title,chapterIds=ids,coverRunId=cover,coverPanel=panel,theme=theme,includeAvatar=personal).reconcile(result,runs)
     }
     fun change(chapters:List<String>){
         val next=draft.withChapters(result,runs,chapters)
@@ -76,7 +76,7 @@ internal fun BookEditor(result:ResultRow,character:Character,runs:List<QuestRun>
     }
 
     Text(tr(lang,TextKey.BOOK_EDITOR_AVAILABLE),fontWeight=FontWeight.Bold)
-    var page by rememberSaveable(result.id){mutableIntStateOf(0)}
+    var page by rememberSaveable(saved.bookId){mutableIntStateOf(0)}
     val lastPage=((available.size-1).coerceAtLeast(0))/8
     val current=page.coerceIn(0,lastPage)
     if(available.isEmpty())Text(tr(lang,TextKey.BOOK_EDITOR_NO_AVAILABLE),style=MaterialTheme.typography.bodySmall)
@@ -140,7 +140,7 @@ private fun BookRunLabel(run:QuestRun,lang:String){
 }
 
 @Composable
-private fun BookChoice(label:String,values:List<String>,selected:Int,enabled:Boolean,onChoice:(Int)->Unit){
+internal fun BookChoice(label:String,values:List<String>,selected:Int,enabled:Boolean,onChoice:(Int)->Unit){
     var expanded by remember{mutableStateOf(false)}
     Text(label,style=MaterialTheme.typography.labelLarge)
     Box(Modifier.fillMaxWidth()){
@@ -154,7 +154,7 @@ private fun BookChoice(label:String,values:List<String>,selected:Int,enabled:Boo
 }
 
 @Composable
-private fun CoverPreview(book:ComicBookRequest,lang:String){
+internal fun CoverPreview(book:ComicBookRequest,lang:String){
     val context=LocalContext.current.applicationContext
     var image by remember(book){mutableStateOf<ImageBitmap?>(null)}
     var failed by remember(book){mutableStateOf(false)}

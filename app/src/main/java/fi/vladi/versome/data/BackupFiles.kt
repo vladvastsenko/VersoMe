@@ -9,7 +9,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-data class RestoreReport(val added: Int, val duplicates: Int)
+data class RestoreReport(val added: Int, val duplicates: Int,val booksAdded:Int,val booksSkipped:Int)
+data class BackupReport(val results:Int,val books:Int)
 
 class BackupFiles(context: Context, private val catalog: Catalog) {
     private val app = context.applicationContext
@@ -19,7 +20,7 @@ class BackupFiles(context: Context, private val catalog: Catalog) {
     private val books = db.bookDrafts()
     private val prefs = Preferences(app)
 
-    suspend fun export(uri: Uri, includeAppearance: Boolean = false): Int = withContext(Dispatchers.IO) {
+    suspend fun export(uri: Uri, includeAppearance: Boolean = false): BackupReport = withContext(Dispatchers.IO) {
         val (rows, adventures, drafts) = db.withTransaction { Triple(dao.snapshot(),quests.snapshot(),books.snapshot()) }
         val settings = prefs.settings.first()
         val cards = rows.map { it.characterId }.toSet()
@@ -34,7 +35,7 @@ class BackupFiles(context: Context, private val catalog: Catalog) {
             bookDrafts = drafts.mapNotNull { draft -> byId[draft.resultId]?.let { draft.reconcile(it,grouped[draft.resultId].orEmpty()) } })
         val data = BackupCodec.encode(payload, catalog).toByteArray(Charsets.UTF_8)
         checkNotNull(app.contentResolver.openOutputStream(uri, "wt")).use { it.write(data) }
-        rows.size
+        BackupReport(rows.size,payload.bookDrafts.size)
     }
 
     suspend fun preview(uri: Uri): CollectionBackup = withContext(Dispatchers.IO) {
@@ -73,17 +74,17 @@ class BackupFiles(context: Context, private val catalog: Catalog) {
                 imported[local.id]?.let { it.resultId==local.resultId && it.characterId==local.characterId &&
                     it.questId==local.questId && it.path==local.path && it.createdAt==local.createdAt }==true
             }.groupBy{it.resultId}
-            books.insertMissing(payload.bookDrafts.mapNotNull { draft ->
+            val booksAdded=books.insertMissing(payload.bookDrafts.mapNotNull { draft ->
                 actual[draft.resultId]?.takeIf{ row -> sourceResults[draft.resultId]?.let{
                     it.characterId==row.characterId && it.universeId==row.universeId && it.createdAt==row.createdAt
-                }==true }?.let{draft.reconcile(it,compatible[draft.resultId].orEmpty())}
-            })
-            added
+                }==true }?.takeIf{draft.validFor(it,compatible[draft.resultId].orEmpty())}?.let{draft}
+            }).count{it != -1L}
+            added to booksAdded
         }
         // A conflicting result ID is not overwritten, so import favorites only for cards actually unlocked.
         val unlocked = dao.unlocked().toSet()
         prefs.mergeCollectionPreferences(payload.favorites.filter { it in unlocked }.toSet(),
             payload.savedAppearance.takeIf { includeAppearance })
-        RestoreReport(inserted, payload.results.size-inserted)
+        RestoreReport(inserted.first, payload.results.size-inserted.first,inserted.second,payload.bookDrafts.size-inserted.second)
     }
 }

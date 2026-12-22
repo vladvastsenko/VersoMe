@@ -37,3 +37,5 @@ Optional on-device selfie or gallery analysis is now part of the product scope; 
 0.9.0 adds local calendar missions, daily/weekly stamps, 13 new story/calendar badges, completion timestamp migration and backup v5. User progress remains local and no new illustrations are created.
 
 0.10.0 adds the personal comic book editor, three cover palettes, a cover preview from the PDF renderer, local draft storage and backup schema 6. No new artwork.
+
+0.11.0 adds My Books, independent saved volumes, native frame-by-frame reading, searchable library, copy/edit/delete, protected archived adventures, migration 5→6 and backup schema 7.

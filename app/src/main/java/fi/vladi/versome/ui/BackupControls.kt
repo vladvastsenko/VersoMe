@@ -46,8 +46,8 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
     }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) perform {
-            val count = files.export(uri,pendingAppearance)
-            status = tr(lang, TextKey.BACKUP_SAVED_RESULTS, count)
+            val report = files.export(uri,pendingAppearance)
+            status = tr(lang, TextKey.BACKUP_SAVED_RESULTS, report.results)+" · "+tr(lang,TextKey.BOOK_LIBRARY_COUNT,report.books)
         }
     }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -79,6 +79,7 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
                 Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                     Text(tr(lang, TextKey.RESULTS_FAVORITES_EXISTING_CARDS_WILL_NOT_BE_OVERWRITTE, payload.results.size, payload.favorites.size))
                     Text(tr(lang, TextKey.QUEST_BACKUP_COUNT, payload.adventures.size))
+                    Text(tr(lang, TextKey.BOOK_LIBRARY_COUNT, payload.bookDrafts.size))
                     val personalCount = payload.results.count { it.appearance != null }
                     if(personalCount>0 || payload.savedAppearance!=null) {
                         Text(tr(lang, TextKey.PERSONAL_PORTRAITS, personalCount))
@@ -96,7 +97,7 @@ internal fun BackupControls(catalog: Catalog, lang: String) {
                     preview = null
                     perform {
                         val report = files.merge(payload,restoreAppearance)
-                        status = tr(lang, TextKey.ADDED_ALREADY_PRESENT, report.added, report.duplicates)
+                        status = tr(lang, TextKey.ADDED_ALREADY_PRESENT, report.added, report.duplicates)+"\n"+tr(lang,TextKey.BOOK_RESTORE_REPORT,report.booksAdded,report.booksSkipped)
                     }
                 }, enabled = !busy) { Text(tr(lang, TextKey.RESTORE)) }
             },

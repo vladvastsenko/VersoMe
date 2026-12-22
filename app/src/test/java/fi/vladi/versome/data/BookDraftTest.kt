@@ -78,4 +78,36 @@ class BookDraftTest {
         assertThrows(IllegalArgumentException::class.java){BackupCodec.validate(payload.copy(adventures=listOf(a)),catalog)}
         assertThrows(IllegalArgumentException::class.java){BackupCodec.validate(payload.copy(bookDrafts=listOf(draft,draft)),catalog)}
     }
+
+    @Test fun multipleEditionsForOneHeroHaveStableSeparateIdentity() {
+        val r=result();val a=run(r);val b=run(r,"inspect,decode,broadcast")
+        val original=BookDraft(r.id).withChapters(r,listOf(a,b),listOf(a.id)).copy(title="First")
+        val second=original.asNewEdition().withChapters(r,listOf(a,b),listOf(b.id)).copy(title="Second",updatedAt=1700000000003L)
+        assertNotEquals(original.bookId,second.bookId)
+        assertEquals(original.resultId,second.resultId)
+        assertEquals(listOf(a),original.selectedRuns(r,listOf(a,b)))
+        assertEquals(listOf(b),second.selectedRuns(r,listOf(a,b)))
+        val payload=CollectionBackup(catalogVersion=catalog.version,exportedAt=1700000000004L,
+            results=listOf(BackupResult.fromRow(r)),adventures=listOf(a,b),bookDrafts=listOf(original,second))
+        assertEquals(payload,BackupCodec.decode(BackupCodec.encode(payload,catalog).toByteArray(),catalog))
+        assertThrows(IllegalArgumentException::class.java){BackupCodec.validate(payload.copy(schemaVersion=6),catalog)}
+        assertThrows(IllegalArgumentException::class.java){BackupCodec.validate(payload.copy(bookDrafts=listOf(original,second.copy(bookId=original.bookId))),catalog)}
+        assertThrows(IllegalArgumentException::class.java){BackupCodec.validate(payload.copy(bookDrafts=listOf(second.copy(updatedAt=-1L))),catalog)}
+        assertThrows(IllegalArgumentException::class.java){BackupCodec.validate(payload.copy(bookDrafts=listOf(second.copy(bookId="bad"))),catalog)}
+    }
+
+    @Test fun legacySchemaSixDraftUsesOriginalResultIdAsEditionKey() {
+        val r=result();val a=run(r)
+        val legacy=BookDraft(r.id).withChapters(r,listOf(a),listOf(a.id)).copy(title="Legacy")
+        val payload=CollectionBackup(schemaVersion=6,catalogVersion=catalog.version,exportedAt=1700000000002L,
+            results=listOf(BackupResult.fromRow(r)),adventures=listOf(a),bookDrafts=listOf(legacy))
+        // Original v6 did not serialize these two fields.
+        val oldJson=BackupCodec.encode(payload,catalog)
+            .replace(",\"bookId\":\"${r.id}\"","").replace(",\"updatedAt\":0","")
+        val restored=BackupCodec.decode(oldJson.toByteArray(),catalog).bookDrafts.single()
+        assertEquals(r.id,restored.bookId)
+        assertEquals(0L,restored.updatedAt)
+        assertEquals(legacy,restored)
+        assertEquals(legacy.bookId,restored.reconcile(r,emptyList()).bookId)
+    }
 }

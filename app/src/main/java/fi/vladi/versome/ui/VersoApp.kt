@@ -67,6 +67,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val results by vm.results.collectAsStateWithLifecycle()
     val runs by vm.questRuns.collectAsStateWithLifecycle()
+    val books by vm.books.collectAsStateWithLifecycle()
     val currentRun = runs.firstOrNull { it.id==state.questRunId }
     var today by remember { mutableStateOf(LocalDate.now()) }
     LaunchedEffect(Unit) {
@@ -155,7 +156,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 }
                             }
                         }
-                        if (state.error != null) Text(tr(lang, if(state.page in setOf(Page.ADVENTURES,Page.QUEST,Page.COMIC,Page.BOOK_EDITOR)) TextKey.COULD_NOT_SAVE_YOUR_CHOICE_PLEASE_RETRY else TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
+                        if (state.error != null) Text(tr(lang, if(state.error=="book_reference") TextKey.BOOK_RUN_PROTECTED else if(state.page in setOf(Page.ADVENTURES,Page.QUEST,Page.COMIC,Page.BOOK_LIBRARY,Page.BOOK_EDITOR,Page.BOOK_READER)) TextKey.COULD_NOT_SAVE_YOUR_CHOICE_PLEASE_RETRY else TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
                         when (state.page) {
                             Page.HOME -> {
                                 Text(greeting(lang, settings.name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -185,6 +186,16 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                             Text(tr(lang,TextKey.ADVENTURES),fontWeight=FontWeight.Bold)
                                             Text(tr(lang,if(mission.dailyDone)TextKey.MISSION_DAILY_DONE else TextKey.MISSION_DAILY),style=MaterialTheme.typography.bodyMedium)
                                             Text(tr(lang,TextKey.MISSION_HOME_WEEK,mission.weeklyCount.coerceAtMost(mission.weeklyGoal.target),mission.weeklyGoal.target),style=MaterialTheme.typography.bodySmall)
+                                        }
+                                        Text("›",fontSize=26.sp)
+                                    }
+                                }
+                                Card(onClick={vm.openBookLibrary()},enabled=!state.busy) {
+                                    Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
+                                        Text("▤",fontSize=34.sp)
+                                        Column(Modifier.weight(1f)){
+                                            Text(tr(lang,TextKey.BOOK_LIBRARY),fontWeight=FontWeight.Bold)
+                                            Text(tr(lang,TextKey.BOOK_LIBRARY_COUNT,books.size),style=MaterialTheme.typography.bodyMedium)
                                         }
                                         Text("›",fontSize=26.sp)
                                     }
@@ -315,12 +326,19 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 }
                             }
                             Page.ADVENTURES -> AdventureHub(vm.catalog,results,runs,state.questResultId,lang,state.busy,mission,
-                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,vm::openBookEditor,{vm.navigate(Page.UNIVERSES)})
-                            Page.BOOK_EDITOR -> {
+                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,vm::openBookLibrary,books,{vm.navigate(Page.UNIVERSES)})
+                            Page.BOOK_LIBRARY -> {
+                                BookLibrary(vm.catalog,results,books,state.bookLibraryFilter,lang,state.busy,vm::showAllBooks,vm::newBook,
+                                    vm::readBook,vm::editBook,vm::copyBook,vm::deleteBook,{vm.navigate(Page.UNIVERSES)})
+                            }
+                            Page.BOOK_EDITOR,Page.BOOK_READER -> {
                                 val draft=state.bookDraft
                                 val hero=results.firstOrNull{it.id==draft?.resultId}
                                 val character=hero?.let{vm.catalog.character(it.characterId)}
-                                if(draft!=null && hero!=null && character!=null)BookEditor(hero,character,runs,draft,state.bookSaved,lang,state.busy,vm::saveBookDraft)
+                                if(draft!=null && hero!=null && character!=null){
+                                    if(state.page==Page.BOOK_READER)BookReader(hero,character,runs,draft,lang,state.busy){vm.editBook(draft.bookId)}
+                                    else BookEditor(hero,character,runs,draft,state.bookSaved,lang,state.busy,vm::saveBookDraft)
+                                }
                                 else TextButton(onClick=vm::back){Text(tr(lang,TextKey.BACK))}
                             }
                             Page.QUEST,Page.COMIC -> {

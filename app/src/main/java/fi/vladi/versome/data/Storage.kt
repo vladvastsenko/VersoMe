@@ -97,7 +97,7 @@ interface ResultsDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(result: ResultRow): Long
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAll(results: List<ResultRow>): List<Long>
 }
-@Database(entities = [ResultRow::class, QuestRun::class, BookDraft::class], version = 5, exportSchema = false)
+@Database(entities = [ResultRow::class, QuestRun::class, BookDraft::class], version = 6, exportSchema = false)
 abstract class VersoDatabase : RoomDatabase() {
     abstract fun results(): ResultsDao
     abstract fun quests(): QuestDao
@@ -125,10 +125,19 @@ abstract class VersoDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS book_drafts (resultId TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, chapterIds TEXT NOT NULL, coverRunId TEXT, coverPanel INTEGER NOT NULL, theme TEXT NOT NULL, includeAvatar INTEGER NOT NULL)")
             }
         }
+        internal val MIGRATION_5_6 = object : Migration(5,6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE book_drafts_new (resultId TEXT NOT NULL, title TEXT NOT NULL, chapterIds TEXT NOT NULL, coverRunId TEXT, coverPanel INTEGER NOT NULL, theme TEXT NOT NULL, includeAvatar INTEGER NOT NULL, bookId TEXT NOT NULL PRIMARY KEY, updatedAt INTEGER NOT NULL)")
+                db.execSQL("INSERT INTO book_drafts_new (resultId,title,chapterIds,coverRunId,coverPanel,theme,includeAvatar,bookId,updatedAt) SELECT resultId,title,chapterIds,coverRunId,coverPanel,theme,includeAvatar,resultId,0 FROM book_drafts")
+                db.execSQL("DROP TABLE book_drafts")
+                db.execSQL("ALTER TABLE book_drafts_new RENAME TO book_drafts")
+                db.execSQL("CREATE INDEX index_book_drafts_resultId ON book_drafts(resultId)")
+            }
+        }
         @Volatile private var instance: VersoDatabase? = null
         fun get(context: Context): VersoDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, VersoDatabase::class.java, "versome.db")
-                .addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5).build().also { instance = it }
+                .addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5,MIGRATION_5_6).build().also { instance = it }
         }
     }
 }

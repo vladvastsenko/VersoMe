@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fi.vladi.versome.avatar.AvatarScene
 import fi.vladi.versome.data.QuestRun
+import fi.vladi.versome.data.BookDraft
 import fi.vladi.versome.data.ResultRow
 import fi.vladi.versome.export.CardFiles
 import fi.vladi.versome.export.ComicRenderer
@@ -39,7 +40,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List<QuestRun>, selectedId: String?,
                           lang: String, busy: Boolean,mission:MissionSummary, select: (String)->Unit, start: (String,String)->Unit,
-                          resume: (String)->Unit, delete: (String)->Unit, editBook:(String)->Unit, discover: ()->Unit) {
+                          resume: (String)->Unit, delete: (String)->Unit, openBooks:(String)->Unit, books:List<BookDraft>, discover: ()->Unit) {
     Text(tr(lang,TextKey.ADVENTURES), style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     val available = results.filter { catalog.character(it.characterId)!=null }
     val selected = available.firstOrNull { it.id==selectedId } ?: available.firstOrNull()
@@ -126,7 +127,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
         Card {
             Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                 Text(tr(lang,TextKey.BOOK_TITLE),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-                Button(onClick={editBook(selected.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(tr(lang,TextKey.BOOK_EDITOR))}
+                Button(onClick={openBooks(selected.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(tr(lang,TextKey.BOOK_LIBRARY))}
                 if(chapters.isEmpty())Text(tr(lang,TextKey.BOOK_NO_CHAPTERS))
                 else {
                     Text(tr(lang,TextKey.BOOK_CHAPTERS,chapters.size))
@@ -182,6 +183,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
     val maxPage=((valid.size-1).coerceAtLeast(0))/12
     val current=page.coerceIn(0,maxPage)
     var removing by remember { mutableStateOf<String?>(null) }
+    val protected=remember(books){books.flatMap{it.ids()}.toSet()}
     valid.drop(current*12).take(12).forEach { run ->
         val quest=QuestEngine.definition(run.questId)!!
         val completed=QuestEngine.complete(quest,run.path)
@@ -192,8 +194,9 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
                     Text(catalog.character(run.characterId)?.name.orEmpty())
                     Text(if(completed)tr(lang,TextKey.QUEST_FINISHED) else tr(lang,TextKey.QUEST_IN_PROGRESS)+" · "+(if(quest.worldId!=null)tr(lang,TextKey.WORLD_FRAME,QuestEngine.trace(quest,run.path).size) else tr(lang,TextKey.QUEST_SCENE_OF,QuestEngine.trace(quest,run.path).size,4)),
                         style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.primary)
+                    if(run.id in protected)Text(tr(lang,TextKey.BOOK_RUN_PROTECTED),style=MaterialTheme.typography.labelSmall)
                 }
-                TextButton(onClick={removing=run.id},enabled=!busy) { Text(tr(lang,TextKey.REMOVE)) }
+                if(run.id !in protected) TextButton(onClick={removing=run.id},enabled=!busy) { Text(tr(lang,TextKey.REMOVE)) }
             }
         }
     }
@@ -236,7 +239,7 @@ private fun StoryInventory(progress:StoryProgress,lang:String) {
 }
 
 @Composable
-private fun QuestImage(world: String, character: Character, avatar: AvatarScene?, node: QuestNode, lang: String) {
+internal fun QuestImage(world: String, character: Character, avatar: AvatarScene?, node: QuestNode, lang: String) {
     val context=LocalContext.current.applicationContext
     val art by produceState<ImageBitmap?>(null,world,character.id,avatar,node.id,node.shot,node.alternate) {
         value=null
