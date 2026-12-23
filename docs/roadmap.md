@@ -43,3 +43,5 @@ Optional on-device selfie or gallery analysis is now part of the product scope; 
 0.12.0 adds the three-chapter Tomorrow Files campaign, reward-specific branches, reused cross-world scene locations, nine rewards, campaign medal and a one-tap editable campaign book. No database or backup format change.
 
 0.13.0 adds My Heroes and a personal journal for each saved result: profile, scoped progress, achievements, inventory, history, resume, suggested quest and book library. No new graphics or database schema changes.
+
+0.14.0 adds the native interactive multiverse map: exact-hero discovery and actual/available route links, gated location details and start/resume/archive navigation. It projects the existing 16 adventures, not a new free-roaming world engine. No new art or schema changes. Future route stories can extend the graph automatically.

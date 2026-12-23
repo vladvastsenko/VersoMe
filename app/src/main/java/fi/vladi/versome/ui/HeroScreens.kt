@@ -81,7 +81,7 @@ internal fun HeroRoster(catalog:Catalog,results:List<ResultRow>,runs:List<QuestR
 
 @Composable
 internal fun HeroProfile(result:ResultRow,character:Character,catalog:Catalog,runs:List<QuestRun>,books:List<BookDraft>,
-                         today:LocalDate,lang:String,busy:Boolean,card:()->Unit,adventures:()->Unit,myBooks:()->Unit,
+                         today:LocalDate,lang:String,busy:Boolean,card:()->Unit,adventures:()->Unit,myBooks:()->Unit,openMap:()->Unit,
                          resume:(String)->Unit,start:(String)->Unit) {
     val journal=remember(result,runs,books,today){HeroJournal.build(result,runs,books,today)}
     val progress=journal.progress
@@ -123,6 +123,9 @@ internal fun HeroProfile(result:ResultRow,character:Character,catalog:Catalog,ru
             }
             OutlinedButton(onClick=adventures,enabled=!busy,modifier=Modifier.fillMaxWidth()){
                 Text(tr(lang,TextKey.ADVENTURES))
+            }
+            OutlinedButton(onClick=openMap,enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                Text(tr(lang,TextKey.MULTIVERSE_MAP))
             }
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 HeroCount(progress.completedEpisodes.size,tr(lang,TextKey.HERO_UNIQUE_ADVENTURES),Modifier.weight(1f))

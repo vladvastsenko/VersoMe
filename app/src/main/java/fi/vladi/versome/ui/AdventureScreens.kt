@@ -40,7 +40,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List<QuestRun>, selectedId: String?,
                           lang: String, busy: Boolean,mission:MissionSummary, select: (String)->Unit, start: (String,String)->Unit,
-                          resume: (String)->Unit, delete: (String)->Unit, openBooks:(String)->Unit, campaignBook:(String)->Unit, openHero:(String)->Unit, books:List<BookDraft>, discover: ()->Unit) {
+                          resume: (String)->Unit, delete: (String)->Unit, openBooks:(String)->Unit, campaignBook:(String)->Unit, openHero:(String)->Unit, openMap:(String)->Unit, books:List<BookDraft>, discover: ()->Unit) {
     Text(tr(lang,TextKey.ADVENTURES), style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     val available = results.filter { catalog.character(it.characterId)!=null }
     val selected = available.firstOrNull { it.id==selectedId } ?: available.firstOrNull()
@@ -75,6 +75,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
             }
         }
         OutlinedButton(onClick={openHero(selected.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(tr(lang,TextKey.HERO_PROFILE))}
+        OutlinedButton(onClick={openMap(selected.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(tr(lang,TextKey.MULTIVERSE_MAP))}
         MissionBoard(selected,runs,mission,lang,busy,start,resume)
         val selectedCharacter=catalog.character(selected.characterId)!!
         val chapters=remember(selected,runs){QuestSeries.chapters(selected,runs)}

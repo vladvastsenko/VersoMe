@@ -18,8 +18,8 @@ android {
         applicationId = "fi.vladi.versome"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "0.13.0"
+        versionCode = 18
+        versionName = "0.14.0"
         manifestPlaceholders["admobAppId"] = releaseAppId.get()
         buildConfigField("String", "ADMOB_BANNER_ID", "\""+releaseBanner.get()+"\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+releaseInterstitial.get()+"\"")

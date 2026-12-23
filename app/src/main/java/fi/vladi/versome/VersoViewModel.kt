@@ -18,7 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-enum class Page { HOME, UNIVERSES, AVATAR, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS, ADVENTURES, QUEST, COMIC, BOOK_LIBRARY, BOOK_EDITOR, BOOK_READER, HEROES, HERO_PROFILE }
+enum class Page { HOME, UNIVERSES, AVATAR, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS, ADVENTURES, QUEST, COMIC, BOOK_LIBRARY, BOOK_EDITOR, BOOK_READER, HEROES, HERO_PROFILE, MULTIVERSE_MAP }
 
 data class AvatarDraft(val worldId: String?, val origin: Page, val appearance: Appearance = Appearance(),
     val previewWorldId: String? = null, val previewCharacterId: String? = null)
@@ -30,7 +30,8 @@ data class GameState(
     val questResultId: String? = null, val questRunId: String? = null, val questOfflineNotice: Boolean = false, val bookDraft:BookDraft? = null, val bookSaved:Boolean = false,
     val bookLibraryFilter:String? = null, val bookLibraryOrigin:Page = Page.HOME,
     val heroResultId:String? = null, val heroOrigin:Page = Page.HOME, val resultOrigin:Page = Page.HOME,
-    val adventureOrigin:Page = Page.HOME, val questOrigin:Page = Page.ADVENTURES
+    val adventureOrigin:Page = Page.HOME, val questOrigin:Page = Page.ADVENTURES,
+    val mapResultId:String? = null, val mapOrigin:Page = Page.HOME
 )
 
 class VersoViewModel(application: Application) : AndroidViewModel(application) {
@@ -89,6 +90,7 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
             Page.BOOK_LIBRARY -> current.bookLibraryOrigin
             Page.RESULT -> current.resultOrigin
             Page.HERO_PROFILE -> current.heroOrigin
+            Page.MULTIVERSE_MAP -> current.mapOrigin
             Page.ADVENTURES -> current.adventureOrigin
             Page.COMPARE,Page.ACHIEVEMENTS,Page.SETTINGS -> current.returnPage
             else -> Page.HOME
@@ -219,17 +221,33 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(page=Page.HERO_PROFILE,heroResultId=result.id,heroOrigin=origin,freshResult=false,error=null,offlineNotice=false)
         }
     }
+    fun openMap(resultId:String?=null) {
+        if(_state.value.busy)return
+        _state.update{
+            val origin=when(it.page){
+                Page.HERO_PROFILE -> Page.HERO_PROFILE
+                Page.ADVENTURES -> if(it.adventureOrigin==Page.MULTIVERSE_MAP)it.mapOrigin else Page.ADVENTURES
+                Page.MULTIVERSE_MAP -> it.mapOrigin
+                else -> Page.HOME
+            }
+            it.copy(page=Page.MULTIVERSE_MAP,mapResultId=resultId,mapOrigin=origin,error=null,offlineNotice=false,freshResult=false)
+        }
+    }
+    fun selectMapHero(id:String) {
+        if(!_state.value.busy && _state.value.page==Page.MULTIVERSE_MAP)
+            _state.update{it.copy(mapResultId=id)}
+    }
     fun openAdventures(resultId: String? = null) {
         if (_state.value.busy) return
         _state.update {
             val origin=when(it.page){
                 Page.HERO_PROFILE -> Page.HERO_PROFILE
-                Page.QUEST,Page.COMIC -> if(it.questOrigin==Page.HERO_PROFILE)Page.HERO_PROFILE else it.adventureOrigin
+                Page.QUEST,Page.COMIC -> if(it.questOrigin in setOf(Page.HERO_PROFILE,Page.MULTIVERSE_MAP))it.questOrigin else it.adventureOrigin
                 Page.ADVENTURES -> it.adventureOrigin
                 else -> Page.HOME
             }
             it.copy(page=Page.ADVENTURES,questResultId=resultId,questRunId=null,
-                adventureOrigin=origin,heroOrigin=if(origin==Page.HERO_PROFILE && it.heroOrigin==Page.ADVENTURES)Page.HOME else it.heroOrigin,
+                adventureOrigin=origin,mapOrigin=if(origin==Page.MULTIVERSE_MAP && it.mapOrigin==Page.ADVENTURES)Page.HOME else it.mapOrigin,heroOrigin=if(origin==Page.HERO_PROFILE && it.heroOrigin==Page.ADVENTURES)Page.HOME else it.heroOrigin,
                 freshResult=false,error=null,offlineNotice=false)
         }
     }
@@ -302,14 +320,14 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
             if(!AdventureProgress.canStart(questId,AdventureProgress.forResult(result,questDao.snapshot()),result.universeId)) return@runOperation
             val run = QuestRun(UUID.randomUUID().toString(),result.id,result.characterId,questId,createdAt=System.currentTimeMillis())
             check(questDao.insert(run) != -1L)
-            _state.update { it.copy(page=Page.QUEST,questRunId=run.id,questResultId=resultId,questOrigin=if(it.page==Page.HERO_PROFILE)Page.HERO_PROFILE else Page.ADVENTURES, freshResult=false,offlineNotice=false) }
+            _state.update { it.copy(page=Page.QUEST,questRunId=run.id,questResultId=resultId,mapResultId=if(it.page==Page.MULTIVERSE_MAP)resultId else it.mapResultId,questOrigin=if(it.page in setOf(Page.HERO_PROFILE,Page.MULTIVERSE_MAP))it.page else Page.ADVENTURES, freshResult=false,offlineNotice=false) }
         }
     }
     fun openQuest(id: String) = runOperation {
         val run = questDao.byId(id) ?: return@runOperation
         val result = dao.byId(run.resultId) ?: return@runOperation
         require(run.belongsTo(result))
-        _state.update { it.copy(page=Page.QUEST,questRunId=id,questResultId=result.id,questOrigin=if(it.page==Page.HERO_PROFILE)Page.HERO_PROFILE else Page.ADVENTURES, error=null, freshResult=false) }
+        _state.update { it.copy(page=Page.QUEST,questRunId=id,questResultId=result.id,mapResultId=if(it.page==Page.MULTIVERSE_MAP)result.id else it.mapResultId,questOrigin=if(it.page in setOf(Page.HERO_PROFILE,Page.MULTIVERSE_MAP))it.page else Page.ADVENTURES, error=null, freshResult=false) }
     }
     fun chooseQuest(id: String, expected: String, choice: String) = runOperation {
         val run = questDao.byId(id) ?: return@runOperation

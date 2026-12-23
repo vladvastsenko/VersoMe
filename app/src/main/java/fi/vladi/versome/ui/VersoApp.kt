@@ -156,7 +156,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 }
                             }
                         }
-                        if (state.error != null) Text(tr(lang, if(state.error=="book_reference") TextKey.BOOK_RUN_PROTECTED else if(state.page in setOf(Page.ADVENTURES,Page.QUEST,Page.COMIC,Page.BOOK_LIBRARY,Page.BOOK_EDITOR,Page.BOOK_READER,Page.HERO_PROFILE)) TextKey.COULD_NOT_SAVE_YOUR_CHOICE_PLEASE_RETRY else TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
+                        if (state.error != null) Text(tr(lang, if(state.error=="book_reference") TextKey.BOOK_RUN_PROTECTED else if(state.page in setOf(Page.ADVENTURES,Page.QUEST,Page.COMIC,Page.BOOK_LIBRARY,Page.BOOK_EDITOR,Page.BOOK_READER,Page.HERO_PROFILE,Page.MULTIVERSE_MAP)) TextKey.COULD_NOT_SAVE_YOUR_CHOICE_PLEASE_RETRY else TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
                         when (state.page) {
                             Page.HOME -> {
                                 Text(greeting(lang, settings.name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -200,6 +200,16 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                             Text(tr(lang,TextKey.ADVENTURES),fontWeight=FontWeight.Bold)
                                             Text(tr(lang,if(mission.dailyDone)TextKey.MISSION_DAILY_DONE else TextKey.MISSION_DAILY),style=MaterialTheme.typography.bodyMedium)
                                             Text(tr(lang,TextKey.MISSION_HOME_WEEK,mission.weeklyCount.coerceAtMost(mission.weeklyGoal.target),mission.weeklyGoal.target),style=MaterialTheme.typography.bodySmall)
+                                        }
+                                        Text("›",fontSize=26.sp)
+                                    }
+                                }
+                                Card(onClick={vm.openMap()},enabled=!state.busy) {
+                                    Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
+                                        Text("◎",fontSize=34.sp)
+                                        Column(Modifier.weight(1f)){
+                                            Text(tr(lang,TextKey.MULTIVERSE_MAP),fontWeight=FontWeight.Bold)
+                                            Text(tr(lang,TextKey.MAP_SUBTITLE),style=MaterialTheme.typography.bodyMedium)
                                         }
                                         Text("›",fontSize=26.sp)
                                     }
@@ -346,12 +356,16 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 val hero=results.firstOrNull{it.id==state.heroResultId}
                                 val character=hero?.let{vm.catalog.character(it.characterId)}
                                 if(hero!=null && character!=null)HeroProfile(hero,character,vm.catalog,runs,books,today,lang,state.busy,
-                                    {vm.showResult(hero)},{vm.openAdventures(hero.id)},{vm.openBookLibrary(hero.id)},vm::openQuest,
+                                    {vm.showResult(hero)},{vm.openAdventures(hero.id)},{vm.openBookLibrary(hero.id)},{vm.openMap(hero.id)},vm::openQuest,
                                     {questId->vm.startQuest(hero.id,questId)})
                                 else TextButton(onClick=vm::back){Text(tr(lang,TextKey.BACK))}
                             }
                             Page.ADVENTURES -> AdventureHub(vm.catalog,results,runs,state.questResultId,lang,state.busy,mission,
-                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,vm::openBookLibrary,vm::newCampaignBook,vm::openHero,books,{vm.navigate(Page.UNIVERSES)})
+                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,vm::openBookLibrary,vm::newCampaignBook,vm::openHero,vm::openMap,books,{vm.navigate(Page.UNIVERSES)})
+                            Page.MULTIVERSE_MAP -> pageState.SaveableStateProvider("multiverse-map"){
+                                MultiverseScreen(vm.catalog,results,runs,state.mapResultId,lang,state.busy,
+                                    vm::selectMapHero,vm::startQuest,vm::openQuest,{vm.navigate(Page.UNIVERSES)})
+                            }
                             Page.BOOK_LIBRARY -> {
                                 BookLibrary(vm.catalog,results,books,state.bookLibraryFilter,lang,state.busy,vm::showAllBooks,vm::newBook,
                                     vm::readBook,vm::editBook,vm::copyBook,vm::deleteBook,{vm.navigate(Page.UNIVERSES)})
