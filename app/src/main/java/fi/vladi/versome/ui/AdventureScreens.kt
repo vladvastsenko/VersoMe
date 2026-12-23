@@ -40,7 +40,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List<QuestRun>, selectedId: String?,
                           lang: String, busy: Boolean,mission:MissionSummary, select: (String)->Unit, start: (String,String)->Unit,
-                          resume: (String)->Unit, delete: (String)->Unit, openBooks:(String)->Unit, campaignBook:(String)->Unit, books:List<BookDraft>, discover: ()->Unit) {
+                          resume: (String)->Unit, delete: (String)->Unit, openBooks:(String)->Unit, campaignBook:(String)->Unit, openHero:(String)->Unit, books:List<BookDraft>, discover: ()->Unit) {
     Text(tr(lang,TextKey.ADVENTURES), style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     val available = results.filter { catalog.character(it.characterId)!=null }
     val selected = available.firstOrNull { it.id==selectedId } ?: available.firstOrNull()
@@ -74,6 +74,7 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
                 }
             }
         }
+        OutlinedButton(onClick={openHero(selected.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(tr(lang,TextKey.HERO_PROFILE))}
         MissionBoard(selected,runs,mission,lang,busy,start,resume)
         val selectedCharacter=catalog.character(selected.characterId)!!
         val chapters=remember(selected,runs){QuestSeries.chapters(selected,runs)}
@@ -213,8 +214,8 @@ internal fun AdventureHub(catalog: Catalog, results: List<ResultRow>, runs: List
 }
 
 @Composable
-private fun StoryInventory(progress:StoryProgress,lang:String) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+internal fun StoryInventory(progress:StoryProgress,lang:String,initialExpanded:Boolean=false) {
+    var expanded by rememberSaveable { mutableStateOf(initialExpanded) }
     Card {
         Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text(tr(lang,TextKey.STORY_JOURNAL),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)

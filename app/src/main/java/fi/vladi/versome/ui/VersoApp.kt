@@ -156,7 +156,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 }
                             }
                         }
-                        if (state.error != null) Text(tr(lang, if(state.error=="book_reference") TextKey.BOOK_RUN_PROTECTED else if(state.page in setOf(Page.ADVENTURES,Page.QUEST,Page.COMIC,Page.BOOK_LIBRARY,Page.BOOK_EDITOR,Page.BOOK_READER)) TextKey.COULD_NOT_SAVE_YOUR_CHOICE_PLEASE_RETRY else TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
+                        if (state.error != null) Text(tr(lang, if(state.error=="book_reference") TextKey.BOOK_RUN_PROTECTED else if(state.page in setOf(Page.ADVENTURES,Page.QUEST,Page.COMIC,Page.BOOK_LIBRARY,Page.BOOK_EDITOR,Page.BOOK_READER,Page.HERO_PROFILE)) TextKey.COULD_NOT_SAVE_YOUR_CHOICE_PLEASE_RETRY else TextKey.COULD_NOT_SAVE_OR_RESTORE_THE_TEST_PLEASE_TRY_AGAIN), color = MaterialTheme.colorScheme.error)
                         when (state.page) {
                             Page.HOME -> {
                                 Text(greeting(lang, settings.name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -177,6 +177,20 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     MenuTile("◈", tr(lang, TextKey.COMPARE_CHARACTERS_2), Modifier.weight(1f), !state.busy) { vm.navigate(Page.COMPARE) }
                                     MenuTile("🏆", tr(lang, TextKey.ACHIEVEMENTS), Modifier.weight(1f), !state.busy) { vm.navigate(Page.ACHIEVEMENTS) }
+                                }
+                                Card(onClick={vm.navigate(Page.HEROES)},enabled=!state.busy,
+                                    colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.primaryContainer)){
+                                    Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
+                                        val recent=results.firstOrNull{vm.catalog.character(it.characterId)!=null}
+                                        val character=recent?.let{vm.catalog.character(it.characterId)}
+                                        if(character!=null)Portrait(character,Modifier.size(60.dp).clip(RoundedCornerShape(12.dp)),recent?.avatarScene(),192)
+                                        else Text("✧",fontSize=34.sp)
+                                        Column(Modifier.weight(1f)){
+                                            Text(tr(lang,TextKey.HERO_ROSTER),fontWeight=FontWeight.Bold)
+                                            Text(tr(lang,TextKey.HERO_ROSTER_COUNT,results.size),style=MaterialTheme.typography.bodyMedium)
+                                        }
+                                        Text("›",fontSize=26.sp)
+                                    }
                                 }
                                 Card(onClick={vm.openAdventures()},enabled=!state.busy,
                                     colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.secondaryContainer)) {
@@ -273,8 +287,8 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     LaunchedEffect(result.id) { delay(420); revealed = true }
                                     AnimatedVisibility(visible = revealed) {
                                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                            Button(onClick={vm.openAdventures(result.id)},enabled=!state.busy,modifier=Modifier.fillMaxWidth()){
-                                                Text(tr(lang,TextKey.ADVENTURES))
+                                            Button(onClick={vm.openHero(result.id);if(state.freshResult)ads.afterResult(online)},enabled=!state.busy,modifier=Modifier.fillMaxWidth()){
+                                                Text(tr(lang,TextKey.HERO_PROFILE))
                                             }
                                             CharacterCard(character, lang, settings.name, result.avatarScene())
                                             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -292,7 +306,7 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                             CircularProgressIndicator()
                                         }
                                     }
-                                    Button(onClick = { goHome() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(if(state.returnPage==Page.HOME)tr(lang, TextKey.BACK_TO_HOME)else tr(lang, TextKey.BACK)) }
+                                    Button(onClick = { goHome() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(if(state.resultOrigin==Page.HOME)tr(lang, TextKey.BACK_TO_HOME)else tr(lang, TextKey.BACK)) }
                                     Text(tr(lang, TextKey.SAVED_AUTOMATICALLY_ALL_STATISTICS_ARE_FICTIONAL), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
@@ -325,8 +339,19 @@ fun VersoApp(vm: VersoViewModel, ads: Ads, onExit: () -> Unit) {
                                     HistoryBrowser(vm.catalog,results,lang,state.busy,vm::showResult)
                                 }
                             }
+                            Page.HEROES -> pageState.SaveableStateProvider("hero-roster"){
+                                HeroRoster(vm.catalog,results,runs,lang,state.busy,vm::openHero,{vm.navigate(Page.UNIVERSES)})
+                            }
+                            Page.HERO_PROFILE -> {
+                                val hero=results.firstOrNull{it.id==state.heroResultId}
+                                val character=hero?.let{vm.catalog.character(it.characterId)}
+                                if(hero!=null && character!=null)HeroProfile(hero,character,vm.catalog,runs,books,today,lang,state.busy,
+                                    {vm.showResult(hero)},{vm.openAdventures(hero.id)},{vm.openBookLibrary(hero.id)},vm::openQuest,
+                                    {questId->vm.startQuest(hero.id,questId)})
+                                else TextButton(onClick=vm::back){Text(tr(lang,TextKey.BACK))}
+                            }
                             Page.ADVENTURES -> AdventureHub(vm.catalog,results,runs,state.questResultId,lang,state.busy,mission,
-                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,vm::openBookLibrary,vm::newCampaignBook,books,{vm.navigate(Page.UNIVERSES)})
+                                vm::selectQuestHero,vm::startQuest,vm::openQuest,vm::deleteQuest,vm::openBookLibrary,vm::newCampaignBook,vm::openHero,books,{vm.navigate(Page.UNIVERSES)})
                             Page.BOOK_LIBRARY -> {
                                 BookLibrary(vm.catalog,results,books,state.bookLibraryFilter,lang,state.busy,vm::showAllBooks,vm::newBook,
                                     vm::readBook,vm::editBook,vm::copyBook,vm::deleteBook,{vm.navigate(Page.UNIVERSES)})

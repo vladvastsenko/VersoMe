@@ -18,7 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-enum class Page { HOME, UNIVERSES, AVATAR, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS, ADVENTURES, QUEST, COMIC, BOOK_LIBRARY, BOOK_EDITOR, BOOK_READER }
+enum class Page { HOME, UNIVERSES, AVATAR, QUIZ, RESULT, COLLECTION, HISTORY, SETTINGS, COMPARE, ACHIEVEMENTS, ADVENTURES, QUEST, COMIC, BOOK_LIBRARY, BOOK_EDITOR, BOOK_READER, HEROES, HERO_PROFILE }
 
 data class AvatarDraft(val worldId: String?, val origin: Page, val appearance: Appearance = Appearance(),
     val previewWorldId: String? = null, val previewCharacterId: String? = null)
@@ -28,7 +28,9 @@ data class GameState(
     val busy: Boolean = false, val error: String? = null, val offlineNotice: Boolean = false, val freshResult: Boolean = false,
     val avatarDraft: AvatarDraft? = null, val returnPage: Page = Page.HOME,
     val questResultId: String? = null, val questRunId: String? = null, val questOfflineNotice: Boolean = false, val bookDraft:BookDraft? = null, val bookSaved:Boolean = false,
-    val bookLibraryFilter:String? = null, val bookLibraryOrigin:Page = Page.HOME
+    val bookLibraryFilter:String? = null, val bookLibraryOrigin:Page = Page.HOME,
+    val heroResultId:String? = null, val heroOrigin:Page = Page.HOME, val resultOrigin:Page = Page.HOME,
+    val adventureOrigin:Page = Page.HOME, val questOrigin:Page = Page.ADVENTURES
 )
 
 class VersoViewModel(application: Application) : AndroidViewModel(application) {
@@ -69,7 +71,7 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
     fun navigate(page: Page) {
         if (!_state.value.busy) _state.update {
             val parent = when (page) {
-                Page.COMPARE, Page.ACHIEVEMENTS, Page.SETTINGS, Page.ADVENTURES -> if (it.page == page) it.returnPage else it.page
+                Page.COMPARE, Page.ACHIEVEMENTS, Page.SETTINGS -> if (it.page == page) it.returnPage else it.page
                 else -> Page.HOME
             }
             it.copy(page = page, returnPage = parent, error = null, offlineNotice = false, freshResult = false,
@@ -82,10 +84,13 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         if(current.page == Page.AVATAR) { cancelAvatar(); return }
         val parent = when(current.page) {
             Page.COMIC -> Page.QUEST
-            Page.QUEST -> Page.ADVENTURES
+            Page.QUEST -> current.questOrigin
             Page.BOOK_EDITOR,Page.BOOK_READER -> Page.BOOK_LIBRARY
             Page.BOOK_LIBRARY -> current.bookLibraryOrigin
-            Page.RESULT,Page.COMPARE,Page.ACHIEVEMENTS,Page.SETTINGS,Page.ADVENTURES -> current.returnPage
+            Page.RESULT -> current.resultOrigin
+            Page.HERO_PROFILE -> current.heroOrigin
+            Page.ADVENTURES -> current.adventureOrigin
+            Page.COMPARE,Page.ACHIEVEMENTS,Page.SETTINGS -> current.returnPage
             else -> Page.HOME
         }
         _state.update { it.copy(page = parent, returnPage = Page.HOME, freshResult = false, error = null, offlineNotice = false, avatarDraft = null) }
@@ -195,17 +200,43 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
         _state.value = GameState(page = Page.RESULT, result = result, freshResult = true)
     }
     fun showResult(result: ResultRow) {
-        if (!_state.value.busy) _state.update { it.copy(page = Page.RESULT, result = result, freshResult = false, returnPage = it.page.takeIf { page -> page == Page.COLLECTION || page == Page.HISTORY } ?: Page.HOME) }
+        if (!_state.value.busy) _state.update {
+            it.copy(page=Page.RESULT,result=result,freshResult=false,
+                resultOrigin=it.page.takeIf{page->page in setOf(Page.COLLECTION,Page.HISTORY,Page.HERO_PROFILE)}?:Page.HOME)
+        }
+    }
+    fun openHero(resultId:String) = runOperation {
+        val result=dao.byId(resultId) ?: return@runOperation
+        if(catalog.character(result.characterId)==null)return@runOperation
+        _state.update{
+            val origin=when(it.page){
+                Page.RESULT -> if(it.resultOrigin==Page.HERO_PROFILE)it.heroOrigin else it.resultOrigin
+                Page.ADVENTURES -> if(it.adventureOrigin==Page.HERO_PROFILE)it.heroOrigin else Page.ADVENTURES
+                Page.HERO_PROFILE -> it.heroOrigin
+                Page.HEROES,Page.COLLECTION,Page.HISTORY -> it.page
+                else -> Page.HOME
+            }
+            it.copy(page=Page.HERO_PROFILE,heroResultId=result.id,heroOrigin=origin,freshResult=false,error=null,offlineNotice=false)
+        }
     }
     fun openAdventures(resultId: String? = null) {
         if (_state.value.busy) return
-        _state.update { it.copy(page=Page.ADVENTURES, questResultId=resultId, questRunId=null,
-            returnPage=Page.HOME, freshResult=false, error=null, offlineNotice=false) }
+        _state.update {
+            val origin=when(it.page){
+                Page.HERO_PROFILE -> Page.HERO_PROFILE
+                Page.QUEST,Page.COMIC -> if(it.questOrigin==Page.HERO_PROFILE)Page.HERO_PROFILE else it.adventureOrigin
+                Page.ADVENTURES -> it.adventureOrigin
+                else -> Page.HOME
+            }
+            it.copy(page=Page.ADVENTURES,questResultId=resultId,questRunId=null,
+                adventureOrigin=origin,heroOrigin=if(origin==Page.HERO_PROFILE && it.heroOrigin==Page.ADVENTURES)Page.HOME else it.heroOrigin,
+                freshResult=false,error=null,offlineNotice=false)
+        }
     }
     fun openBookLibrary(resultId:String?=null) {
         if(_state.value.busy)return
         _state.update{it.copy(page=Page.BOOK_LIBRARY,bookLibraryFilter=resultId,
-            bookLibraryOrigin=if(it.page==Page.ADVENTURES)Page.ADVENTURES else Page.HOME,
+            bookLibraryOrigin=it.page.takeIf{page->page in setOf(Page.ADVENTURES,Page.HERO_PROFILE)}?:Page.HOME,
             bookDraft=null,bookSaved=false,error=null,offlineNotice=false,freshResult=false)}
     }
     fun showAllBooks() {
@@ -271,14 +302,14 @@ class VersoViewModel(application: Application) : AndroidViewModel(application) {
             if(!AdventureProgress.canStart(questId,AdventureProgress.forResult(result,questDao.snapshot()),result.universeId)) return@runOperation
             val run = QuestRun(UUID.randomUUID().toString(),result.id,result.characterId,questId,createdAt=System.currentTimeMillis())
             check(questDao.insert(run) != -1L)
-            _state.update { it.copy(page=Page.QUEST,questRunId=run.id,questResultId=resultId, freshResult=false,offlineNotice=false) }
+            _state.update { it.copy(page=Page.QUEST,questRunId=run.id,questResultId=resultId,questOrigin=if(it.page==Page.HERO_PROFILE)Page.HERO_PROFILE else Page.ADVENTURES, freshResult=false,offlineNotice=false) }
         }
     }
     fun openQuest(id: String) = runOperation {
         val run = questDao.byId(id) ?: return@runOperation
         val result = dao.byId(run.resultId) ?: return@runOperation
         require(run.belongsTo(result))
-        _state.update { it.copy(page=Page.QUEST,questRunId=id,questResultId=result.id, error=null, freshResult=false) }
+        _state.update { it.copy(page=Page.QUEST,questRunId=id,questResultId=result.id,questOrigin=if(it.page==Page.HERO_PROFILE)Page.HERO_PROFILE else Page.ADVENTURES, error=null, freshResult=false) }
     }
     fun chooseQuest(id: String, expected: String, choice: String) = runOperation {
         val run = questDao.byId(id) ?: return@runOperation

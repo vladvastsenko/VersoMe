@@ -1,6 +1,6 @@
 # Adventures: interactive stories and personal comics
 
-## Playable prototype (0.12.0)
+## Playable prototype (0.13.0)
 
 From the home menu or a revealed character, open Adventures. Pick an unlocked character (a specific personalized result is also accepted). Choose **The Misaddressed Portal**, **The Missing Star** **The Map of Tomorrow**, **The Bureau of Borrowed Minutes**, or the unlockable **The Hour That Isn’t There**. These form the optional Between Worlds series, with a recommended episode order and progress for the exact saved result. Each quest has three decision points with two choices each, a four-panel story and three reachable conclusions. Different paths select different intermediate scenes and endings. There is no correct answer or forced failure; all conclusions have a humorous reward in the story.
 
@@ -16,7 +16,7 @@ Completed quests open a readable comic with four scene panels and selected actio
 - Backup v7 includes quest paths, linked result IDs and optional completion dates, with old v1–v6 archives supported. Import validates paths and result ownership, merges without replacing existing runs. Personal appearance retains the original explicit backup opt-in; when erased from results, adventures automatically display stock artwork. Existing exported external files cannot be revoked.
 
 ## Verification
-Unit tests enumerate eight paths per original shared story, twelve per world story and sixteen per Tomorrow Files chapter, and require all three endings and all scene nodes to be reachable, every conclusion to have four or five panels, and invalid paths and actions after completion to fail. Check all existing world assets, serialization and backup. CI also checks all active languages (EN/FI/RU) across the 840 app/quest/book/progression/calendar/editor/library/campaign strings.
+Unit tests enumerate eight paths per original shared story, twelve per world story and sixteen per Tomorrow Files chapter, and require all three endings and all scene nodes to be reachable, every conclusion to have four or five panels, and invalid paths and actions after completion to fail. Check all existing world assets, serialization and backup. CI also checks all active languages (EN/FI/RU) across the 854 app/quest/book/progression/calendar/editor/library/campaign strings.
 
 Real-device checks remain: compare current scene and finished comic across portrait/landscape/tablet, resize/fold, process death after each choice and upgrade from 0.5.3, try personalized and stock results, remove personal appearance, save/share PNG and restore backups. Review all translations. Future: more stories, quest selection by world, inventory, more poses and action-specific illustrations, richer dialogue and comic layouts. Any future character art must follow appearance-diversity.md.
 
@@ -57,3 +57,7 @@ Each saved edition has its own UUID and optional last-saved timestamp; the exact
 ## The Tomorrow Files (0.12.0)
 
 Three new shared quests form a separate ordered campaign: Tomorrow’s Mail (unlocked after Misaddressed Portal), The Bureau of Lost Mondays, The Station of Unmade Plans. Each chapter offers two standard endings and a special ending through either of two gated detours. The gate checks a specific previously earned reward for the exact saved result (Piko/café key → return stamp/folded road → Monday token/extra-day map). The normal routes remain available regardless of reward. Archived paths remain valid when a prerequisite source is deleted; new starts and new gated decisions check current progression. All scenes refer to already bundled location artwork; the temporary avatar rendering setting changes without changing the saved appearance. Existing daily schedule, original five-series ordering and current backup schema 7 remain unchanged. The campaign book preset includes the latest completed owned runs in campaign order and opens a new unsaved edition. Total: 16 adventures, 184 structural paths, 48 unique rewards across all worlds, 27 reachable endings per exact hero, and a campaign medal. No new image files or web dependencies. Device render and migration verification remain outstanding.
+
+## Personal hero journal (0.13.0)
+
+My Heroes lists each saved result independently, including repeated archetypes and personalized variants. The profile derives the hero’s level, unique endings, collectibles, companions, achievements, newest unfinished adventure, recommended unlocked quest, history and saved book count from the exact result ID. Navigation connects the profile, full character card, adventures, archived paths and filtered library. No database or backup migration is required. Existing illustrations are reused. Validate navigation and profile layouts on Android phones and tablets.
