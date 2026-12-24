@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -22,9 +21,11 @@ fun CinematicPrototype() {
     var target by rememberSaveable { mutableFloatStateOf(0.25f) }
     val position by animateFloatAsState(target, tween(1100), label = "walk")
     val moving = kotlin.math.abs(position - target) > 0.005f
+    val facing = if (moving && target < position) -1f else 1f
+    val reach by animateFloatAsState(if (!moving && (stage == 1 || stage == 4)) 1f else 0f, tween(450), label = "reach")
     val clock = rememberInfiniteTransition(label = "scene")
     val breath by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(1000, easing = LinearEasing), RepeatMode.Reverse), label = "breath")
-    val stride by clock.animateFloat(-1f, 1f, infiniteRepeatable(tween(240, easing = LinearEasing), RepeatMode.Reverse), label = "stride")
+    val stride by clock.animateFloat(0f, 6.283185f, infiniteRepeatable(tween(650, easing = LinearEasing), RepeatMode.Restart), label = "stride")
     val camera by animateFloatAsState(if (stage == 1 || stage == 4) 0.06f else 0f, tween(700), label = "camera")
     val ru = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "ru"
     fun t(en: String, russian: String) = if (ru) russian else en
@@ -65,18 +66,7 @@ fun CinematicPrototype() {
                 drawRect(if(stage==0) Color(0xFF277F9C) else Color(0xFF47E4C0),Offset(tx-w*.07f,floor-h*.23f),Size(w*.14f,h*.09f))
                 val x = w*(position-camera)
                 val u = minOf(w*.10f,h*.105f)
-                val y = floor-u*2.7f-breath*u*.035f
-                val swing = if(moving) stride*u*.48f else 0f
-                val suit = Color(0xFFD4E3ED)
-                val hip = Offset(x,y+u*1.25f)
-                drawLine(suit,hip,Offset(x-u*.32f+swing,floor),u*.34f,StrokeCap.Round)
-                drawLine(Color(0xFF9EB6C9),hip,Offset(x+u*.32f-swing,floor),u*.34f,StrokeCap.Round)
-                drawRoundRect(suit,Offset(x-u*.48f,y),Size(u*.96f,u*1.4f),androidx.compose.ui.geometry.CornerRadius(u*.22f))
-                drawLine(suit,Offset(x-u*.38f,y+u*.2f),Offset(x-u*.7f-swing*.5f,y+u*1.1f),u*.25f,StrokeCap.Round)
-                drawLine(suit,Offset(x+u*.38f,y+u*.2f),Offset(x+u*.7f+swing*.5f,y+u*1.1f),u*.25f,StrokeCap.Round)
-                drawCircle(suit,u*.53f,Offset(x,y-u*.48f))
-                drawOval(Color(0xFF254D70),Offset(x-u*.42f,y-u*.78f),Size(u*.84f,u*.48f))
-                drawCircle(Color(0xFF53D6DB),u*.09f,Offset(x,y+u*.42f))
+                drawAstronaut(x, floor, u, breath, stride, moving, facing, reach)
             }
             Text(when(stage) {
                 0 -> t("Earth is silent. Check the terminal.", "Земля молчит. Проверь терминал.")
