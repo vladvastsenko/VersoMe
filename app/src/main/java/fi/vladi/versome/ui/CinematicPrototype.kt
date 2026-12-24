@@ -13,12 +13,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun CinematicPrototype() {
     var stage by rememberSaveable { mutableIntStateOf(0) }
     var target by rememberSaveable { mutableFloatStateOf(0.25f) }
+    var transitionRunning by remember { mutableStateOf(false) }
+    val fade = remember { Animatable(0f) }
+    var pendingStage by rememberSaveable { mutableIntStateOf(-1) }
+    LaunchedEffect(pendingStage) {
+        if (pendingStage >= 0) {
+            transitionRunning = true
+            fade.animateTo(1f, tween(350))
+            stage = pendingStage
+            target = .25f
+            delay(180)
+            fade.animateTo(0f, tween(500))
+            transitionRunning = false
+            pendingStage = -1
+        }
+    }
     val position by animateFloatAsState(target, tween(1100), label = "walk")
     val moving = kotlin.math.abs(position - target) > 0.005f
     val facing = if (moving && target < position) -1f else 1f
@@ -27,16 +46,17 @@ fun CinematicPrototype() {
     val breath by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(1000, easing = LinearEasing), RepeatMode.Reverse), label = "breath")
     val stride by clock.animateFloat(0f, 6.283185f, infiniteRepeatable(tween(650, easing = LinearEasing), RepeatMode.Restart), label = "stride")
     val camera by animateFloatAsState(if (stage == 1 || stage == 4) 0.06f else 0f, tween(700), label = "camera")
+    val zoom by animateFloatAsState(if (stage == 1 || stage == 4) 1.12f else 1f, tween(850), label = "zoom")
     val ru = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "ru"
     fun t(en: String, russian: String) = if (ru) russian else en
     Surface(color = Color(0xFF080F20), contentColor = Color.White, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("BEYOND THE SIGNAL", style = MaterialTheme.typography.titleLarge)
-            Canvas(Modifier.weight(1f).fillMaxWidth().pointerInput(stage, moving) {
+            Canvas(Modifier.weight(1f).fillMaxWidth().pointerInput(stage, moving, transitionRunning, zoom, camera) {
                 detectTapGestures { point ->
-                    val nx = point.x / size.width
-                    val ny = point.y / size.height
-                    if (!moving && nx in .61f..0.87f && ny in .53f..0.79f) {
+                    val nx = (point.x / size.width - .5f) / zoom + .5f + camera
+                    val ny = (point.y / size.height - .5f) / zoom + .5f
+                    if (!transitionRunning && !moving && nx in .61f..0.87f && ny in .53f..0.79f) {
                         when(stage) {
                             0 -> { target = .60f; stage = 1 }
                             2 -> { target = .60f; stage = 4 }
@@ -46,6 +66,7 @@ fun CinematicPrototype() {
             }) {
                 val w = size.width
                 val h = size.height
+                withTransform({ scale(zoom, zoom, Offset(w*.5f,h*.5f)) }) {
                 val floor = h * .79f
                 val station = stage in 2..6 && stage != 3
                 drawRect(if (station) Color(0xFF292438) else Color(0xFF14263B))
@@ -67,6 +88,9 @@ fun CinematicPrototype() {
                 val x = w*(position-camera)
                 val u = minOf(w*.10f,h*.105f)
                 drawAstronaut(x, floor, u, breath, stride, moving, facing, reach)
+                drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha=.55f)), center=Offset(w*.5f,h*.48f), radius=maxOf(w,h)*.70f))
+                }
+                drawRect(Color.Black.copy(alpha=fade.value))
             }
             Text(when(stage) {
                 0 -> t("Earth is silent. Check the terminal.", "Земля молчит. Проверь терминал.")
@@ -78,17 +102,17 @@ fun CinematicPrototype() {
                 else -> t("Signal recorded. You remain aboard.", "Сигнал записан. Ты остаёшься на борту.")
             }, modifier = Modifier.padding(vertical = 12.dp))
             when(stage) {
-                0 -> Button(onClick = { target = .60f; stage = 1 }) { Text(t("Approach terminal","Подойти к терминалу")) }
+                0 -> Button(enabled = !transitionRunning && pendingStage < 0, onClick = { target = .60f; stage = 1 }) { Text(t("Approach terminal","Подойти к терминалу")) }
                 1 -> {
-                    Button(enabled = !moving,onClick = { target = .25f; stage = 2 }) { Text(t("Follow signal","Следовать сигналу")) }
-                    OutlinedButton(enabled = !moving,onClick = { stage = 3 }) { Text(t("Record signal","Записать сигнал")) }
+                    Button(enabled = !moving && !transitionRunning && pendingStage < 0,onClick = { pendingStage = 2 }) { Text(t("Follow signal","Следовать сигналу")) }
+                    OutlinedButton(enabled = !moving && !transitionRunning && pendingStage < 0,onClick = { stage = 3 }) { Text(t("Record signal","Записать сигнал")) }
                 }
-                2 -> Button(enabled = !moving, onClick = { target = .60f; stage = 4 }) { Text(t("Inspect console","Осмотреть пульт")) }
+                2 -> Button(enabled = !moving && !transitionRunning && pendingStage < 0, onClick = { target = .60f; stage = 4 }) { Text(t("Inspect console","Осмотреть пульт")) }
                 4 -> {
-                    Button(enabled = !moving, onClick = { stage = 5 }) { Text(t("Restore power","Восстановить питание")) }
-                    OutlinedButton(enabled = !moving, onClick = { stage = 6 }) { Text(t("Leave station","Покинуть станцию")) }
+                    Button(enabled = !moving && !transitionRunning && pendingStage < 0, onClick = { stage = 5 }) { Text(t("Restore power","Восстановить питание")) }
+                    OutlinedButton(enabled = !moving && !transitionRunning && pendingStage < 0, onClick = { stage = 6 }) { Text(t("Leave station","Покинуть станцию")) }
                 }
-                else -> Button(onClick = { target = .25f; stage = 0 }) { Text(t("Restart","Начать заново")) }
+                else -> Button(enabled = !transitionRunning && pendingStage < 0, onClick = { pendingStage = 0 }) { Text(t("Restart","Начать заново")) }
             }
         }
     }
