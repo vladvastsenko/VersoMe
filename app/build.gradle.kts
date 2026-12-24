@@ -18,14 +18,16 @@ android {
         applicationId = "fi.vladi.versome"
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "0.14.0"
+        versionCode = 19
+        versionName = "0.15.0-cinematic"
         manifestPlaceholders["admobAppId"] = releaseAppId.get()
         buildConfigField("String", "ADMOB_BANNER_ID", "\""+releaseBanner.get()+"\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+releaseInterstitial.get()+"\"")
     }
     buildTypes {
         getByName("debug") {
+            applicationIdSuffix = ".cinematic"
+            versionNameSuffix = "-debug"
             manifestPlaceholders["admobAppId"] = testAppId
             buildConfigField("String", "ADMOB_BANNER_ID", "\""+testBanner+"\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+testInterstitial+"\"")
