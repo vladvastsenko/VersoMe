@@ -22,7 +22,9 @@ jobs:
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           "$MANAGER" --sdk_root="$SDK" "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x gradlew && ./gradlew :app:assembleDebug
+        with:
+          gradle-version: '8.13'
+      - run: gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: VersoMe-Cinematic-APK
