@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 fun CinematicPrototype() {
     var stage by rememberSaveable { mutableIntStateOf(0) }
     var target by rememberSaveable { mutableFloatStateOf(0.25f) }
+    var inspected by rememberSaveable { mutableStateOf(false) }
     var transitionRunning by remember { mutableStateOf(false) }
     val fade = remember { Animatable(0f) }
     var pendingStage by rememberSaveable { mutableIntStateOf(-1) }
@@ -31,6 +32,7 @@ fun CinematicPrototype() {
             transitionRunning = true
             fade.animateTo(1f, tween(350))
             stage = pendingStage
+            if (stage == 0) inspected = false
             target = .25f
             delay(180)
             fade.animateTo(0f, tween(500))
@@ -40,6 +42,15 @@ fun CinematicPrototype() {
     }
     val position by animateFloatAsState(target, tween(1100), label = "walk")
     val moving = kotlin.math.abs(position - target) > 0.005f
+    val interacting = stage == 1 || stage == 4
+    var ready by remember { mutableStateOf(false) }
+    LaunchedEffect(stage, moving, transitionRunning) {
+        ready = false
+        if (!moving && !transitionRunning) {
+            if (interacting) delay(500)
+            ready = true
+        }
+    }
     val facing = if (moving && target < position) -1f else 1f
     val reach by animateFloatAsState(if (!moving && (stage == 1 || stage == 4)) 1f else 0f, tween(450), label = "reach")
     val clock = rememberInfiniteTransition(label = "scene")
@@ -58,15 +69,15 @@ fun CinematicPrototype() {
     val dialogue = when(stage) {
         0 -> t("Earth is silent. Check the terminal.", "Земля молчит. Проверь терминал.")
         1 -> t("An unknown station is transmitting a signal.", "Неизвестная станция передаёт сигнал.")
-        2 -> t("You have docked. Inspect the station console.", "Ты пристыковался. Осмотри пульт станции.")
+        2 -> if (inspected) t("The portal is inactive. Check the console.", "Портал неактивен. Проверь пульт.") else t("You have docked. Inspect the portal or console.", "Ты пристыковался. Осмотри портал или пульт.")
         4 -> t("The signal is a distress beacon. Restore power or leave?", "Это сигнал бедствия. Восстановить питание или уйти?")
         5 -> t("Power restored. The beacon is answered.", "Питание восстановлено. Сигнал принят.")
         6 -> t("You leave safely with the beacon coordinates.", "Ты уходишь с координатами маяка.")
         else -> t("Signal recorded. You remain aboard.", "Сигнал записан. Ты остаёшься на борту.")
     }
     var revealed by remember(dialogue) { mutableIntStateOf(0) }
-    LaunchedEffect(dialogue, transitionRunning) {
-        if (!transitionRunning) {
+    LaunchedEffect(dialogue, transitionRunning, ready) {
+        if (!transitionRunning && (!interacting || ready)) {
             while (revealed < dialogue.length) {
                 delay(22)
                 revealed++
@@ -85,6 +96,9 @@ fun CinematicPrototype() {
                 detectTapGestures { point ->
                     val nx = (point.x / size.width - .5f) / zoom + .5f + camera
                     val ny = (point.y / size.height - .5f) / zoom + .5f
+                    if (!transitionRunning && !moving && stage == 2 && nx in .30f..0.70f && ny in .12f..0.51f) {
+                        inspected = true
+                    }
                     if (!transitionRunning && !moving && nx in .61f..0.87f && ny in .53f..0.79f) {
                         when(stage) {
                             0 -> { target = .60f; stage = 1 }
@@ -130,13 +144,16 @@ fun CinematicPrototype() {
             when(stage) {
                 0 -> Button(enabled = !transitionRunning && pendingStage < 0, onClick = { target = .60f; stage = 1 }) { Text(t("Approach terminal","Подойти к терминалу")) }
                 1 -> {
-                    Button(enabled = !moving && !transitionRunning && pendingStage < 0,onClick = { pendingStage = 2 }) { Text(t("Follow signal","Следовать сигналу")) }
-                    OutlinedButton(enabled = !moving && !transitionRunning && pendingStage < 0,onClick = { stage = 3 }) { Text(t("Record signal","Записать сигнал")) }
+                    Button(enabled = ready && !moving && !transitionRunning && pendingStage < 0,onClick = { pendingStage = 2 }) { Text(t("Follow signal","Следовать сигналу")) }
+                    OutlinedButton(enabled = ready && !moving && !transitionRunning && pendingStage < 0,onClick = { stage = 3 }) { Text(t("Record signal","Записать сигнал")) }
                 }
-                2 -> Button(enabled = !moving && !transitionRunning && pendingStage < 0, onClick = { target = .60f; stage = 4 }) { Text(t("Inspect console","Осмотреть пульт")) }
+                2 -> {
+                    Button(enabled = ready && !moving && !transitionRunning && pendingStage < 0, onClick = { target = .60f; stage = 4 }) { Text(t("Inspect console","Осмотреть пульт")) }
+                    OutlinedButton(enabled = ready && !inspected, onClick = { inspected = true }) { Text(t("Inspect portal","Осмотреть портал")) }
+                }
                 4 -> {
-                    Button(enabled = !moving && !transitionRunning && pendingStage < 0, onClick = { stage = 5 }) { Text(t("Restore power","Восстановить питание")) }
-                    OutlinedButton(enabled = !moving && !transitionRunning && pendingStage < 0, onClick = { stage = 6 }) { Text(t("Leave station","Покинуть станцию")) }
+                    Button(enabled = ready && !moving && !transitionRunning && pendingStage < 0, onClick = { stage = 5 }) { Text(t("Restore power","Восстановить питание")) }
+                    OutlinedButton(enabled = ready && !moving && !transitionRunning && pendingStage < 0, onClick = { stage = 6 }) { Text(t("Leave station","Покинуть станцию")) }
                 }
                 else -> Button(enabled = !transitionRunning && pendingStage < 0, onClick = { pendingStage = 0 }) { Text(t("Restart","Начать заново")) }
             }
