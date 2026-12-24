@@ -2,6 +2,8 @@ package fi.vladi.versome.ui
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,22 +25,39 @@ fun CinematicPrototype() {
     val clock = rememberInfiniteTransition(label = "scene")
     val breath by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(1000, easing = LinearEasing), RepeatMode.Reverse), label = "breath")
     val stride by clock.animateFloat(-1f, 1f, infiniteRepeatable(tween(240, easing = LinearEasing), RepeatMode.Reverse), label = "stride")
-    val camera by animateFloatAsState(if (stage == 1) 0.06f else 0f, tween(700), label = "camera")
+    val camera by animateFloatAsState(if (stage == 1 || stage == 4) 0.06f else 0f, tween(700), label = "camera")
     val ru = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "ru"
     fun t(en: String, russian: String) = if (ru) russian else en
     Surface(color = Color(0xFF080F20), contentColor = Color.White, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("BEYOND THE SIGNAL", style = MaterialTheme.typography.titleLarge)
-            Canvas(Modifier.weight(1f).fillMaxWidth()) {
+            Canvas(Modifier.weight(1f).fillMaxWidth().pointerInput(stage, moving) {
+                detectTapGestures { point ->
+                    val nx = point.x / size.width
+                    val ny = point.y / size.height
+                    if (!moving && nx in .61f..0.87f && ny in .53f..0.79f) {
+                        when(stage) {
+                            0 -> { target = .60f; stage = 1 }
+                            2 -> { target = .60f; stage = 4 }
+                        }
+                    }
+                }
+            }) {
                 val w = size.width
                 val h = size.height
                 val floor = h * .79f
-                drawRect(Color(0xFF14263B))
+                val station = stage in 2..6 && stage != 3
+                drawRect(if (station) Color(0xFF292438) else Color(0xFF14263B))
                 drawRect(Color(0xFF080E20), Offset(w*.08f,h*.08f), Size(w*.84f,h*.45f))
-                repeat(48) { i ->
+                if (!station) repeat(48) { i ->
                     drawCircle(Color(0xFFB4D8F4), 1f + i%3, Offset(w*(.1f+(i*37%79)/100f),h*(.1f+(i*17%39)/100f)))
                 }
-                drawCircle(Color(0xFF476A9D), w*.16f, Offset(w*.72f,h*.31f))
+                if (!station) drawCircle(Color(0xFF476A9D), w*.16f, Offset(w*.72f,h*.31f))
+                else {
+                    drawOval(Color(0xFF523D72), Offset(w*.28f,h*.12f), Size(w*.44f,h*.39f))
+                    drawOval(Color(0xFF171326), Offset(w*.34f,h*.16f), Size(w*.32f,h*.31f))
+                    drawCircle(Color(0xFFB88CFF).copy(alpha=.2f+breath*.2f),w*.11f,Offset(w*.5f,h*.32f))
+                }
                 drawRect(Color(0xFF25394D), Offset(0f,floor), Size(w,h-floor))
                 repeat(7) { i -> drawLine(Color(0xFF40536B), Offset(w*i/6f,h), Offset(w*.5f,floor), 2f) }
                 val tx = w*(.76f-camera)
@@ -62,14 +81,22 @@ fun CinematicPrototype() {
             Text(when(stage) {
                 0 -> t("Earth is silent. Check the terminal.", "Земля молчит. Проверь терминал.")
                 1 -> t("An unknown station is transmitting a signal.", "Неизвестная станция передаёт сигнал.")
-                2 -> t("Course set. The station awaits.", "Курс задан. Станция ждёт.")
+                2 -> t("You have docked. Inspect the station console.", "Ты пристыковался. Осмотри пульт станции.")
+                4 -> t("The signal is a distress beacon. Restore power or leave?", "Это сигнал бедствия. Восстановить питание или уйти?")
+                5 -> t("Power restored. The beacon is answered.", "Питание восстановлено. Сигнал принят.")
+                6 -> t("You leave safely with the beacon coordinates.", "Ты уходишь с координатами маяка.")
                 else -> t("Signal recorded. You remain aboard.", "Сигнал записан. Ты остаёшься на борту.")
             }, modifier = Modifier.padding(vertical = 12.dp))
             when(stage) {
                 0 -> Button(onClick = { target = .60f; stage = 1 }) { Text(t("Approach terminal","Подойти к терминалу")) }
                 1 -> {
-                    Button(enabled = !moving,onClick = { stage = 2 }) { Text(t("Follow signal","Следовать сигналу")) }
+                    Button(enabled = !moving,onClick = { target = .25f; stage = 2 }) { Text(t("Follow signal","Следовать сигналу")) }
                     OutlinedButton(enabled = !moving,onClick = { stage = 3 }) { Text(t("Record signal","Записать сигнал")) }
+                }
+                2 -> Button(enabled = !moving, onClick = { target = .60f; stage = 4 }) { Text(t("Inspect console","Осмотреть пульт")) }
+                4 -> {
+                    Button(enabled = !moving, onClick = { stage = 5 }) { Text(t("Restore power","Восстановить питание")) }
+                    OutlinedButton(enabled = !moving, onClick = { stage = 6 }) { Text(t("Leave station","Покинуть станцию")) }
                 }
                 else -> Button(onClick = { target = .25f; stage = 0 }) { Text(t("Restart","Начать заново")) }
             }
