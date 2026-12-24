@@ -49,9 +49,38 @@ fun CinematicPrototype() {
     val zoom by animateFloatAsState(if (stage == 1 || stage == 4) 1.12f else 1f, tween(850), label = "zoom")
     val ru = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "ru"
     fun t(en: String, russian: String) = if (ru) russian else en
+    var soundEnabled by rememberSaveable { mutableStateOf(true) }
+    val audio = remember { SceneAudio() }
+    DisposableEffect(audio) { onDispose { audio.close() } }
+    LaunchedEffect(stage, soundEnabled) {
+        if (soundEnabled) audio.cue(stage) else audio.stop()
+    }
+    val dialogue = when(stage) {
+        0 -> t("Earth is silent. Check the terminal.", "Земля молчит. Проверь терминал.")
+        1 -> t("An unknown station is transmitting a signal.", "Неизвестная станция передаёт сигнал.")
+        2 -> t("You have docked. Inspect the station console.", "Ты пристыковался. Осмотри пульт станции.")
+        4 -> t("The signal is a distress beacon. Restore power or leave?", "Это сигнал бедствия. Восстановить питание или уйти?")
+        5 -> t("Power restored. The beacon is answered.", "Питание восстановлено. Сигнал принят.")
+        6 -> t("You leave safely with the beacon coordinates.", "Ты уходишь с координатами маяка.")
+        else -> t("Signal recorded. You remain aboard.", "Сигнал записан. Ты остаёшься на борту.")
+    }
+    var revealed by remember(dialogue) { mutableIntStateOf(0) }
+    LaunchedEffect(dialogue, transitionRunning) {
+        if (!transitionRunning) {
+            while (revealed < dialogue.length) {
+                delay(22)
+                revealed++
+            }
+        }
+    }
     Surface(color = Color(0xFF080F20), contentColor = Color.White, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("BEYOND THE SIGNAL", style = MaterialTheme.typography.titleLarge)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("BEYOND THE SIGNAL", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                TextButton(onClick = { soundEnabled = !soundEnabled }) {
+                    Text(if (soundEnabled) t("Sound on","Звук вкл.") else t("Sound off","Звук выкл."))
+                }
+            }
             Canvas(Modifier.weight(1f).fillMaxWidth().pointerInput(stage, moving, transitionRunning, zoom, camera) {
                 detectTapGestures { point ->
                     val nx = (point.x / size.width - .5f) / zoom + .5f + camera
@@ -92,15 +121,12 @@ fun CinematicPrototype() {
                 }
                 drawRect(Color.Black.copy(alpha=fade.value))
             }
-            Text(when(stage) {
-                0 -> t("Earth is silent. Check the terminal.", "Земля молчит. Проверь терминал.")
-                1 -> t("An unknown station is transmitting a signal.", "Неизвестная станция передаёт сигнал.")
-                2 -> t("You have docked. Inspect the station console.", "Ты пристыковался. Осмотри пульт станции.")
-                4 -> t("The signal is a distress beacon. Restore power or leave?", "Это сигнал бедствия. Восстановить питание или уйти?")
-                5 -> t("Power restored. The beacon is answered.", "Питание восстановлено. Сигнал принят.")
-                6 -> t("You leave safely with the beacon coordinates.", "Ты уходишь с координатами маяка.")
-                else -> t("Signal recorded. You remain aboard.", "Сигнал записан. Ты остаёшься на борту.")
-            }, modifier = Modifier.padding(vertical = 12.dp))
+            TextButton(onClick = { revealed = dialogue.length }, modifier = Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth()) {
+                    Text(dialogue, color = Color.Transparent)
+                    Text(dialogue.take(revealed), color = Color.White)
+                }
+            }
             when(stage) {
                 0 -> Button(enabled = !transitionRunning && pendingStage < 0, onClick = { target = .60f; stage = 1 }) { Text(t("Approach terminal","Подойти к терминалу")) }
                 1 -> {
